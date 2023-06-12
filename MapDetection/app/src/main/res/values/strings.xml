@@ -9,7 +9,7 @@
     <string name="title_noise">Noise</string>
 
     <string name="settings">Settings</string>
-    <string name="language">Language</string>
+    <string name="language">App language</string>
     <string name="languageValue">English</string>
     <string name="selectLanguage">Select language</string>
     <string name="messageLanguage">Language set: English</string>
@@ -19,5 +19,11 @@
     <string name="notificationsOff">Notifications Disabled</string>
     <string name="open">OPEN</string>
     <string name="cancel">CANCEL</string>
+    <string name="measurementsNum">Measurements number</string>
+    <string name="measurementsNumDescr">The map will be colored according to the average of the last X measurements</string>
+    <string name="messageMeasurementsNum">Number setted: </string>
+    <string name="measurementsInterval">Measurements interval</string>
+    <string name="measurementsIntervalDescr">Each measurement in the same area will be taken at least N minutes after the previous one</string>
+    <string name="messagemeasurementsInterval">Interval setted: </string>
 
 </resources>

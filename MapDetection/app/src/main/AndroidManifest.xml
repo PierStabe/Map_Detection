@@ -15,7 +15,9 @@
         android:theme="@style/Theme.MapDetection"
         tools:targetApi="31">
 
-        <activity android:name=".SettingsActivity"></activity>
+        <activity android:name=".SettingsActivity">
+
+        </activity>
 
         <activity
             android:name=".MainActivity"

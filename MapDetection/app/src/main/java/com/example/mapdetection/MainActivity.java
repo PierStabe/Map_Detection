@@ -34,6 +34,8 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
     final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
+    final static String N_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
+    final static String X_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
     //final static String SENSOR_KEY = "sensor"; // Key of the Sensor Preference: Sensor Chosen to see in the Map
     static SharedPreferences sharedPreferences;
 
@@ -43,6 +45,15 @@ public class MainActivity extends AppCompatActivity {
     public static String getNOTIFICATIONS_KEY() {
         return NOTIFICATIONS_KEY;
     }
+
+    public static String getN_MEASUREMENTS_KEY() {
+        return N_MEASUREMENTS_KEY;
+    }
+    public static String getX_INTERVAL_KEY() {
+        return X_INTERVAL_KEY;
+    }
+
+
 
     ActivityResultLauncher<Intent> intentLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -96,7 +107,6 @@ public class MainActivity extends AppCompatActivity {
         /*AppBarConfiguration appBarConfiguration = new AppBarConfiguration.Builder(
                 R.id.navigation_wifi, R.id.navigation_lte, R.id.navigation_noise)
                 .build();
-
          */
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_activity_main);
         //NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);

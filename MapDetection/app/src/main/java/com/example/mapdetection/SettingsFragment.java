@@ -21,12 +21,16 @@ import androidx.preference.PreferenceFragmentCompat;
 public class SettingsFragment extends PreferenceFragmentCompat {
     String LANGUAGE_KEY;
     String NOTIFICATIONS_KEY;
+    String N_MEASUREMENTS_KEY;
+    String X_INTERVAL_KEY;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.mysettings, rootKey);
         LANGUAGE_KEY = MainActivity.getLANGUAGE_KEY();
         NOTIFICATIONS_KEY = MainActivity.getNOTIFICATIONS_KEY();
+        N_MEASUREMENTS_KEY = MainActivity.getN_MEASUREMENTS_KEY();
+        X_INTERVAL_KEY = MainActivity.getX_INTERVAL_KEY();
 
         // set the Intent Result (if Preferences Does Not Change)
         SettingsFragment.super.getActivity().setResult(RESULT_OK, SettingsFragment.super.getActivity().getIntent());
@@ -71,6 +75,34 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 return true;
             }
         });
+
+        // associate Listener to Measurements Num Preference
+        getPreferenceManager().findPreference(N_MEASUREMENTS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+            // if the Measurements Num is changed
+            @Override
+            public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
+
+                // Toast Alert with the new settings
+                Toast.makeText(SettingsFragment.super.getContext(), SettingsFragment.super.getContext().getString(R.string.messageMeasurementsNum) + newValue.toString(), Toast.LENGTH_LONG).show();
+
+                return true;
+            }
+        });
+
+        // associate Listener to Measurements Interval Preference
+        getPreferenceManager().findPreference(X_INTERVAL_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+            // if the Measurements Num is changed
+            @Override
+            public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
+
+                // Toast Alert with the new settings
+                Toast.makeText(SettingsFragment.super.getContext(), SettingsFragment.super.getContext().getString(R.string.messagemeasurementsInterval) + newValue.toString(), Toast.LENGTH_LONG).show();
+
+                return true;
+            }
+        });
+
+
     }
 
 
