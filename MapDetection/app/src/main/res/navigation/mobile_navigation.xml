@@ -3,23 +3,23 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mobile_navigation"
-    app:startDestination="@+id/navigation_home">
+    app:startDestination="@+id/navigation_wifi">
 
     <fragment
-        android:id="@+id/navigation_home"
-        android:name="com.example.mapdetection.ui.home.HomeFragment"
-        android:label="@string/title_home"
-        tools:layout="@layout/fragment_home" />
+        android:id="@+id/navigation_wifi"
+        android:name="com.example.mapdetection.ui.wifi.WifiFragment"
+        android:label="@string/title_wifi"
+        tools:layout="@layout/fragment_wifi" />
 
     <fragment
-        android:id="@+id/navigation_dashboard"
-        android:name="com.example.mapdetection.ui.dashboard.DashboardFragment"
-        android:label="@string/title_dashboard"
-        tools:layout="@layout/fragment_dashboard" />
+        android:id="@+id/navigation_lte"
+        android:name="com.example.mapdetection.ui.lte.LteFragment"
+        android:label="@string/title_lte"
+        tools:layout="@layout/fragment_lte" />
 
     <fragment
-        android:id="@+id/navigation_notifications"
-        android:name="com.example.mapdetection.ui.notifications.NotificationsFragment"
-        android:label="@string/title_notifications"
-        tools:layout="@layout/fragment_notifications" />
+        android:id="@+id/navigation_noise"
+        android:name="com.example.mapdetection.ui.noise.NoiseFragment"
+        android:label="@string/title_noise"
+        tools:layout="@layout/fragment_noise" />
 </navigation>
