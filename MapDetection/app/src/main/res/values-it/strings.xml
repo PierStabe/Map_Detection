@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- file ALTERNATIVE strings: italian language -->
+
+    <string name="languageId">it</string>
+
+    <string name="title_wifi">Wifi</string>
+    <string name="title_lte">LTE</string>
+    <string name="title_noise">Rumore</string>
+
+    <string name="settings">Impostazioni</string>
+    <string name="language">Lingua</string>
+    <string name="languageValue">Italiano</string>
+    <string name="selectLanguage">Seleziona la lingua</string>
+    <string name="messageLanguage">Lingua impostata: Italiano</string>
+    <string name="notifications">Notifiche</string>
+    <string name="notificationTitle">Titolo Evento</string>
+    <string name="notificationsOn">Notifiche Abilitate</string>
+    <string name="notificationsOff">Notifiche Disabilitate</string>
+    <string name="open">APRI</string>
+    <string name="cancel">ANNULLA</string>
+
+</resources>

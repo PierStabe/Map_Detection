@@ -1,4 +1,4 @@
-package com.example.mapdetection.ui.notifications;
+package com.example.mapdetection.ui.noise;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -10,18 +10,18 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.mapdetection.databinding.FragmentNotificationsBinding;
+import com.example.mapdetection.databinding.FragmentNoiseBinding;
 
-public class NotificationsFragment extends Fragment {
+public class NoiseFragment extends Fragment {
 
-    private FragmentNotificationsBinding binding;
+    private FragmentNoiseBinding binding;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
-        NotificationsViewModel notificationsViewModel =
-                new ViewModelProvider(this).get(NotificationsViewModel.class);
+        NoiseViewModel notificationsViewModel =
+                new ViewModelProvider(this).get(NoiseViewModel.class);
 
-        binding = FragmentNotificationsBinding.inflate(inflater, container, false);
+        binding = FragmentNoiseBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
         final TextView textView = binding.textNotifications;
