@@ -1,14 +1,19 @@
 package com.example.mapdetection;
 
+import android.annotation.SuppressLint;
+import android.content.ClipData;
 import android.content.ComponentName;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.Toast;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
@@ -16,10 +21,14 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.view.menu.ActionMenuItemView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
@@ -36,7 +45,8 @@ public class MainActivity extends AppCompatActivity {
     final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
     final static String N_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
     final static String X_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
-    //final static String SENSOR_KEY = "sensor"; // Key of the Sensor Preference: Sensor Chosen to see in the Map
+    final static String SENSOR_KEY = "sensor"; // Key of the Sensor Preference: Sensor Chosen to see in the Map
+    static String sensorVal; // Actual Sensor Chosen
     static SharedPreferences sharedPreferences;
 
     public static String getLANGUAGE_KEY() {
@@ -102,15 +112,17 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         BottomNavigationView navView = findViewById(R.id.nav_view);
-        // Passing each menu ID as a set of Ids because each
-        // menu should be considered as top level destinations.
-        /*AppBarConfiguration appBarConfiguration = new AppBarConfiguration.Builder(
-                R.id.navigation_wifi, R.id.navigation_lte, R.id.navigation_noise)
-                .build();
-         */
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_activity_main);
-        //NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
         NavigationUI.setupWithNavController(binding.navView, navController);
+
+        // when the user change Fragment from the bottom menu, set the new Sensor chosen
+        navController.addOnDestinationChangedListener(new NavController.OnDestinationChangedListener() {
+            @Override
+            public void onDestinationChanged(@NonNull NavController navController, @NonNull NavDestination navDestination, @Nullable Bundle bundle) {
+                Log.d("FRAGMENT", String.valueOf(navDestination.getLabel()));
+                sensorVal = navDestination.getLabel().toString();
+            }
+        });
 
 
         // Settings Button
@@ -127,6 +139,15 @@ public class MainActivity extends AppCompatActivity {
             intentLauncher.launch(i);
         });
 
+
+        // New Measurement Btn
+        binding.newMeasurementBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //Toast.makeText(getApplicationContext(), "Fare nuova misurazione " + sensorVal, Toast.LENGTH_LONG).show();
+                showAlertMeasurement();
+            }
+        });
     }
 
 
@@ -140,6 +161,56 @@ public class MainActivity extends AppCompatActivity {
         config.locale = locale;
         config.setLayoutDirection(locale);
         getResources().updateConfiguration(config, getResources().getDisplayMetrics());
+    }
+
+    public void showAlertMeasurement() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(getString(R.string.newMeasurement) + " " + sensorVal);
+        builder.setMessage(R.string.newMeasurementMess).setCancelable(false);
+
+        // Confirm Btn
+        builder.setPositiveButton(R.string.confirm, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                // Take the measurement
+                switch (sensorVal) {
+                    case "Wifi": {
+                        takeWifiMeasurement();
+                        break;
+                    }
+                    case "LTE": {
+                        break;
+                    }
+                    case "Noise": {
+                        break;
+                    }
+                    case "Rumore": {
+                        break;
+                    }
+                }
+
+            }
+        });
+
+        // Cancel Btn
+        builder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                // nothing to do
+                dialog.cancel();
+            }
+        });
+
+        // Crea e mostra il popup
+        AlertDialog alertDialog = builder.create();
+        alertDialog.show();
+    }
+
+
+    public void takeWifiMeasurement() {
+
+        
+
     }
 
 }

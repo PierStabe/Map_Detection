@@ -13,6 +13,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.Preference;
@@ -47,6 +48,10 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
                 // Recreate the Fragment so the Language is updated
                 setNewFragment();
+                // update the title in the toolbar
+                Toolbar toolbar = SettingsFragment.super.getActivity().findViewById(R.id.settingsBar);
+                toolbar.setTitle(R.string.settings);
+
 
                 // set Extra Data in the Intent Result
                 SettingsFragment.super.getActivity().getIntent().putExtra("language", newValue.toString());
