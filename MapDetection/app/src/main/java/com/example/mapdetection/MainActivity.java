@@ -8,9 +8,18 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.media.MediaRecorder;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.CountDownTimer;
+import android.telephony.CellInfo;
+import android.telephony.CellInfoLte;
+import android.telephony.CellSignalStrength;
+import android.telephony.PhoneStateListener;
+import android.telephony.SignalStrength;
+import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -21,6 +30,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContract;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -57,6 +67,10 @@ public class MainActivity extends AppCompatActivity {
     private static final int RECORD_AUDIO_PERMISSION_CODE = 1; // Identify the request of Record AUDIO
     private static final int FINE_LOCATION_PERMISSION_CODE = 2; // Identify the request of LOCATION
     private static final int FINE_NOTIFICATION_PERMISSION_CODE = 3; // Identify the request of NOTIFICATION
+    private MediaRecorder mediaRecorder;
+    private long timeLeftInMillisecond = 4000; // Duration of the noise recording
+    private int RegCount = 0; // Count the number of noise registration
+    private double averageAmplitude = 0;
 
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
@@ -120,6 +134,7 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+
         BottomNavigationView navView = findViewById(R.id.nav_view);
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_activity_main);
         NavigationUI.setupWithNavController(binding.navView, navController);
@@ -148,15 +163,41 @@ public class MainActivity extends AppCompatActivity {
             intentLauncher.launch(i);
         });
 
+        // Check if location-permission is already granted, otherwise permission must be requested to user
+        Log.d("ONCREATE", "Check Localization Permission");
+        //Log.d("PERMISSION in Manifest", String.valueOf(ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)));
+        //Log.d("PERMISSION GRANTED", String.valueOf(PackageManager.PERMISSION_GRANTED));
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            Log.d("ONCREATE", "Request Localization Permission !!");
+            requestAccessFineLocationPermission();
+        }
+
 
         // New Measurement Btn
         binding.newMeasurementBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //Toast.makeText(getApplicationContext(), "Fare nuova misurazione " + sensorVal, Toast.LENGTH_LONG).show();
-                showAlertMeasurement();
+                manageRequest();
             }
         });
+    }
+
+    private void manageRequest() {
+        switch (sensorVal) {
+            case "Wifi": {
+                getWifiSignalStrength();
+                break;
+            }
+            case "LTE": {
+                getLteSignalStrength();
+                break;
+            }
+            case "Noise":
+            case "Rumore": {
+                getNoiseStrength();
+                break;
+            }
+        }
     }
 
 
@@ -172,17 +213,19 @@ public class MainActivity extends AppCompatActivity {
         getResources().updateConfiguration(config, getResources().getDisplayMetrics());
     }
 
+    /*
     public void showAlertMeasurement() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(getString(R.string.newMeasurement) + " " + sensorVal);
+        builder.setTitle(R.string.newMeasurement);
         builder.setMessage(R.string.newMeasurementMess).setCancelable(false);
 
         // Confirm Btn
         builder.setPositiveButton(R.string.confirm, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
-                // Manage the Request: Take the measurement of the Sensor Selected
-                manageRequest();
+                // Require Permission
+                ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
+
             }
         });
 
@@ -200,24 +243,31 @@ public class MainActivity extends AppCompatActivity {
         alertDialog.show();
     }
 
+     */
 
-    private void manageRequest() {
-        switch (sensorVal) {
-            case "Wifi": {
-                getWifiSignalStrength();
-                break;
+    public void showAlertMessage(String title, String message) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(title);
+        builder.setMessage(message).setCancelable(false);
+
+        // Cancel Btn
+        builder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                // nothing to do
+                dialog.cancel();
             }
-            case "LTE": {
-                break;
-            }
-            case "Noise": {
-                break;
-            }
-            case "Rumore": {
-                break;
-            }
-        }
+        });
+
+        // Crea e mostra il popup
+        AlertDialog alertDialog = builder.create();
+        alertDialog.show();
     }
+
+
+
+
+
 
     /**
      * This method allows to obtain the average wifi signal strength value around the device
@@ -233,9 +283,7 @@ public class MainActivity extends AppCompatActivity {
                 if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a Toast message invites the user to activate it
 
                     List<ScanResult> wifiResultsList = wifiManager.getScanResults();
-                    ArrayList<String> wifiSSID = new ArrayList<>();
-                    double sumWifiLevel = 0.0;
-                    int count = 0;
+                    int max = 0;
 
                     //SSID wifi identifier, the name
                     for (ScanResult scanResult : wifiResultsList) {
@@ -246,24 +294,142 @@ public class MainActivity extends AppCompatActivity {
                         RSSI = Receive Signal Strenght Indicator = wifi signal strength in dB
                          */
                         int level = WifiManager.calculateSignalLevel(scanResult.level, 5);
+                        Log.d("WIFI SSID", String.valueOf(scanResult.SSID) + ": " + level + "/5");
 
-                        if (!wifiSSID.contains(scanResult.SSID)) { // To prevent a wifi from being scanned twice
-                            wifiSSID.add(scanResult.SSID);
-                            sumWifiLevel += level;
-                            count++;
-                            Log.d("WIFI SSID", String.valueOf(scanResult.SSID) + ": " + level + "/5");
+                        if(level > max) {
+                            max = level;
                         }
                     }
-                    Log.d("WIFI Average Signal", String.valueOf(sumWifiLevel / count));
+                    Log.d("WIFI Max Signal", String.valueOf(max));
+
+                    // TODO: SAVE THE MEASUREMENT IN DB
+                    // todo: IT HAS TO BE DONE CALLING A REQUEST FROM THE VIEWMODEL
+
+                    Toast.makeText(getApplicationContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
 
                 } else {
-                    Toast.makeText(this, getString(R.string.wifiDisabled), Toast.LENGTH_SHORT).show();
+                    showAlertMessage(getString(R.string.attention), getString(R.string.wifiDisabled));
                 }
             } else {
-                Toast.makeText(this, getString(R.string.wifiNotAvailable), Toast.LENGTH_SHORT).show();
+                showAlertMessage(getString(R.string.attention), getString(R.string.wifiNotAvailable));
             }
         }
     }
+
+
+    /**
+     * This method allows to obtain the average wifi signal strength value around the device
+     */
+    private void getLteSignalStrength() {
+
+        // Check if location-permission is already granted, otherwise permission must be requested to user
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestAccessFineLocationPermission();
+        } else {
+            TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+            if (telephonyManager != null) {
+
+                /*  TODO
+                    RICORDA CHE QUESTO COSTRUTTO IF-ELSE SEGUENTE CATTURA IL SEGNALE LTE COSTANTEMENTE
+                    QUESTO VA BENE SE L'OPERAZIONE E' SVOLTA IN BACKGROUND MA E' DA CAMBIARE SE E' L'UTENTE
+                    A VOLER EFFETTUARE UNA MISURAZIONE IN UN CERTO ISTANTE.
+                    QUINDI BISOGNA INSERIRE QUESTO PEZZO DI CODICE IN UN TIMER (es 10'') IN MODO CHE QUANDO L'UTENTE
+                    VUOLE MISURARE IL SEGNALE LTE E PREME IL PULSANTE, LA REGISTRAZIONE TERMINA AD ESAURIMENTO DEL TEMPO
+                */
+                // Check if API version >= 31 (Android 12) because PhoneStateListener is deprecated
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    CellInfo cellInfo = telephonyManager.getAllCellInfo().get(0);
+                    if (cellInfo instanceof CellInfoLte) {
+                        CellSignalStrength signalStrength = ((CellInfoLte) cellInfo).getCellSignalStrength();
+                        Log.d("LTE", String.valueOf(signalStrength.getLevel()));
+                    }
+                }
+                // Else if API version < 31
+                else {
+                    telephonyManager.listen(new PhoneStateListener() { // listen() register a new obj PhoneStateListener
+                        @Override
+                        public void onSignalStrengthsChanged(SignalStrength signalStrength) {
+                            super.onSignalStrengthsChanged(signalStrength);
+                            Log.d("LTE", String.valueOf(signalStrength.getLevel()));
+                        }
+                        // signalStrength.getLevel() allows you to listen for changes in the LTE signal strength of your device thanks to the following constant
+                    }, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
+                }
+
+                Toast.makeText(this, getString(R.string.lteMeasurement), Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+
+    /**
+     * This method allows to obtain the average noise strength value around the device
+     */
+    private void getNoiseStrength() {
+        // Check if location-permission is already granted, otherwise permission must be requested to user
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestAccessFineLocationPermission();
+        } else {
+            if (mediaRecorder == null) {
+                mediaRecorder = new MediaRecorder();
+                mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+                mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
+                mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
+
+                // getExternalCacheDir() returns the path of the external cache directory of this app. In this directory are stored temporary files
+                String fileName = getExternalCacheDir().getAbsolutePath() + "/testAudio.3gp";
+                mediaRecorder.setOutputFile(fileName);
+
+                try {
+                    mediaRecorder.prepare();
+                    mediaRecorder.start();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+
+                // Every half a second execute a noise registration to get noise average in the duration of the registration
+                CountDownTimer timer = new CountDownTimer(timeLeftInMillisecond, 500) {
+                    @Override
+                    public void onTick(long millisUntilFinished) {
+                        timeLeftInMillisecond = millisUntilFinished;
+
+                        int amplitude = mediaRecorder.getMaxAmplitude();
+                        double amplitudeDb = 20 * Math.log10((double) Math.abs(amplitude));
+                                /*
+                                getMaxAmplitude() returns a value between +-32768
+                                20 * Math.log10((double) Math.abs(amplitude)) is the formula for the SPL = Sound Pressure Level
+                                Note that mobile phone mics are not so good and these can measure the maximum of 90dB
+                                So this algorithm will not produce actual dB(SPL) but only an approximation
+                                 */
+
+                        if (amplitude != 0) { // getMaxAmplitude() returns 0 the first time
+                            averageAmplitude += amplitudeDb;
+                            RegCount++;
+                        }
+                        Log.d("NOISE", String.valueOf(amplitudeDb));
+                    }
+
+                    @Override
+                    public void onFinish() {
+                        // Calculate the noise average level
+                        averageAmplitude /= RegCount;
+                        Log.d("NOISE", "Avarage: " + Math.round(averageAmplitude));
+
+                        // Reset values for a new future registration
+                        mediaRecorder.stop();
+                        mediaRecorder.release();
+                        mediaRecorder = null;
+                        averageAmplitude = 0;
+                        RegCount = 0;
+                        timeLeftInMillisecond = 4000;
+                    }
+                }.start();
+
+                Toast.makeText(this, getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
 
 
     /**
@@ -272,33 +438,41 @@ public class MainActivity extends AppCompatActivity {
     private void requestAccessFineLocationPermission() {
         // Check if it should show the user a dialog to explain him why this permission is requested.
         // This happen when the user denied the permission before and he click on the button to get wifi signal strength again
-        if (ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
+
+        if (ActivityCompat.shouldShowRequestPermissionRationale(MainActivity.this, Manifest.permission.ACCESS_FINE_LOCATION)) {
+            Log.d("LOCATION REQUEST", "Show Alert Message");
+
             new android.app.AlertDialog.Builder(this)
                     .setTitle(R.string.permissionTitle)
                     .setMessage(R.string.permissionMess)
                     .setPositiveButton("Ok", new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
+                            Log.d("LOCATION REQUEST", "User Clicked Ok: Send Request");
                             ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
                         }
                     })
                     .setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
+                            Toast.makeText(getApplicationContext(), getString(R.string.measurmentDenied), Toast.LENGTH_SHORT).show();
                             dialog.dismiss();
                         }
                     }).create().show();
         }
         // If user never denied the permission before (first time), it show a dialog to accept/deny the permission
         else {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
+            Log.d("LOCATION REQUEST", "Send First Request");
+            ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
         }
 
     }
 
+
+
     /**
      * Callback associated to a Permission Request
-     */
+     **/
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -307,12 +481,35 @@ public class MainActivity extends AppCompatActivity {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 // user has granted the permission to access Fine Location
                 Log.d("LOCATION", "Permission Granted");
-                manageRequest();
+                Toast.makeText(getApplicationContext(), getString(R.string.permissionGranted), Toast.LENGTH_SHORT).show();
             } else {
                 // user has denied the permission to access Fine Location
                 Log.d("LOCATION", "Permission Denied");
+                //Toast.makeText(getApplicationContext(), getString(R.string.permissionDenied), Toast.LENGTH_SHORT).show();
             }
         }
+
     }
+
+
+    @Override
+    protected void onStart() {
+        Log.d("START", "");
+        super.onStart();
+    }
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        Log.d("RESTART", "Check Localization Permission");
+        Log.d("PERMISSION", String.valueOf(ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)));
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            Log.d("RESTART", "Send Request");
+            requestAccessFineLocationPermission();
+        }
+
+    }
+
+
+
 
 }

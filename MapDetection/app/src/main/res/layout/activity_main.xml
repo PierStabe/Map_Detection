@@ -50,14 +50,14 @@
         android:id="@+id/newMeasurementBtn"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="40dp"
-        android:layout_marginBottom="30dp"
+        android:layout_marginEnd="32dp"
+        android:layout_marginBottom="44dp"
         android:clickable="true"
-        android:contentDescription="@string/newMeasurement"
-        android:focusable="true"
         app:layout_constraintBottom_toTopOf="@+id/nav_view"
         app:layout_constraintEnd_toEndOf="parent"
-        app:srcCompat="@android:drawable/ic_input_add" />
+        app:srcCompat="@android:drawable/ic_input_add"
+        android:focusable="true"
+        android:contentDescription="@string/newMeasurement" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

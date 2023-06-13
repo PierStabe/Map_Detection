@@ -20,6 +20,7 @@
     <string name="open">Open</string>
     <string name="confirm">Yes</string>
     <string name="cancel">Cancel</string>
+    <string name="attention">Attention</string>
     <string name="measurementsNum">Measurements number</string>
     <string name="measurementsNumDescr">The map will be colored according to the average of the last X measurements</string>
     <string name="messageMeasurementsNum">Number setted: </string>
@@ -27,12 +28,19 @@
     <string name="measurementsIntervalDescr">Each measurement in the same area will be taken at least N minutes after the previous one</string>
     <string name="messagemeasurementsInterval">Interval setted: </string>
     <string name="newMeasurement">Take a measurement</string>
-    <string name="newMeasurementMess">Do you want to take an instant measurement?</string>
+    <string name="newMeasurementMess">The location permission is required to take a new measurement. Do you want to grant location permission?</string>
 
-    <string name="wifiDisabled">Wifi disabled</string>
-    <string name="wifiNotAvailable">Wifi not available</string>
-    <string name="permissionTitle">Permission needed</string>
-    <string name="permissionMess">Access location permission needed to detect Wifi signal strength</string>
+    <string name="wifiDisabled">Wifi is disabled</string>
+    <string name="wifiNotAvailable">Wifi signal is not available</string>
+    <string name="wifiMeasurement">New Wifi measurement</string>
+    <string name="lteMeasurement">New LTE measurement</string>
+    <string name="noiseMeasurement">New Noise measurement</string>
+
+    <string name="permissionTitle">Location permission</string>
+    <string name="permissionMess">The location permission is required to be able to record new measurements in the place where you are!</string>
+    <string name="permissionGranted">Now you can take new measurements!</string>
+    <string name="measurmentDenied">It is not possible to take new measurements!</string>
+    <string name="permissionDenied">Location permission denied</string>
 
 
 

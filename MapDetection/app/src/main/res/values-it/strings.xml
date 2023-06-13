@@ -20,6 +20,7 @@
     <string name="open">Apri</string>
     <string name="confirm">Sì</string>
     <string name="cancel">Annulla</string>
+    <string name="attention">Attenzione</string>
     <string name="measurementsNum">Numero di misurazioni</string>
     <string name="measurementsNumDescr">La mappa verrà colorata in base alle ultime X misurazioni</string>
     <string name="messageMeasurementsNum">Numero impostato: </string>
@@ -27,12 +28,19 @@
     <string name="measurementsIntervalDescr">Ogni misurazione nella stessa area verrà effettuata almeno N minuti dopo la precedente</string>
     <string name="messagemeasurementsInterval">Intervallo impostato: </string>
     <string name="newMeasurement">Effettua una misurazione</string>
-    <string name="newMeasurementMess">Vuoi effettuare una misurazione istantanea?</string>
+    <string name="newMeasurementMess">Per effettuare una nuova misurazione è necessario il permesso alla localizzazione. Vuoi attivare la localizzazione?</string>
 
     <string name="wifiDisabled">Wifi disabilitato</string>
     <string name="wifiNotAvailable">Wifi non disponibile</string>
-    <string name="permissionTitle">Permesso necessario</string>
-    <string name="permissionMess">Permesso di accesso alla localizzazione necessario per la misurazione del segnale Wifi</string>
+    <string name="wifiMeasurement">Nuova misurazione Wifi</string>
+    <string name="lteMeasurement">Nuova misurazione LTE</string>
+    <string name="noiseMeasurement">Nuova misurazione Noise</string>
+
+    <string name="permissionTitle">Permesso di localizzazione</string>
+    <string name="permissionMess">Il permesso di localizzazione è necessario per poter registrare nuove misurazioni nel posto in cui ti trovi!</string>
+    <string name="permissionGranted">Ora puoi effettuare nuove misurazioni!</string>
+    <string name="measurmentDenied">Non è possibile effettuare nuove misurazioni!</string>
+    <string name="permissionDenied">Permesso di localizzazione non concesso</string>
 
 
 </resources>
