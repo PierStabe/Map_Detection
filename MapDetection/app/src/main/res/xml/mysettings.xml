@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" android:key="settings_screen">
+
+    <PreferenceCategory>
+
+        <ListPreference
+            android:key="measurementsNum"
+            android:title="@string/measurementsNum"
+            android:summary="@string/measurementsNumDescr"
+            android:defaultValue="5"
+            android:entryValues="@array/x_measurements"
+            android:entries="@array/x_measurements"
+            android:icon="@drawable/ic_area_chart"
+            />
+        <ListPreference
+            android:key="measurementsInterval"
+            android:title="@string/measurementsInterval"
+            android:summary="@string/measurementsIntervalDescr"
+            android:defaultValue="5"
+            android:entryValues="@array/n_interval_id"
+            android:entries="@array/n_interval"
+            android:icon="@drawable/ic_time"
+            />
+
+        <ListPreference
+            android:key="language"
+            android:title="@string/language"
+            android:summary="@string/languageValue"
+            android:defaultValue="en"
+            android:entryValues="@array/languages_id"
+            android:entries="@array/languages"
+            android:icon="@drawable/ic_language"
+            />
+        <SwitchPreferenceCompat
+            android:key="notifications"
+            android:defaultValue="true"
+            android:title="@string/notifications"
+            android:summaryOn="@string/notificationsOn"
+            android:summaryOff="@string/notificationsOff"
+            android:icon="@drawable/ic_notifications"
+            />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

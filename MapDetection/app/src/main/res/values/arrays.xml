@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string-array name="languages">
+        <item>English</item>
+        <item>Italian</item>
+    </string-array>
+
+    <string-array name="languages_id">
+        <item>en</item>
+        <item>it</item>
+    </string-array>
+
+    <string-array name="x_measurements">
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+    </string-array>
+
+    <string-array name="n_interval">
+        <item>5 minutes</item>
+        <item>30 minutes</item>
+        <item>60 minutes</item>
+    </string-array>
+
+    <string-array name="n_interval_id">
+        <item>5</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
+
+</resources>

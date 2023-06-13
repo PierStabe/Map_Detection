@@ -9,7 +9,7 @@
     <string name="title_noise">Noise</string>
 
     <string name="settings">Settings</string>
-    <string name="language">Language</string>
+    <string name="language">App language</string>
     <string name="languageValue">English</string>
     <string name="selectLanguage">Select language</string>
     <string name="messageLanguage">Language set: English</string>
@@ -17,7 +17,23 @@
     <string name="notificationTitle">Title Event</string>
     <string name="notificationsOn">Notifications Enabled</string>
     <string name="notificationsOff">Notifications Disabled</string>
-    <string name="open">OPEN</string>
-    <string name="cancel">CANCEL</string>
+    <string name="open">Open</string>
+    <string name="confirm">Yes</string>
+    <string name="cancel">Cancel</string>
+    <string name="measurementsNum">Measurements number</string>
+    <string name="measurementsNumDescr">The map will be colored according to the average of the last X measurements</string>
+    <string name="messageMeasurementsNum">Number setted: </string>
+    <string name="measurementsInterval">Measurements interval</string>
+    <string name="measurementsIntervalDescr">Each measurement in the same area will be taken at least N minutes after the previous one</string>
+    <string name="messagemeasurementsInterval">Interval setted: </string>
+    <string name="newMeasurement">Take a measurement</string>
+    <string name="newMeasurementMess">Do you want to take an instant measurement?</string>
+
+    <string name="wifiDisabled">Wifi disabled</string>
+    <string name="wifiNotAvailable">Wifi not available</string>
+    <string name="permissionTitle">Permission needed</string>
+    <string name="permissionMess">Access location permission needed to detect Wifi signal strength</string>
+
+
 
 </resources>

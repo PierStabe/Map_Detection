@@ -9,7 +9,7 @@
     <string name="title_noise">Rumore</string>
 
     <string name="settings">Impostazioni</string>
-    <string name="language">Lingua</string>
+    <string name="language">Lingua app</string>
     <string name="languageValue">Italiano</string>
     <string name="selectLanguage">Seleziona la lingua</string>
     <string name="messageLanguage">Lingua impostata: Italiano</string>
@@ -17,7 +17,22 @@
     <string name="notificationTitle">Titolo Evento</string>
     <string name="notificationsOn">Notifiche Abilitate</string>
     <string name="notificationsOff">Notifiche Disabilitate</string>
-    <string name="open">APRI</string>
-    <string name="cancel">ANNULLA</string>
+    <string name="open">Apri</string>
+    <string name="confirm">Sì</string>
+    <string name="cancel">Annulla</string>
+    <string name="measurementsNum">Numero di misurazioni</string>
+    <string name="measurementsNumDescr">La mappa verrà colorata in base alle ultime X misurazioni</string>
+    <string name="messageMeasurementsNum">Numero impostato: </string>
+    <string name="measurementsInterval">Intervallo fra le misurazioni</string>
+    <string name="measurementsIntervalDescr">Ogni misurazione nella stessa area verrà effettuata almeno N minuti dopo la precedente</string>
+    <string name="messagemeasurementsInterval">Intervallo impostato: </string>
+    <string name="newMeasurement">Effettua una misurazione</string>
+    <string name="newMeasurementMess">Vuoi effettuare una misurazione istantanea?</string>
+
+    <string name="wifiDisabled">Wifi disabilitato</string>
+    <string name="wifiNotAvailable">Wifi non disponibile</string>
+    <string name="permissionTitle">Permesso necessario</string>
+    <string name="permissionMess">Permesso di accesso alla localizzazione necessario per la misurazione del segnale Wifi</string>
+
 
 </resources>
