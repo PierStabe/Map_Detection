@@ -29,5 +29,11 @@
     <string name="newMeasurement">Take a measurement</string>
     <string name="newMeasurementMess">Do you want to take an instant measurement?</string>
 
+    <string name="wifiDisabled">Wifi disabled</string>
+    <string name="wifiNotAvailable">Wifi not available</string>
+    <string name="permissionTitle">Permission needed</string>
+    <string name="permissionMess">Access location permission needed to detect Wifi signal strength</string>
+
+
 
 </resources>
