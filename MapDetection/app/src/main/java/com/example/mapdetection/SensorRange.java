@@ -40,7 +40,7 @@ public class SensorRange {
         return sensorRange.noiseRange;
     }
 
-    static int classifySignalVal(Map<Integer, int[]> signalRange, int val) {
+    public static int classifySignalVal(Map<Integer, int[]> signalRange, int val) {
         for(Map.Entry<Integer, int[]> range : signalRange.entrySet()){
             int[] rangeInterval = range.getValue();
 
