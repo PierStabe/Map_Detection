@@ -77,7 +77,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
                         /*
                         For each router wifi detected
                         Return the power of the signal measured in RSSI and divide this value in 5 levels.
-                        RSSI = Receive Signal Strenght Indicator = wifi signal strength in dB
+                        RSSI = Receive Signal Strength Indicator = wifi signal strength in dB
                          */
                     int level = WifiManager.calculateSignalLevel(scanResult.level, 5); // levels: 0-4
                     level = level + 1; // levels: 1-5
@@ -117,7 +117,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
             }
         });
 
-        // Crea e mostra il popup
+        // Create and show the popup
         AlertDialog alertDialog = builder.create();
         alertDialog.show();
     }

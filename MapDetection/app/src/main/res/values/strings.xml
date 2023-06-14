@@ -17,6 +17,9 @@
     <string name="notificationTitle">Title Event</string>
     <string name="notificationsOn">Notifications Enabled</string>
     <string name="notificationsOff">Notifications Disabled</string>
+    <string name="location">Location permission</string>
+    <string name="locationOn">Location Enabled</string>
+    <string name="locationOff">Location Disabled</string>
     <string name="open">Open</string>
     <string name="confirm">Yes</string>
     <string name="cancel">Cancel</string>

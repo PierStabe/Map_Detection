@@ -17,6 +17,9 @@
     <string name="notificationTitle">Titolo Evento</string>
     <string name="notificationsOn">Notifiche Abilitate</string>
     <string name="notificationsOff">Notifiche Disabilitate</string>
+    <string name="location">Localizzazione</string>
+    <string name="locationOn">Localizzazione Abilitata</string>
+    <string name="locationOff">Localizzazione Disabilitata</string>
     <string name="open">Apri</string>
     <string name="confirm">Sì</string>
     <string name="cancel">Annulla</string>

@@ -69,10 +69,10 @@ public class LteFragment extends Fragment implements TakeSignalStrength {
                 if (cellInfo instanceof CellInfoLte) {
                     CellSignalStrength signalStrength = ((CellInfoLte) cellInfo).getCellSignalStrength();
                     //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
-                    Log.d("LTE dBm", String.valueOf(signalStrength.getDbm())); // decibel-milliwatt (dBm)
+                    Log.d("LTE dBm", String.valueOf(signalStrength.getDbm())); // decibel-milli watt (dBm)
                     int category = SensorRange.classifySignalVal(SensorRange.getLteRange(), signalStrength.getDbm());
                     if(category == -1) {
-                        Log.e("CATEGORY", "Error while classifing Lte val");
+                        Log.e("CATEGORY", "Error while classifying Lte val");
                     } else {
                         Log.d("CATEGORY", String.valueOf(category));
                     }
@@ -85,10 +85,10 @@ public class LteFragment extends Fragment implements TakeSignalStrength {
                     public void onSignalStrengthsChanged(SignalStrength signalStrength) {
                         super.onSignalStrengthsChanged(signalStrength);
                         //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
-                        Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm())); // decibel-milliwatt (dBm)
+                        Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm())); // decibel-milli watt (dBm)
                         int category = SensorRange.classifySignalVal(SensorRange.getLteRange(), signalStrength.getEvdoDbm());
                         if(category == -1) {
-                            Log.e("CATEGORY", "Error while classifing Lte val");
+                            Log.e("CATEGORY", "Error while classifying Lte val");
                         } else {
                             Log.d("CATEGORY", String.valueOf(category));
                         }

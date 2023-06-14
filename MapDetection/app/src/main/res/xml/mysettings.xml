@@ -39,6 +39,14 @@
             android:summaryOff="@string/notificationsOff"
             android:icon="@drawable/ic_notifications"
             />
+        <SwitchPreferenceCompat
+            android:key="location"
+            android:defaultValue="false"
+            android:title="@string/location"
+            android:summaryOn="@string/locationOn"
+            android:summaryOff="@string/locationOff"
+            android:icon="@drawable/ic_location"
+            />
 
     </PreferenceCategory>
 

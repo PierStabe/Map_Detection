@@ -22,6 +22,7 @@ import androidx.preference.PreferenceFragmentCompat;
 public class SettingsFragment extends PreferenceFragmentCompat {
     String LANGUAGE_KEY;
     String NOTIFICATIONS_KEY;
+    String LOCATION_KEY;
     String N_MEASUREMENTS_KEY;
     String X_INTERVAL_KEY;
 
@@ -30,6 +31,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         setPreferencesFromResource(R.xml.mysettings, rootKey);
         LANGUAGE_KEY = MainActivity.getLANGUAGE_KEY();
         NOTIFICATIONS_KEY = MainActivity.getNOTIFICATIONS_KEY();
+        LOCATION_KEY = MainActivity.getLOCATION_KEY();
         N_MEASUREMENTS_KEY = MainActivity.getN_MEASUREMENTS_KEY();
         X_INTERVAL_KEY = MainActivity.getX_INTERVAL_KEY();
 
@@ -74,6 +76,24 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                     toastText = SettingsFragment.super.getContext().getString(R.string.notificationsOn);
                 } else {
                     toastText = SettingsFragment.super.getContext().getString(R.string.notificationsOff);
+                }
+                Toast.makeText(SettingsFragment.super.getContext(), toastText, Toast.LENGTH_LONG).show();
+
+                return true;
+            }
+        });
+
+        // associate Listener to Location Preference
+        getPreferenceManager().findPreference(LOCATION_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+
+            @Override
+            public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
+                // Toast Alert with the new settings
+                String toastText;
+                if(newValue.equals(true)){
+                    toastText = SettingsFragment.super.getContext().getString(R.string.locationOn);
+                } else {
+                    toastText = SettingsFragment.super.getContext().getString(R.string.locationOff);
                 }
                 Toast.makeText(SettingsFragment.super.getContext(), toastText, Toast.LENGTH_LONG).show();
 
@@ -145,7 +165,5 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         // commit changes
         transaction.commit();
     }
-
-
 
 }

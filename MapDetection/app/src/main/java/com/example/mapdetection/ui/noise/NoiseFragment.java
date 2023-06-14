@@ -100,7 +100,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength {
 
                     int category = SensorRange.classifySignalVal(SensorRange.getNoiseRange(), (int) averageAmplitude);
                     if(category == -1) {
-                        Log.e("CATEGORY", "Error while classifing Noise val");
+                        Log.e("CATEGORY", "Error while classifying Noise val");
                     } else {
                         Log.d("CATEGORY", String.valueOf(category));
                     }

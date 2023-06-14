@@ -79,6 +79,7 @@ public class MainActivity extends AppCompatActivity {
     final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
     final static String N_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
     final static String X_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
+    final static String LOCATION_KEY = "location"; // Key of the App Location Preference
 
     private TakeSignalStrength actualFragment;
     static SharedPreferences sharedPreferences;
@@ -100,6 +101,10 @@ public class MainActivity extends AppCompatActivity {
     public static String getNOTIFICATIONS_KEY() {
         return NOTIFICATIONS_KEY;
     }
+    public static String getLOCATION_KEY() {
+        return LOCATION_KEY;
+    }
+
 
     public static String getN_MEASUREMENTS_KEY() {
         return N_MEASUREMENTS_KEY;
