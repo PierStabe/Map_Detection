@@ -101,7 +101,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
 
                 // Toast Alert with the new settings
-                Toast.makeText(SettingsFragment.super.getContext(), SettingsFragment.super.getContext().getString(R.string.messagemeasurementsInterval) + newValue.toString(), Toast.LENGTH_LONG).show();
+                Toast.makeText(SettingsFragment.super.getContext(), SettingsFragment.super.getContext().getString(R.string.messageMeasurementsInterval) + newValue.toString(), Toast.LENGTH_LONG).show();
 
                 return true;
             }

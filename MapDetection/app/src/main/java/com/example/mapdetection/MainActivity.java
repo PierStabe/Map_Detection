@@ -49,9 +49,16 @@ import androidx.preference.PreferenceManager;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
 
+import org.json.JSONObject;
+
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Locale;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -60,7 +67,7 @@ public class MainActivity extends AppCompatActivity {
     final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
     final static String N_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
     final static String X_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
-    final static String SENSOR_KEY = "sensor"; // Key of the Sensor Preference: Sensor Chosen to see in the Map
+    //final static String SENSOR_KEY = "sensor"; // Key of the Sensor Preference: Sensor Chosen to see in the Map
     static String sensorVal; // Actual Sensor Chosen
     static SharedPreferences sharedPreferences;
 
@@ -72,6 +79,7 @@ public class MainActivity extends AppCompatActivity {
     private int RegCount = 0; // Count the number of noise registration
     private double averageAmplitude = 0;
     private boolean btnMeasurementClicked = false;
+
 
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
@@ -265,7 +273,8 @@ public class MainActivity extends AppCompatActivity {
                         Return the power of the signal measured in RSSI and divide this value in 5 levels.
                         RSSI = Receive Signal Strenght Indicator = wifi signal strength in dB
                          */
-                        int level = WifiManager.calculateSignalLevel(scanResult.level, 5);
+                        int level = WifiManager.calculateSignalLevel(scanResult.level, 5); // levels: 0-4
+                        level = level + 1; // levels: 1-5
                         Log.d("WIFI SSID", String.valueOf(scanResult.SSID) + ": " + level + "/5");
 
                         if(level > max) {
@@ -300,7 +309,6 @@ public class MainActivity extends AppCompatActivity {
         } else {
             TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
             if (telephonyManager != null) {
-
                 /*  TODO
                     RICORDA CHE QUESTO COSTRUTTO IF-ELSE SEGUENTE CATTURA IL SEGNALE LTE COSTANTEMENTE
                     QUESTO VA BENE SE L'OPERAZIONE E' SVOLTA IN BACKGROUND MA E' DA CAMBIARE SE E' L'UTENTE
@@ -313,7 +321,14 @@ public class MainActivity extends AppCompatActivity {
                     CellInfo cellInfo = telephonyManager.getAllCellInfo().get(0);
                     if (cellInfo instanceof CellInfoLte) {
                         CellSignalStrength signalStrength = ((CellInfoLte) cellInfo).getCellSignalStrength();
-                        Log.d("LTE", String.valueOf(signalStrength.getLevel()));
+                        //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
+                        Log.d("LTE dBm", String.valueOf(signalStrength.getDbm())); // decibel-milliwatt (dBm)
+                        int category = SensorRange.classifySignalVal(SensorRange.getLteRange(), signalStrength.getDbm());
+                        if(category == -1) {
+                            Log.e("CATEGORY", "Error while classifing Lte val");
+                        } else {
+                            Log.d("CATEGORY", String.valueOf(category));
+                        }
                     }
                 }
                 // Else if API version < 31
@@ -322,7 +337,14 @@ public class MainActivity extends AppCompatActivity {
                         @Override
                         public void onSignalStrengthsChanged(SignalStrength signalStrength) {
                             super.onSignalStrengthsChanged(signalStrength);
-                            Log.d("LTE", String.valueOf(signalStrength.getLevel()));
+                            //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
+                            Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm())); // decibel-milliwatt (dBm)
+                            int category = SensorRange.classifySignalVal(SensorRange.getLteRange(), signalStrength.getEvdoDbm());
+                            if(category == -1) {
+                                Log.e("CATEGORY", "Error while classifing Lte val");
+                            } else {
+                                Log.d("CATEGORY", String.valueOf(category));
+                            }
                         }
                         // signalStrength.getLevel() allows you to listen for changes in the LTE signal strength of your device thanks to the following constant
                     }, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
@@ -334,6 +356,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
+
+
     /**
      * This method allows to obtain the average noise strength value around the device
      */
@@ -341,7 +365,13 @@ public class MainActivity extends AppCompatActivity {
         // Check if location-permission is already granted, otherwise permission must be requested to user
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             requestAccessFineLocationPermission();
-        } else {
+        }
+        // Check if audio-permission is already granted
+        else if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestRecordAudioPermission();
+        }
+        else
+        {
             if (mediaRecorder == null) {
                 mediaRecorder = new MediaRecorder();
                 mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
@@ -387,6 +417,13 @@ public class MainActivity extends AppCompatActivity {
                         averageAmplitude /= RegCount;
                         Log.d("NOISE", "Avarage: " + Math.round(averageAmplitude));
 
+                        int category = SensorRange.classifySignalVal(SensorRange.getNoiseRange(), (int) averageAmplitude);
+                        if(category == -1) {
+                            Log.e("CATEGORY", "Error while classifing Noise val");
+                        } else {
+                            Log.d("CATEGORY", String.valueOf(category));
+                        }
+
                         // Reset values for a new future registration
                         mediaRecorder.stop();
                         mediaRecorder.release();
@@ -415,8 +452,8 @@ public class MainActivity extends AppCompatActivity {
             Log.d("LOCATION REQUEST", "Show Alert Message");
 
             new android.app.AlertDialog.Builder(this)
-                    .setTitle(R.string.permissionTitle)
-                    .setMessage(R.string.permissionMess)
+                    .setTitle(R.string.locationPermissionTitle)
+                    .setMessage(R.string.locationPermissionMess)
                     .setPositiveButton("Ok", new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
@@ -438,8 +475,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
     }
-
-
 
     /**
      * Callback associated to a Permission Request
@@ -464,6 +499,36 @@ public class MainActivity extends AppCompatActivity {
         }
 
     }
+
+    /**
+     * This method allows to request the permission to use microphone
+     */
+    private void requestRecordAudioPermission() {
+        // Check if it should show the user a dialog to explain him why this permission is requested.
+        // This happen when the user denied the permission before and he click on the button to record audio again
+        if (ActivityCompat.shouldShowRequestPermissionRationale(MainActivity.this, Manifest.permission.RECORD_AUDIO)) {
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.audioPermissionTitle)
+                    .setMessage(R.string.audioPermissionMess)
+                    .setPositiveButton("Ok", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, RECORD_AUDIO_PERMISSION_CODE);
+                        }
+                    })
+                    .setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            dialog.dismiss();
+                        }
+                    }).create().show();
+        }
+        // If user never denied the permission before (first time), it show a dialog to accept/deny the permission
+        else {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, RECORD_AUDIO_PERMISSION_CODE);
+        }
+    }
+
 
 
     @Override
