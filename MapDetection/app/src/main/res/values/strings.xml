@@ -28,10 +28,10 @@
     <string name="measurementsIntervalDescr">Each measurement in the same area will be taken at least N minutes after the previous one</string>
     <string name="messagemeasurementsInterval">Interval setted: </string>
     <string name="newMeasurement">Take a measurement</string>
-    <string name="newMeasurementMess">The location permission is required to take a new measurement. Do you want to grant location permission?</string>
+    <string name="newMeasurementMess">The location permission is required to take a new measurement.\nDo you want to grant location permission?</string>
 
-    <string name="wifiDisabled">Wifi is disabled</string>
-    <string name="wifiNotAvailable">Wifi signal is not available</string>
+    <string name="wifiDisabled">Wifi is disabled.\nTurn on the Wifi in system settings to take a new measurement</string>
+    <string name="wifiNotAvailable">Wifi signal is not available.\nTry later</string>
     <string name="wifiMeasurement">New Wifi measurement</string>
     <string name="lteMeasurement">New LTE measurement</string>
     <string name="noiseMeasurement">New Noise measurement</string>
@@ -39,8 +39,7 @@
     <string name="permissionTitle">Location permission</string>
     <string name="permissionMess">The location permission is required to be able to record new measurements in the place where you are!</string>
     <string name="permissionGranted">Now you can take new measurements!</string>
-    <string name="measurmentDenied">It is not possible to take new measurements!</string>
-    <string name="permissionDenied">Location permission denied</string>
+    <string name="permissionDenied">App permission denied. Go to settings</string>
 
 
 

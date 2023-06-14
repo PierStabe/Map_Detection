@@ -71,6 +71,7 @@ public class MainActivity extends AppCompatActivity {
     private long timeLeftInMillisecond = 4000; // Duration of the noise recording
     private int RegCount = 0; // Count the number of noise registration
     private double averageAmplitude = 0;
+    private boolean btnMeasurementClicked = false;
 
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
@@ -183,6 +184,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void manageRequest() {
+        btnMeasurementClicked = true;
         switch (sensorVal) {
             case "Wifi": {
                 getWifiSignalStrength();
@@ -213,42 +215,12 @@ public class MainActivity extends AppCompatActivity {
         getResources().updateConfiguration(config, getResources().getDisplayMetrics());
     }
 
-    /*
-    public void showAlertMeasurement() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(R.string.newMeasurement);
-        builder.setMessage(R.string.newMeasurementMess).setCancelable(false);
-
-        // Confirm Btn
-        builder.setPositiveButton(R.string.confirm, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                // Require Permission
-                ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
-
-            }
-        });
-
-        // Cancel Btn
-        builder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                // nothing to do
-                dialog.cancel();
-            }
-        });
-
-        // Crea e mostra il popup
-        AlertDialog alertDialog = builder.create();
-        alertDialog.show();
-    }
-
-     */
 
     public void showAlertMessage(String title, String message) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle(title);
         builder.setMessage(message).setCancelable(false);
+
 
         // Cancel Btn
         builder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
@@ -455,14 +427,13 @@ public class MainActivity extends AppCompatActivity {
                     .setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
-                            Toast.makeText(getApplicationContext(), getString(R.string.measurmentDenied), Toast.LENGTH_SHORT).show();
                             dialog.dismiss();
                         }
                     }).create().show();
         }
         // If user never denied the permission before (first time), it show a dialog to accept/deny the permission
         else {
-            Log.d("LOCATION REQUEST", "Send First Request");
+            Log.d("LOCATION REQUEST", "Send Request");
             ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
         }
 
@@ -485,7 +456,10 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 // user has denied the permission to access Fine Location
                 Log.d("LOCATION", "Permission Denied");
-                //Toast.makeText(getApplicationContext(), getString(R.string.permissionDenied), Toast.LENGTH_SHORT).show();
+                if(btnMeasurementClicked) {
+                    btnMeasurementClicked = false;
+                    Toast.makeText(getApplicationContext(), getString(R.string.permissionDenied), Toast.LENGTH_SHORT).show();
+                }
             }
         }
 
@@ -501,7 +475,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onRestart() {
         super.onRestart();
         Log.d("RESTART", "Check Localization Permission");
-        Log.d("PERMISSION", String.valueOf(ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)));
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             Log.d("RESTART", "Send Request");
             requestAccessFineLocationPermission();
