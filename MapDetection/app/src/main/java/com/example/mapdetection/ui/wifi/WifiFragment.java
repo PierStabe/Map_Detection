@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.pm.PackageManager;
+import android.location.Location;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
 import android.os.Bundle;
@@ -28,6 +29,8 @@ import com.example.mapdetection.R;
 import com.example.mapdetection.SettingsFragment;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
@@ -36,7 +39,6 @@ import java.util.List;
 public class WifiFragment extends Fragment implements TakeSignalStrength {
 
     private FragmentWifiBinding binding;
-    private static final int FINE_LOCATION_PERMISSION_CODE = 2; // Identify the request of LOCATION
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -59,6 +61,8 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
     @Override
     @SuppressLint("MissingPermission")
     public void getSignalStrength() {
+        Location actualLocation = MainActivity.getActualLocation();
+        Log.d("ACTUAL LOCATION", String.valueOf(actualLocation));
 
         WifiManager wifiManager = (WifiManager) super.getContext().getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) {
@@ -123,6 +127,9 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
     public String getSignalName() {
         return getString(R.string.title_wifi);
     }
+
+
+
 
     @Override
     public void onDestroyView() {

@@ -9,12 +9,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.location.Location;
 import android.media.MediaRecorder;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.os.Looper;
 import android.telephony.CellInfo;
 import android.telephony.CellInfoLte;
 import android.telephony.CellSignalStrength;
@@ -29,6 +31,11 @@ import android.widget.Toast;
 import com.example.mapdetection.ui.lte.LteFragment;
 import com.example.mapdetection.ui.noise.NoiseFragment;
 import com.example.mapdetection.ui.wifi.WifiFragment;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import androidx.activity.result.ActivityResult;
@@ -81,8 +88,10 @@ public class MainActivity extends AppCompatActivity {
     private static final int FINE_NOTIFICATION_PERMISSION_CODE = 3; // Identify the request of NOTIFICATION
 
     private boolean btnMeasurementClicked = false;
-
-
+    private static FusedLocationProviderClient mFusedLocationClient;
+    private LocationCallback mLocationCallback;
+    private LocationRequest mLocationRequest;
+    private static Location actualLocation;
 
 
     public static String getLANGUAGE_KEY() {
@@ -137,6 +146,25 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         // remove the default title bar
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        mFusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        mLocationRequest = new LocationRequest();
+        mLocationRequest.setInterval(1000);
+        mLocationRequest.setFastestInterval(500);
+        mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
+
+        /* when location updates are received, update the actualLocation */
+        mLocationCallback = new LocationCallback() {
+            @Override
+            public void onLocationResult(LocationResult locationResult) {
+                if (locationResult != null) {
+                    for (Location location : locationResult.getLocations()) {
+                        actualLocation = location;
+                        Log.d("Location", "UPDATING LOCATION INFO: " + location.getLatitude() + " - " + location.getLongitude());
+                    }
+                }
+            }
+        };
 
 
         /* Init Shared Preferences */
@@ -234,6 +262,10 @@ public class MainActivity extends AppCompatActivity {
         getResources().updateConfiguration(config, getResources().getDisplayMetrics());
     }
 
+
+    public static Location getActualLocation() {
+        return actualLocation;
+    }
 
 
     /**
@@ -340,6 +372,28 @@ public class MainActivity extends AppCompatActivity {
             requestAccessFineLocationPermission();
         }
 
+    }
+
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        startLocationUpdates();
+    }
+
+    @SuppressLint("MissingPermission")
+    private void startLocationUpdates() {
+        mFusedLocationClient.requestLocationUpdates(mLocationRequest, mLocationCallback, Looper.getMainLooper() /* Looper */);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopLocationUpdates();
+    }
+
+    private void stopLocationUpdates() {
+        mFusedLocationClient.removeLocationUpdates(mLocationCallback);
     }
 
 

@@ -1,6 +1,7 @@
 package com.example.mapdetection.ui.noise;
 
 import android.annotation.SuppressLint;
+import android.location.Location;
 import android.media.MediaRecorder;
 import android.os.Bundle;
 import android.os.CountDownTimer;
@@ -15,6 +16,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
@@ -48,6 +50,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength {
     @Override
     @SuppressLint("MissingPermission")
     public void getSignalStrength() {
+        Location actualLocation = MainActivity.getActualLocation();
+        Log.d("ACTUAL LOCATION", String.valueOf(actualLocation));
+
         if (mediaRecorder == null) {
             mediaRecorder = new MediaRecorder();
             mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);

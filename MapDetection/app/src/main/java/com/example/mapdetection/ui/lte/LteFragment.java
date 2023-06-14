@@ -2,6 +2,7 @@ package com.example.mapdetection.ui.lte;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
 import android.telephony.CellInfo;
@@ -21,6 +22,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
@@ -49,6 +51,8 @@ public class LteFragment extends Fragment implements TakeSignalStrength {
     @Override
     @SuppressLint("MissingPermission")
     public  void getSignalStrength() {
+        Location actualLocation = MainActivity.getActualLocation();
+        Log.d("ACTUAL LOCATION", String.valueOf(actualLocation));
 
         TelephonyManager telephonyManager = (TelephonyManager) super.getContext().getSystemService(Context.TELEPHONY_SERVICE);
         if (telephonyManager != null) {
