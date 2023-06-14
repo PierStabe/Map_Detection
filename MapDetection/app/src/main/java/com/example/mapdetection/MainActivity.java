@@ -1,6 +1,7 @@
 package com.example.mapdetection;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -8,19 +9,39 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.location.Location;
+import android.media.MediaRecorder;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.CountDownTimer;
+import android.os.Looper;
+import android.telephony.CellInfo;
+import android.telephony.CellInfoLte;
+import android.telephony.CellSignalStrength;
+import android.telephony.PhoneStateListener;
+import android.telephony.SignalStrength;
+import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.widget.Toast;
 
+import com.example.mapdetection.ui.lte.LteFragment;
+import com.example.mapdetection.ui.noise.NoiseFragment;
+import com.example.mapdetection.ui.wifi.WifiFragment;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContract;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -30,6 +51,7 @@ import androidx.appcompat.view.menu.ActionMenuItemView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
@@ -39,9 +61,16 @@ import androidx.preference.PreferenceManager;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
 
+import org.json.JSONObject;
+
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Locale;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -50,13 +79,20 @@ public class MainActivity extends AppCompatActivity {
     final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
     final static String N_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
     final static String X_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
-    final static String SENSOR_KEY = "sensor"; // Key of the Sensor Preference: Sensor Chosen to see in the Map
-    static String sensorVal; // Actual Sensor Chosen
+
+    private TakeSignalStrength actualFragment;
     static SharedPreferences sharedPreferences;
 
     private static final int RECORD_AUDIO_PERMISSION_CODE = 1; // Identify the request of Record AUDIO
     private static final int FINE_LOCATION_PERMISSION_CODE = 2; // Identify the request of LOCATION
     private static final int FINE_NOTIFICATION_PERMISSION_CODE = 3; // Identify the request of NOTIFICATION
+
+    private boolean btnMeasurementClicked = false;
+    private static FusedLocationProviderClient mFusedLocationClient;
+    private LocationCallback mLocationCallback;
+    private LocationRequest mLocationRequest;
+    private static Location actualLocation;
+
 
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
@@ -104,11 +140,31 @@ public class MainActivity extends AppCompatActivity {
             });
 
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         // remove the default title bar
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        mFusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        mLocationRequest = new LocationRequest();
+        mLocationRequest.setInterval(1000);
+        mLocationRequest.setFastestInterval(500);
+        mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
+
+        /* when location updates are received, update the actualLocation */
+        mLocationCallback = new LocationCallback() {
+            @Override
+            public void onLocationResult(LocationResult locationResult) {
+                if (locationResult != null) {
+                    for (Location location : locationResult.getLocations()) {
+                        actualLocation = location;
+                        Log.d("Location", "UPDATING LOCATION INFO: " + location.getLatitude() + " - " + location.getLongitude());
+                    }
+                }
+            }
+        };
 
 
         /* Init Shared Preferences */
@@ -120,16 +176,14 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+
         BottomNavigationView navView = findViewById(R.id.nav_view);
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_activity_main);
         NavigationUI.setupWithNavController(binding.navView, navController);
-
-        // when the user change Fragment from the bottom menu, set the new Sensor chosen
         navController.addOnDestinationChangedListener(new NavController.OnDestinationChangedListener() {
             @Override
             public void onDestinationChanged(@NonNull NavController navController, @NonNull NavDestination navDestination, @Nullable Bundle bundle) {
                 Log.d("FRAGMENT", String.valueOf(navDestination.getLabel()));
-                sensorVal = navDestination.getLabel().toString();
             }
         });
 
@@ -148,18 +202,54 @@ public class MainActivity extends AppCompatActivity {
             intentLauncher.launch(i);
         });
 
+        // Check if location-permission is already granted, otherwise permission must be requested to user
+        Log.d("ONCREATE", "Check Localization Permission");
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            Log.d("ONCREATE", "Request Localization Permission !!");
+            requestAccessFineLocationPermission();
+        }
+
 
         // New Measurement Btn
         binding.newMeasurementBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //Toast.makeText(getApplicationContext(), "Fare nuova misurazione " + sensorVal, Toast.LENGTH_LONG).show();
-                showAlertMeasurement();
+                btnMeasurementClicked = true;
+                // Check if location-permission is already granted, otherwise permission must be requested to user
+                if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    requestAccessFineLocationPermission();
+                } else {
+                    // get the navigationFragment
+                    Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
+                    // get the actual Fragment from the navigationFragment
+                    actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
+
+                    // check if it is the Noise Fragment, if yes check also Audio Permission
+                    if(actualFragment.getSignalName().equals(getString(R.string.title_noise))){
+                        // Check if audio-permission is already granted
+                        if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                            requestRecordAudioPermission();
+                        } else {
+                            // take a new Measurement: call method defined in the fragment loaded
+                            actualFragment.getSignalStrength();
+                        }
+                    } else {
+                        // take a new Measurement: call method defined in the fragment loaded
+                        actualFragment.getSignalStrength();
+                    }
+
+                }
             }
         });
+
+
     }
 
 
+
+    /**
+     * This method set the Locale Settings
+     */
     public void changeLocale() {
         String new_language = sharedPreferences.getString(LANGUAGE_KEY, "en");
         Log.d("CHANGE LOCALE", new_language);
@@ -172,97 +262,9 @@ public class MainActivity extends AppCompatActivity {
         getResources().updateConfiguration(config, getResources().getDisplayMetrics());
     }
 
-    public void showAlertMeasurement() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(getString(R.string.newMeasurement) + " " + sensorVal);
-        builder.setMessage(R.string.newMeasurementMess).setCancelable(false);
 
-        // Confirm Btn
-        builder.setPositiveButton(R.string.confirm, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                // Manage the Request: Take the measurement of the Sensor Selected
-                manageRequest();
-            }
-        });
-
-        // Cancel Btn
-        builder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                // nothing to do
-                dialog.cancel();
-            }
-        });
-
-        // Crea e mostra il popup
-        AlertDialog alertDialog = builder.create();
-        alertDialog.show();
-    }
-
-
-    private void manageRequest() {
-        switch (sensorVal) {
-            case "Wifi": {
-                getWifiSignalStrength();
-                break;
-            }
-            case "LTE": {
-                break;
-            }
-            case "Noise": {
-                break;
-            }
-            case "Rumore": {
-                break;
-            }
-        }
-    }
-
-    /**
-     * This method allows to obtain the average wifi signal strength value around the device
-     */
-    private void getWifiSignalStrength() {
-
-        // Check if location-permission is already granted, otherwise permission must be requested to user
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            requestAccessFineLocationPermission();
-        } else {
-            WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-            if (wifiManager != null) {
-                if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a Toast message invites the user to activate it
-
-                    List<ScanResult> wifiResultsList = wifiManager.getScanResults();
-                    ArrayList<String> wifiSSID = new ArrayList<>();
-                    double sumWifiLevel = 0.0;
-                    int count = 0;
-
-                    //SSID wifi identifier, the name
-                    for (ScanResult scanResult : wifiResultsList) {
-                        Log.d("WIFI", String.valueOf(scanResult));
-                        /*
-                        For each router wifi detected
-                        Return the power of the signal measured in RSSI and divide this value in 5 levels.
-                        RSSI = Receive Signal Strenght Indicator = wifi signal strength in dB
-                         */
-                        int level = WifiManager.calculateSignalLevel(scanResult.level, 5);
-
-                        if (!wifiSSID.contains(scanResult.SSID)) { // To prevent a wifi from being scanned twice
-                            wifiSSID.add(scanResult.SSID);
-                            sumWifiLevel += level;
-                            count++;
-                            Log.d("WIFI SSID", String.valueOf(scanResult.SSID) + ": " + level + "/5");
-                        }
-                    }
-                    Log.d("WIFI Average Signal", String.valueOf(sumWifiLevel / count));
-
-                } else {
-                    Toast.makeText(this, getString(R.string.wifiDisabled), Toast.LENGTH_SHORT).show();
-                }
-            } else {
-                Toast.makeText(this, getString(R.string.wifiNotAvailable), Toast.LENGTH_SHORT).show();
-            }
-        }
+    public static Location getActualLocation() {
+        return actualLocation;
     }
 
 
@@ -272,13 +274,17 @@ public class MainActivity extends AppCompatActivity {
     private void requestAccessFineLocationPermission() {
         // Check if it should show the user a dialog to explain him why this permission is requested.
         // This happen when the user denied the permission before and he click on the button to get wifi signal strength again
-        if (ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
+
+        if (ActivityCompat.shouldShowRequestPermissionRationale(MainActivity.this, Manifest.permission.ACCESS_FINE_LOCATION)) {
+            Log.d("LOCATION REQUEST", "Show Alert Message");
+
             new android.app.AlertDialog.Builder(this)
-                    .setTitle(R.string.permissionTitle)
-                    .setMessage(R.string.permissionMess)
+                    .setTitle(R.string.locationPermissionTitle)
+                    .setMessage(R.string.locationPermissionMess)
                     .setPositiveButton("Ok", new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
+                            Log.d("LOCATION REQUEST", "User Clicked Ok: Send Request");
                             ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
                         }
                     })
@@ -291,14 +297,15 @@ public class MainActivity extends AppCompatActivity {
         }
         // If user never denied the permission before (first time), it show a dialog to accept/deny the permission
         else {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
+            Log.d("LOCATION REQUEST", "Send Request");
+            ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
         }
 
     }
 
     /**
      * Callback associated to a Permission Request
-     */
+     **/
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -307,12 +314,89 @@ public class MainActivity extends AppCompatActivity {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 // user has granted the permission to access Fine Location
                 Log.d("LOCATION", "Permission Granted");
-                manageRequest();
+                Toast.makeText(getApplicationContext(), getString(R.string.permissionGranted), Toast.LENGTH_SHORT).show();
             } else {
                 // user has denied the permission to access Fine Location
                 Log.d("LOCATION", "Permission Denied");
+                if(btnMeasurementClicked) {
+                    btnMeasurementClicked = false;
+                    Toast.makeText(getApplicationContext(), getString(R.string.permissionDenied), Toast.LENGTH_SHORT).show();
+                }
             }
         }
+
     }
+
+    /**
+     * This method allows to request the permission to use microphone
+     */
+    private void requestRecordAudioPermission() {
+        // Check if it should show the user a dialog to explain him why this permission is requested.
+        // This happen when the user denied the permission before and he click on the button to record audio again
+        if (ActivityCompat.shouldShowRequestPermissionRationale(MainActivity.this, Manifest.permission.RECORD_AUDIO)) {
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.audioPermissionTitle)
+                    .setMessage(R.string.audioPermissionMess)
+                    .setPositiveButton("Ok", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, RECORD_AUDIO_PERMISSION_CODE);
+                        }
+                    })
+                    .setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            dialog.dismiss();
+                        }
+                    }).create().show();
+        }
+        // If user never denied the permission before (first time), it show a dialog to accept/deny the permission
+        else {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, RECORD_AUDIO_PERMISSION_CODE);
+        }
+    }
+
+
+
+    @Override
+    protected void onStart() {
+        Log.d("START", "");
+        super.onStart();
+    }
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        Log.d("RESTART", "Check Localization Permission");
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            Log.d("RESTART", "Send Request");
+            requestAccessFineLocationPermission();
+        }
+
+    }
+
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        startLocationUpdates();
+    }
+
+    @SuppressLint("MissingPermission")
+    private void startLocationUpdates() {
+        mFusedLocationClient.requestLocationUpdates(mLocationRequest, mLocationCallback, Looper.getMainLooper() /* Looper */);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopLocationUpdates();
+    }
+
+    private void stopLocationUpdates() {
+        mFusedLocationClient.removeLocationUpdates(mLocationCallback);
+    }
+
+
+
 
 }
