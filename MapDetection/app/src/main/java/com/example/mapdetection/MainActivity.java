@@ -98,6 +98,7 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     private LocationCallback mLocationCallback;
     private LocationRequest mLocationRequest;
     private static Location actualLocation;
+    private boolean isMyLocationEnabled; // Flag for location enablement
 
     /**
      * Access point for data and functionality management of the map.
@@ -109,9 +110,11 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
     }
+
     public static String getNOTIFICATIONS_KEY() {
         return NOTIFICATIONS_KEY;
     }
+
     public static String getLOCATION_KEY() {
         return LOCATION_KEY;
     }
@@ -120,10 +123,10 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     public static String getN_MEASUREMENTS_KEY() {
         return N_MEASUREMENTS_KEY;
     }
+
     public static String getX_INTERVAL_KEY() {
         return X_INTERVAL_KEY;
     }
-
 
 
     ActivityResultLauncher<Intent> intentLauncher = registerForActivityResult(
@@ -154,7 +157,6 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
 
                 }
             });
-
 
 
     @Override
@@ -247,7 +249,7 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
                     actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
 
                     // check if it is the Noise Fragment, if yes check also Audio Permission
-                    if(actualFragment.getSignalName().equals(getString(R.string.title_noise))){
+                    if (actualFragment.getSignalName().equals(getString(R.string.title_noise))) {
                         // Check if audio-permission is already granted
                         if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                             requestRecordAudioPermission();
@@ -266,7 +268,6 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
 
 
     }
-
 
 
     /**
@@ -340,7 +341,7 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
             } else {
                 // user has denied the permission to access Fine Location
                 Log.d("LOCATION", "Permission Denied");
-                if(btnMeasurementClicked) {
+                if (btnMeasurementClicked) {
                     btnMeasurementClicked = false;
                     Toast.makeText(getApplicationContext(), getString(R.string.permissionDenied), Toast.LENGTH_SHORT).show();
                 }
@@ -379,12 +380,12 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     }
 
 
-
     @Override
     protected void onStart() {
         Log.d("START", "");
         super.onStart();
     }
+
     @Override
     protected void onRestart() {
         super.onRestart();
@@ -432,6 +433,19 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
 
         map.setOnMyLocationButtonClickListener(this);
         map.setOnMyLocationClickListener(this);
+
+         isMyLocationEnabled = checkLocationPermission();
+         if (isMyLocationEnabled) {
+             map.setMyLocationEnabled(true);
+         }
+
+
+    }
+
+
+    private boolean checkLocationPermission() {
+        return (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+                || (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) ;
     }
 
 
@@ -440,7 +454,7 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
      */
     @Override
     public void onMyLocationClick(@NonNull Location location) {
-
+        Toast.makeText(this, "Current location:\n" + location, Toast.LENGTH_LONG).show();
     }
 
 
@@ -449,6 +463,9 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
      */
     @Override
     public boolean onMyLocationButtonClick() {
+        Toast.makeText(this, "Getting your location", Toast.LENGTH_SHORT).show();
+        // Return false so that we don't consume the event and the default behavior still occurs
+        // (the camera animates to the user's current position).
         return false;
     }
 }

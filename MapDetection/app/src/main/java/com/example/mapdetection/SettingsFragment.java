@@ -4,20 +4,25 @@ package com.example.mapdetection;
 import static android.app.Activity.RESULT_OK;
 
 import android.content.Intent;
-
-import java.util.Locale;
-
-import android.os.Bundle;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SwitchPreferenceCompat;
+
+import java.util.Locale;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
     String LANGUAGE_KEY;
@@ -25,6 +30,10 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     String LOCATION_KEY;
     String N_MEASUREMENTS_KEY;
     String X_INTERVAL_KEY;
+    private boolean isMyLocationEnabled; // flag for location enablement
+    private SwitchPreferenceCompat switchPreference;
+    private static final int REQUEST_CODE_SYSTEM_SETTINGS = 4;
+
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -37,6 +46,11 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
         // set the Intent Result (if Preferences Does Not Change)
         SettingsFragment.super.getActivity().setResult(RESULT_OK, SettingsFragment.super.getActivity().getIntent());
+
+        // Set the value of the "location switch" according to the permission
+        isMyLocationEnabled = checkLocationPermission();
+        switchPreference = findPreference(LOCATION_KEY);
+        switchPreference.setChecked(isMyLocationEnabled);
 
 
         // associate Listener to Language Preference
@@ -67,11 +81,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
         // associate Listener to Notifications Preference
         getPreferenceManager().findPreference(NOTIFICATIONS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-
             @Override
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
-
-                // TODO AGGIUNGI controllo permessi
                 // Toast Alert with the new settings
                 String toastText;
                 if(newValue.equals(true)){
@@ -87,23 +98,15 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
         // associate Listener to Location Preference
         getPreferenceManager().findPreference(LOCATION_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-
             @Override
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
-                // Toast Alert with the new settings
-                String toastText;
-                if(newValue.equals(true)){
-                    toastText = SettingsFragment.super.getContext().getString(R.string.locationOn);
-                } else {
-                    toastText = SettingsFragment.super.getContext().getString(R.string.locationOff);
-                }
-                Toast.makeText(SettingsFragment.super.getContext(), toastText, Toast.LENGTH_LONG).show();
-
+                // Intent to direct the user to device settings
+                openSystemSettings();
                 return true;
             }
         });
 
-        // associate Listener to Measurements Num Preference
+        // Associate Listener to Measurements Num Preference
         getPreferenceManager().findPreference(N_MEASUREMENTS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             // if the Measurements Num is changed
             @Override
@@ -129,7 +132,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
         });
 
-
     }
 
 
@@ -152,6 +154,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         getActivity().getBaseContext().getResources().updateConfiguration(config, getActivity().getBaseContext().getResources().getDisplayMetrics());
     }
 
+
     // replace the actual SettingsFragment with a new SettingsFragment
     public void setNewFragment(){
         Log.d("PREFERENCES", "Loading New Language");
@@ -168,4 +171,36 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         transaction.commit();
     }
 
+
+    /**
+     * Check if location permission are granted
+     */
+    private boolean checkLocationPermission() {
+        return (ActivityCompat.checkSelfPermission(getContext(), android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+                || (ActivityCompat.checkSelfPermission(getContext(), android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) ;
+    }
+
+
+    /**
+     * Intent to open system settings
+     */
+    private void openSystemSettings() {
+        Intent settingsIntent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        Uri uri = Uri.fromParts("package", "com.example.mapdetection", null);
+        settingsIntent.setData(uri);
+        startActivityForResult(settingsIntent, REQUEST_CODE_SYSTEM_SETTINGS);
+    }
+
+
+    /**
+     * It manages the location related settings switch on the basis of granting or not permission to access the location
+     */
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_CODE_SYSTEM_SETTINGS) {
+            isMyLocationEnabled = checkLocationPermission();
+            switchPreference.setChecked(isMyLocationEnabled);
+        }
+    }
 }
