@@ -23,12 +23,15 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.room.InvalidationTracker;
+import androidx.lifecycle.Observer;
 
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SettingsFragment;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
+import com.example.mapdetection.model.WifiData;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -39,17 +42,32 @@ import java.util.List;
 public class WifiFragment extends Fragment implements TakeSignalStrength {
 
     private FragmentWifiBinding binding;
+    private WifiViewModel wifiViewModel;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
-        WifiViewModel homeViewModel =
-                new ViewModelProvider(this).get(WifiViewModel.class);
+        // get the reference to the ViewModel
+        wifiViewModel = new ViewModelProvider(this).get(WifiViewModel.class);
 
         binding = FragmentWifiBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
         final TextView textView = binding.textHome;
-        homeViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
+        //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
+
+        // observe LiveData: wifiData
+        wifiViewModel.getWifiData().observe(this, new Observer<List<WifiData>>() {
+            @Override
+            public void onChanged(List<WifiData> wifiData) {
+                Log.d("WIFI LiveData", "Wifi LiveData Changed");
+                Log.d("WIFI Elements Num", String.valueOf(wifiData.size()));
+                for(WifiData data : wifiData) {
+                    Log.d("WIFI Element", "lat: " + data.getLat() + " long: " + data.getLng());
+                }
+            }
+        });
+
+
 
         return root;
     }

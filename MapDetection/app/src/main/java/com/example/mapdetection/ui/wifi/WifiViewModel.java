@@ -1,19 +1,29 @@
 package com.example.mapdetection.ui.wifi;
 
+import android.app.Application;
+
+import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-public class WifiViewModel extends ViewModel {
+import com.example.mapdetection.model.MyDbProvider;
+import com.example.mapdetection.model.WifiData;
 
-    private final MutableLiveData<String> mText;
+import java.util.List;
 
-    public WifiViewModel() {
-        mText = new MutableLiveData<>();
-        mText.setValue("This is Wifi fragment");
+public class WifiViewModel extends AndroidViewModel {
+
+    private MyDbProvider myDbProvider;
+    private final LiveData<List<WifiData>> wifiData;
+
+    public WifiViewModel(Application application) {
+        super(application);
+        myDbProvider = new MyDbProvider(application);
+        wifiData = myDbProvider.getWifiData();
     }
 
-    public LiveData<String> getText() {
-        return mText;
+    public LiveData<List<WifiData>> getWifiData() {
+        return wifiData;
     }
 }
