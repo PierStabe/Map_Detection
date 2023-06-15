@@ -1,0 +1,77 @@
+package com.example.mapdetection.model;
+
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.room.Database;
+import androidx.room.Room;
+import androidx.room.RoomDatabase;
+import androidx.sqlite.db.SupportSQLiteDatabase;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+
+/**
+ * MODEL: Room DATABASE
+ * ref to the Room Database
+ * **/
+
+// exportSchema set to false to avoid DB migrations
+@Database(entities = {WifiData.class}, version = 1, exportSchema = false)
+
+public abstract class MyRoomDb extends RoomDatabase {
+
+    public abstract MyWifiDao myWifiDao();
+
+    private static volatile MyRoomDb INSTANCE;
+
+
+    private static final int nTHREADS = 4;
+    // threadpool: num fisso di thread disponibili per l'app, ogni volta che un thread viene usato diviene non disponibile
+    // quando l'esecuz di un thread termina torna disponile, se tutti i thread sono occupati l'op deve attendere
+    // sono thread disponibili per eseguire operazioni sul db, ho max 4 thread in esecuzione in contemporaneo
+    static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(nTHREADS);
+
+
+
+
+    // callback executed when db is created the first time
+    private static Callback myRoomDbCallback = new Callback() {
+
+        @Override
+        public void onCreate(@NonNull SupportSQLiteDatabase db) {
+            super.onCreate(db);
+
+            // operations executed in a separated thread (executed only the first time that the db is created)
+            databaseWriteExecutor.execute(() -> {
+
+                // get the Dao
+                MyWifiDao dao = INSTANCE.myWifiDao();
+
+                WifiData test = new WifiData(3.0, 44.7649351, 10.6812772);
+                // testing an insert of WifiData
+                dao.insertWifiData(test);
+            });
+        }
+    };
+
+
+
+    // executed every time it is taken the db istance, so every time the app starts
+    static MyRoomDb getDatabase(final Context context) {
+        if (INSTANCE == null) {
+            synchronized (MyRoomDb.class) {
+                if (INSTANCE == null) {
+                    INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
+                                    MyRoomDb.class, "my_db")
+                            .addCallback(myRoomDbCallback).build();
+                }
+            }
+        }
+        return INSTANCE;
+    }
+
+
+}
+

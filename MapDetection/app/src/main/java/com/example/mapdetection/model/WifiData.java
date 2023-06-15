@@ -1,0 +1,73 @@
+package com.example.mapdetection.model;
+
+import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
+
+
+/**
+ * MODEL: ENTITY (of the Room Db)
+ * class that represents the Room table: wifi_data
+ * table that contains data read from the WifiManager
+ * **/
+
+@Entity(tableName = "wifi_data")
+public class WifiData {
+
+    @PrimaryKey(autoGenerate = true)
+    private Integer id;
+
+    @NonNull
+    @ColumnInfo(name = "val")
+    private Double val;
+
+    @NonNull
+    @ColumnInfo(name = "lat")
+    private Double lat;
+
+    @NonNull
+    @ColumnInfo(name = "lng")
+    private Double lng;
+
+    public WifiData(@NonNull Double val, @NonNull Double lat, @NonNull Double lng) {
+        this.val = val;
+        this.lat = lat;
+        this.lng = lng;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    @NonNull
+    public Double getVal() {
+        return val;
+    }
+
+    public void setVal(@NonNull Double val) {
+        this.val = val;
+    }
+
+    @NonNull
+    public Double getLat() {
+        return lat;
+    }
+
+    public void setLat(@NonNull Double lat) {
+        this.lat = lat;
+    }
+
+    @NonNull
+    public Double getLng() {
+        return lng;
+    }
+
+    public void setLng(@NonNull Double lng) {
+        this.lng = lng;
+    }
+}
