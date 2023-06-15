@@ -20,6 +20,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
@@ -27,24 +28,49 @@ import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
+import com.example.mapdetection.databinding.FragmentWifiBinding;
+import com.example.mapdetection.model.dbData.LteData;
+import com.example.mapdetection.model.dbData.WifiData;
+import com.example.mapdetection.ui.wifi.WifiViewModel;
 import com.google.android.gms.maps.GoogleMap;
+
+import java.util.List;
 
 public class LteFragment extends Fragment implements TakeSignalStrength {
 
     private FragmentLteBinding binding;
+    private LteViewModel lteViewModel;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
-        LteViewModel dashboardViewModel =
-                new ViewModelProvider(this).get(LteViewModel.class);
+        // get the reference to the ViewModel
+        lteViewModel = new ViewModelProvider(this).get(LteViewModel.class);
 
         binding = FragmentLteBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
         final TextView textView = binding.textDashboard;
-        dashboardViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
+        //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
+
+        // observe LiveData: wifiData
+        lteViewModel.getLteData().observe(this, new Observer<List<LteData>>() {
+            @Override
+            public void onChanged(List<LteData> lteData) {
+                Log.d("LTE LiveData", "Lte LiveData Changed");
+                Log.d("LTE Elements Num", String.valueOf(lteData.size()));
+                textView.setText(String.valueOf(lteData.size()) + " lte data in db");
+                for(LteData data : lteData) {
+                    Log.d("LTE Element", "lat: " + data.getLat() + " long: " + data.getLng());
+                }
+            }
+        });
+
+
+
         return root;
     }
+
+
 
     /**
      * This method allows to obtain the average wifi signal strength value around the device

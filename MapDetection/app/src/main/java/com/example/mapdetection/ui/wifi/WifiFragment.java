@@ -1,10 +1,8 @@
 package com.example.mapdetection.ui.wifi;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
@@ -15,28 +13,19 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.Toolbar;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.room.InvalidationTracker;
 import androidx.lifecycle.Observer;
 
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.R;
-import com.example.mapdetection.SettingsFragment;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
-import com.example.mapdetection.model.WifiData;
-import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationServices;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.example.mapdetection.model.dbData.WifiData;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class WifiFragment extends Fragment implements TakeSignalStrength {
@@ -61,6 +50,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
             public void onChanged(List<WifiData> wifiData) {
                 Log.d("WIFI LiveData", "Wifi LiveData Changed");
                 Log.d("WIFI Elements Num", String.valueOf(wifiData.size()));
+                textView.setText(String.valueOf(wifiData.size()) + " wifi data in db");
                 for(WifiData data : wifiData) {
                     Log.d("WIFI Element", "lat: " + data.getLat() + " long: " + data.getLng());
                 }
