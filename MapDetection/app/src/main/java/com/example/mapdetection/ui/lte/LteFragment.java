@@ -27,6 +27,7 @@ import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
+import com.google.android.gms.maps.GoogleMap;
 
 public class LteFragment extends Fragment implements TakeSignalStrength {
 

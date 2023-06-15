@@ -70,6 +70,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
             @Override
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
+
+                // TODO AGGIUNGI controllo permessi
                 // Toast Alert with the new settings
                 String toastText;
                 if(newValue.equals(true)){

@@ -1,6 +1,7 @@
 <resources>
     <!-- primary file strings: english language -->
     <string name="app_name" translatable="false">MapDetection</string>
+    <string name="my_map_api_key" translatable="false">AIzaSyBPUW-gr1ns7D7re9rhlDSFLV4Dafd-J4E</string>
 
     <string name="languageId">en</string>
 

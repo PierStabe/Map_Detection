@@ -36,6 +36,11 @@ import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import androidx.activity.result.ActivityResult;
@@ -72,7 +77,7 @@ import java.util.ListIterator;
 import java.util.Locale;
 import java.util.Map;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements OnMapReadyCallback, GoogleMap.OnMyLocationClickListener, GoogleMap.OnMyLocationButtonClickListener {
 
     private ActivityMainBinding binding;
     final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
@@ -93,6 +98,12 @@ public class MainActivity extends AppCompatActivity {
     private LocationCallback mLocationCallback;
     private LocationRequest mLocationRequest;
     private static Location actualLocation;
+
+    /**
+     * Access point for data and functionality management of the map.
+     * This object is retrieved from SupportMapFragment
+     */
+    private GoogleMap map;
 
 
     public static String getLANGUAGE_KEY() {
@@ -191,6 +202,12 @@ public class MainActivity extends AppCompatActivity {
                 Log.d("FRAGMENT", String.valueOf(navDestination.getLabel()));
             }
         });
+
+
+        // Getting an handle on the fragment. GetMapAsync() sets the callback on the fragment,
+        // with the onMapReady() method of the OnMapReadyCallback interface
+        SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.map);
+        mapFragment.getMapAsync(this);
 
 
         // Settings Button
@@ -402,6 +419,36 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
+    /**
+     * Method of OnMapReadyCallback interface that allows to manage events and interaction with the user
+     */
+    @Override
+    public void onMapReady(@NonNull GoogleMap googleMap) {
+        map = googleMap;
+
+        map.getUiSettings().setMyLocationButtonEnabled(true);
+        map.setMaxZoomPreference(17.0f);
+        map.setMinZoomPreference(3.0f);
+
+        map.setOnMyLocationButtonClickListener(this);
+        map.setOnMyLocationClickListener(this);
+    }
 
 
+    /**
+     * This method is invoked when touching the "My location dot" in the map
+     */
+    @Override
+    public void onMyLocationClick(@NonNull Location location) {
+
+    }
+
+
+    /**
+     * This method is invoked when touching the "Location button"
+     */
+    @Override
+    public boolean onMyLocationButtonClick() {
+        return false;
+    }
 }
