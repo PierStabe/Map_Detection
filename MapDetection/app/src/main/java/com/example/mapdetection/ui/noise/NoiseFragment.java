@@ -22,10 +22,7 @@ import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentNoiseBinding;
-import com.example.mapdetection.databinding.FragmentWifiBinding;
-import com.example.mapdetection.model.dbData.NoiseData;
-import com.example.mapdetection.model.dbData.WifiData;
-import com.example.mapdetection.ui.wifi.WifiViewModel;
+import com.example.mapdetection.model.entities.NoiseData;
 
 import java.util.List;
 

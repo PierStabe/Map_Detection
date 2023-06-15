@@ -1,4 +1,4 @@
-package com.example.mapdetection.model.dbData;
+package com.example.mapdetection.model.entities;
 
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;

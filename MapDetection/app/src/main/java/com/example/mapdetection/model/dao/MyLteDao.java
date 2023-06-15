@@ -5,7 +5,7 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
 
-import com.example.mapdetection.model.dbData.LteData;
+import com.example.mapdetection.model.entities.LteData;
 
 import java.util.List;
 

@@ -1,18 +1,19 @@
-package com.example.mapdetection.model.dbData;
+package com.example.mapdetection.model.entities;
 
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
+
 /**
  * MODEL: ENTITY (of the Room Db)
- * class that represents the Room table: lte_data
- * table that contains data read from the TelephonyManager
+ * class that represents the Room table: noise_data
+ * table that contains data read from the MediaRecorder
  * **/
 
-@Entity(tableName = "lte_data")
-public class LteData {
+@Entity(tableName = "noise_data")
+public class NoiseData {
 
     @PrimaryKey(autoGenerate = true)
     private Integer id;
@@ -29,7 +30,7 @@ public class LteData {
     @ColumnInfo(name = "lng")
     private Double lng;
 
-    public LteData(@NonNull Double val, @NonNull Double lat, @NonNull Double lng) {
+    public NoiseData(@NonNull Double val, @NonNull Double lat, @NonNull Double lng) {
         this.val = val;
         this.lat = lat;
         this.lng = lng;

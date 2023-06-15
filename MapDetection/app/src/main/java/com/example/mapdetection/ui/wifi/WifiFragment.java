@@ -24,7 +24,7 @@ import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
-import com.example.mapdetection.model.dbData.WifiData;
+import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.List;
 

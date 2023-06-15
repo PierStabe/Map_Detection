@@ -11,9 +11,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import com.example.mapdetection.model.dao.MyLteDao;
 import com.example.mapdetection.model.dao.MyNoiseDao;
 import com.example.mapdetection.model.dao.MyWifiDao;
-import com.example.mapdetection.model.dbData.LteData;
-import com.example.mapdetection.model.dbData.NoiseData;
-import com.example.mapdetection.model.dbData.WifiData;
+import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.NoiseData;
+import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;

@@ -5,7 +5,7 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
 
-import com.example.mapdetection.model.dbData.NoiseData;
+import com.example.mapdetection.model.entities.NoiseData;
 
 import java.util.List;
 

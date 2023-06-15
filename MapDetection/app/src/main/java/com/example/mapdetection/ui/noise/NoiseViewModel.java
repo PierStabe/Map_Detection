@@ -4,12 +4,9 @@ import android.app.Application;
 
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
 
 import com.example.mapdetection.model.MyDbProvider;
-import com.example.mapdetection.model.dbData.LteData;
-import com.example.mapdetection.model.dbData.NoiseData;
+import com.example.mapdetection.model.entities.NoiseData;
 
 import java.util.List;
 
