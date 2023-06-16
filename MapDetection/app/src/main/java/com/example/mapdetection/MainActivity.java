@@ -516,7 +516,7 @@ public class MainActivity extends AppCompatActivity implements
      * Check if the user can take a new measurement, check the INTERVAL of time passed from the last measurement
      * of this signal in that area
      * **/
-    // todo: add check on the area
+    // TODO: add check on the area
     public boolean checkLastMeasurementDateTime(TakeSignalStrength actualFragment) {
         // get N val: min interval from a measurement to another
         String n_val = sharedPreferences.getString(N_INTERVAL_KEY, "5");
