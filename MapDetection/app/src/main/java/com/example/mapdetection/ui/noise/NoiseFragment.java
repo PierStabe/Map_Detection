@@ -23,8 +23,10 @@ import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentNoiseBinding;
 import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
+import mil.nga.mgrs.MGRS;
 import mil.nga.mgrs.tile.MGRSTileProvider;
 
 public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
@@ -40,6 +42,8 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     // MGRS tile provider
     private MGRSTileProvider tileProvider = null;
+
+    private Location userLocation;
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -65,9 +69,33 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     }
 
 
+    /**
+     * Apply the MGRS grid to the map
+     */
     private void applyMGRSTileOverlay() {
         tileProvider = MGRSTileProvider.create(requireContext());
-        map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
+        TileOverlay tileOverlay = map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
+
+        manageUserCurrentTile();
+    }
+
+
+    private void manageUserCurrentTile() {
+
+        // Get user location
+        userLocation = MainActivity.getUserLocation();
+
+        double userLatitude = userLocation.getLatitude();
+        double userLongitude = userLocation.getLongitude();
+
+        /*
+        TODO:
+         Devo ottenere a partire dalle coordinate dell'utente l'id della tile in cui si trova.
+         In questo modo poi posso usare l'id della tile per le varie misurazioni e colorazioni
+         */
+        //MGRS mgrs = new MGRS(userLatitude, userLongitude);
+        //String MGRSTileId = getTileId(userLatitude, userLongitude);
+
     }
 
 

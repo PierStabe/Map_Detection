@@ -99,7 +99,7 @@ public class MainActivity extends AppCompatActivity implements
     private static FusedLocationProviderClient mFusedLocationClient;
     private LocationCallback mLocationCallback;
     private LocationRequest mLocationRequest;
-    private static Location actualLocation;
+    public static Location actualLocation;
     private boolean isMyLocationEnabled; // Flag for location enablement
 
     /**
@@ -121,7 +121,6 @@ public class MainActivity extends AppCompatActivity implements
         return LOCATION_KEY;
     }
 
-
     public static String getN_MEASUREMENTS_KEY() {
         return N_MEASUREMENTS_KEY;
     }
@@ -131,6 +130,8 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     public static GoogleMap getMap() { return map; }
+
+    public static Location getUserLocation() { return actualLocation; }
 
 
     ActivityResultLauncher<Intent> intentLauncher = registerForActivityResult(
@@ -392,6 +393,7 @@ public class MainActivity extends AppCompatActivity implements
         super.onStart();
     }
 
+
     @Override
     protected void onRestart() {
         super.onRestart();
@@ -400,7 +402,6 @@ public class MainActivity extends AppCompatActivity implements
             Log.d("RESTART", "Send Request");
             requestAccessFineLocationPermission();
         }
-
     }
 
 
@@ -452,6 +453,10 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
+    /**
+     * Notify Fragments with OnMapReadyListener when map is ready
+     * The map must be initialized first in onCreated() and then passed a reference to fragments
+     */
     private void notifyFragments() {
         FragmentManager fragmentManager = getSupportFragmentManager();
         Fragment navHostFragment = fragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main);
