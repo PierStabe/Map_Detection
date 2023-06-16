@@ -21,6 +21,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
+import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
@@ -30,7 +31,13 @@ import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.List;
 
-public class NoiseFragment extends Fragment implements TakeSignalStrength {
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.TileOverlayOptions;
+
+
+import mil.nga.mgrs.tile.MGRSTileProvider;
+
+public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
 
     private FragmentNoiseBinding binding;
     private NoiseViewModel noiseViewModel;
@@ -39,7 +46,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength {
     private long timeLeftInMillisecond = 4000; // Duration of the noise recording
     private int RegCount = 0; // Count the number of noise registration
     private double averageAmplitude = 0;
-
+    private GoogleMap map;
+    // MGRS tile provider
+    private MGRSTileProvider tileProvider = null;
     private MainActivityInterface mainActivityInterface;
 
     @Override
@@ -47,6 +56,8 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength {
         super.onAttach(context);
         mainActivityInterface = (MainActivityInterface) context;
     }
+
+
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -77,6 +88,22 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength {
 
         return root;
     }
+
+
+    @Override
+    public void onMapReady(GoogleMap googleMap) {
+        this.map = googleMap;
+        if (map != null) {
+            applyMGRSTileOverlay();
+        }
+    }
+
+
+    private void applyMGRSTileOverlay() {
+        tileProvider = MGRSTileProvider.create(requireContext());
+        map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
+    }
+
 
     /**
      * This method allows to obtain the average noise strength value around the device

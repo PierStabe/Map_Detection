@@ -25,6 +25,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
+import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
@@ -35,7 +36,12 @@ import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.List;
 
-public class LteFragment extends Fragment implements TakeSignalStrength {
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.TileOverlayOptions;
+
+import mil.nga.mgrs.tile.MGRSTileProvider;
+
+public class LteFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
 
     private FragmentLteBinding binding;
     private LteViewModel lteViewModel;
@@ -46,6 +52,12 @@ public class LteFragment extends Fragment implements TakeSignalStrength {
         super.onAttach(context);
         mainActivityInterface = (MainActivityInterface) context;
     }
+
+    private GoogleMap map;
+
+    // MGRS tile provider
+    private MGRSTileProvider tileProvider = null;
+
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -74,6 +86,21 @@ public class LteFragment extends Fragment implements TakeSignalStrength {
 
 
         return root;
+    }
+
+
+    @Override
+    public void onMapReady(GoogleMap googleMap) {
+        this.map = googleMap;
+        if (map != null) {
+            applyMGRSTileOverlay();
+        }
+    }
+
+
+    private void applyMGRSTileOverlay() {
+        tileProvider = MGRSTileProvider.create(requireContext());
+        map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
     }
 
 
