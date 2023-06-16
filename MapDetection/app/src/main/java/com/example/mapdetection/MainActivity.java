@@ -28,6 +28,7 @@ import android.view.View;
 import android.view.Window;
 import android.widget.Toast;
 
+import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.ui.lte.LteFragment;
 import com.example.mapdetection.ui.noise.NoiseFragment;
 import com.example.mapdetection.ui.wifi.WifiFragment;
@@ -77,7 +78,7 @@ import java.util.ListIterator;
 import java.util.Locale;
 import java.util.Map;
 
-public class MainActivity extends AppCompatActivity implements OnMapReadyCallback, GoogleMap.OnMyLocationClickListener, GoogleMap.OnMyLocationButtonClickListener {
+public class MainActivity extends AppCompatActivity implements OnMapReadyCallback, GoogleMap.OnMyLocationClickListener, GoogleMap.OnMyLocationButtonClickListener, MainActivityInterface {
 
     private ActivityMainBinding binding;
     final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
@@ -468,4 +469,56 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
         // (the camera animates to the user's current position).
         return false;
     }
+
+
+    // TODO: SPLIT IN LEVELS, NOT BEFORE SAVING IN THE DB, BUT WHEN I HAVE TO DRAW THE GRID
+
+    /**
+     * This method get a list of values of a specific signal and
+     * split this values in range and match with a color
+     * **/
+    public void splitDataInRange(List<? extends DbData> dataList, String signalName) {
+
+        for(DbData data : dataList) {
+            int category = -1;
+
+            // convert data from dB to rangeVal
+            switch (signalName) {
+                case "Wifi": {
+                    category = WifiManager.calculateSignalLevel(data.getVal().intValue(), 5); // levels: 0-4
+                    category += 1; // levels: 1-5
+                    break;
+                }
+                case "LTE": {
+                    category = SensorRange.classifySignalVal(SensorRange.getLteRange(), data.getVal().intValue());
+                    break;
+                }
+                case "Noise": {
+                    category = SensorRange.classifySignalVal(SensorRange.getNoiseRange(), data.getVal().intValue());
+                    break;
+                }
+            }
+
+
+            // match the rangeVal with color
+            if (category == -1) {
+                Log.e("CATEGORY", "Error while splitting signal data in range");
+            } else {
+                Log.d("CATEGORY", String.valueOf(category));
+                // match levels with colors
+                String colorName = signalName + "_" + category;
+                // id of the color
+                int resourceId = getResources().getIdentifier(colorName, "color", getApplicationContext().getPackageName());
+                // get the color by the id
+                int color = getResources().getColor(resourceId);
+                // todo: color the grid
+                //text.setTextColor(color);
+            }
+
+
+        }
+
+    }
+
+
 }

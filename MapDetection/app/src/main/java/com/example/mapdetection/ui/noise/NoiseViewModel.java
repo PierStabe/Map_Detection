@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 
 import com.example.mapdetection.model.MyDbProvider;
+import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
 
 import java.util.List;
@@ -25,5 +26,8 @@ public class NoiseViewModel extends AndroidViewModel {
         return noiseData;
     }
 
+    public void insertNoiseData(NoiseData newNoiseData) {
+        myDbProvider.insertNoiseData(newNoiseData);
+    }
 
 }

@@ -12,7 +12,7 @@ import androidx.room.PrimaryKey;
  * **/
 
 @Entity(tableName = "lte_data")
-public class LteData {
+public class LteData implements DbData {
 
     @PrimaryKey(autoGenerate = true)
     private Integer id;

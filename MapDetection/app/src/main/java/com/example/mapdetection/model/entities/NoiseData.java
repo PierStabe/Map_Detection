@@ -13,7 +13,7 @@ import androidx.room.PrimaryKey;
  * **/
 
 @Entity(tableName = "noise_data")
-public class NoiseData {
+public class NoiseData implements DbData {
 
     @PrimaryKey(autoGenerate = true)
     private Integer id;

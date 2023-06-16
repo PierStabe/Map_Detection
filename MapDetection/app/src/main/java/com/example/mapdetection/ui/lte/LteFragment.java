@@ -24,11 +24,14 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
+import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
 import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.NoiseData;
+import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.List;
 
@@ -36,6 +39,13 @@ public class LteFragment extends Fragment implements TakeSignalStrength {
 
     private FragmentLteBinding binding;
     private LteViewModel lteViewModel;
+    private MainActivityInterface mainActivityInterface;
+
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        mainActivityInterface = (MainActivityInterface) context;
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -93,12 +103,10 @@ public class LteFragment extends Fragment implements TakeSignalStrength {
                     CellSignalStrength signalStrength = ((CellInfoLte) cellInfo).getCellSignalStrength();
                     //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
                     Log.d("LTE dBm", String.valueOf(signalStrength.getDbm())); // decibel-milli watt (dBm)
-                    int category = SensorRange.classifySignalVal(SensorRange.getLteRange(), signalStrength.getDbm());
-                    if(category == -1) {
-                        Log.e("CATEGORY", "Error while classifying Lte val");
-                    } else {
-                        Log.d("CATEGORY", String.valueOf(category));
-                    }
+
+                    // SAVE THE NEW MEASUREMENT IN DB
+                    lteViewModel.insertLteData(new LteData((double) signalStrength.getDbm(), actualLocation.getLatitude(), actualLocation.getLongitude()));
+
                 }
             }
             // Else if API version < 31
@@ -109,12 +117,10 @@ public class LteFragment extends Fragment implements TakeSignalStrength {
                         super.onSignalStrengthsChanged(signalStrength);
                         //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
                         Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm())); // decibel-milli watt (dBm)
-                        int category = SensorRange.classifySignalVal(SensorRange.getLteRange(), signalStrength.getEvdoDbm());
-                        if(category == -1) {
-                            Log.e("CATEGORY", "Error while classifying Lte val");
-                        } else {
-                            Log.d("CATEGORY", String.valueOf(category));
-                        }
+
+                        // SAVE THE NEW MEASUREMENT IN DB
+                        lteViewModel.insertLteData(new LteData((double) signalStrength.getEvdoDbm(), actualLocation.getLatitude(), actualLocation.getLongitude()));
+
                     }
                     // signalStrength.getLevel() allows you to listen for changes in the LTE signal strength of your device thanks to the following constant
                 }, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
@@ -126,8 +132,9 @@ public class LteFragment extends Fragment implements TakeSignalStrength {
 
     @Override
     public String getSignalName() {
-        return getString(R.string.title_lte);
+        return "LTE";
     }
+
 
     @Override
     public void onDestroyView() {

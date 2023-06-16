@@ -13,7 +13,7 @@ import androidx.room.PrimaryKey;
  * **/
 
 @Entity(tableName = "wifi_data")
-public class WifiData {
+public class WifiData implements DbData {
 
     @PrimaryKey(autoGenerate = true)
     private Integer id;

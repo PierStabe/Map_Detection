@@ -39,14 +39,30 @@ public class MyDbProvider {
         return wifiData;
     }
     public void insertWifiData(WifiData newWifiData) {
-        myWifiDao.insertWifiData(newWifiData);
+        // do it in a separate thread
+        MyRoomDb.databaseWriteExecutor.execute(() -> {
+            myWifiDao.insertWifiData(newWifiData);
+        });
     }
 
     public LiveData<List<LteData>> getLteData() {
         return lteData;
     }
+    public void insertLteData(LteData newLteData) {
+        // do it in a separate thread
+        MyRoomDb.databaseWriteExecutor.execute(() -> {
+            myLteDao.insertLteData(newLteData);
+        });
+    }
+
     public LiveData<List<NoiseData>> getNoiseData() {
         return noiseData;
+    }
+    public void insertNoiseData(NoiseData newNoiseData) {
+        // do it in a separate thread
+        MyRoomDb.databaseWriteExecutor.execute(() -> {
+            myNoiseDao.insertNoiseData(newNoiseData);
+        });
     }
 
 

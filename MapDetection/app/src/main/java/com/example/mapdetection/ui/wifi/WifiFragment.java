@@ -21,9 +21,11 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.Observer;
 
 import com.example.mapdetection.MainActivity;
+import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
+import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.List;
@@ -32,6 +34,13 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
 
     private FragmentWifiBinding binding;
     private WifiViewModel wifiViewModel;
+    private MainActivityInterface mainActivityInterface;
+
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        mainActivityInterface = (MainActivityInterface) context;
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -41,6 +50,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
         binding = FragmentWifiBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
+        // todo: to delete the textView
         final TextView textView = binding.textHome;
         //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
 
@@ -50,10 +60,15 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
             public void onChanged(List<WifiData> wifiData) {
                 Log.d("WIFI LiveData", "Wifi LiveData Changed");
                 Log.d("WIFI Elements Num", String.valueOf(wifiData.size()));
+
+                // todo: to delete
                 textView.setText(String.valueOf(wifiData.size()) + " wifi data in db");
-                for(WifiData data : wifiData) {
-                    Log.d("WIFI Element", "lat: " + data.getLat() + " long: " + data.getLng());
-                }
+
+                // todo: get only the last n values of a specific area
+
+                // todo: split data in range and match colors
+                mainActivityInterface.splitDataInRange(wifiData, getSignalName());
+
             }
         });
 
@@ -88,10 +103,6 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
                         RSSI = Receive Signal Strength Indicator = wifi signal strength in dB
                         scanResult.level: negative val (near 0, higher strength)
                          */
-                    // TODO: SPLIT IN LEVELS AFTER, NOT BEFORE SAVING IN THE DB, BUT WHEN I HAVE TO DRAW THE GRID
-                    int level = WifiManager.calculateSignalLevel(scanResult.level, 5); // levels: 0-4
-                    level = level + 1; // levels: 1-5
-                    Log.d("WIFI SSID", String.valueOf(scanResult.SSID) + ": " + level + "/5");
 
                     if(scanResult.level > max || max == 1) {
                         max = scanResult.level;
@@ -99,9 +110,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
                 }
                 Log.d("WIFI Max Signal", String.valueOf(max));
 
-                // TODO: SAVE THE MEASUREMENT IN DB
-                // todo: IT HAS TO BE DONE CALLING A REQUEST FROM THE VIEWMODEL
-                // todo: do it in a separated thread so it does not block the UI
+                // SAVE THE NEW MEASUREMENT IN DB
                 wifiViewModel.insertWifiData(new WifiData(max, actualLocation.getLatitude(), actualLocation.getLongitude()));
 
                 Toast.makeText(super.getContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
@@ -137,10 +146,8 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
 
     @Override
     public String getSignalName() {
-        return getString(R.string.title_wifi);
+        return "Wifi";
     }
-
-
 
 
     @Override
