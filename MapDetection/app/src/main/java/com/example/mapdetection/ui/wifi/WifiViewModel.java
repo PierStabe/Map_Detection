@@ -4,11 +4,9 @@ import android.app.Application;
 
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
 
 import com.example.mapdetection.model.MyDbProvider;
-import com.example.mapdetection.model.WifiData;
+import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.List;
 
@@ -26,4 +24,9 @@ public class WifiViewModel extends AndroidViewModel {
     public LiveData<List<WifiData>> getWifiData() {
         return wifiData;
     }
+
+    public void insertWifiData(WifiData newWifiData) {
+        myDbProvider.insertWifiData(newWifiData);
+    }
+
 }

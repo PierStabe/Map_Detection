@@ -1,19 +1,33 @@
 package com.example.mapdetection.ui.lte;
 
+import android.app.Application;
+
+import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
 
-public class LteViewModel extends ViewModel {
+import com.example.mapdetection.model.MyDbProvider;
+import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.WifiData;
 
-    private final MutableLiveData<String> mText;
+import java.util.List;
 
-    public LteViewModel() {
-        mText = new MutableLiveData<>();
-        mText.setValue("This is Lte fragment");
+public class LteViewModel extends AndroidViewModel {
+
+    private MyDbProvider myDbProvider;
+    private final LiveData<List<LteData>> lteData;
+
+    public LteViewModel(Application application) {
+        super(application);
+        myDbProvider = new MyDbProvider(application);
+        lteData = myDbProvider.getLteData();
     }
 
-    public LiveData<String> getText() {
-        return mText;
+    public LiveData<List<LteData>> getLteData() {
+        return lteData;
     }
+
+    public void insertLteData(LteData newLteData) {
+        myDbProvider.insertLteData(newLteData);
+    }
+
 }

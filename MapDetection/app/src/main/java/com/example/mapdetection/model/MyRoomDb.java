@@ -8,6 +8,13 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
+import com.example.mapdetection.model.dao.MyLteDao;
+import com.example.mapdetection.model.dao.MyNoiseDao;
+import com.example.mapdetection.model.dao.MyWifiDao;
+import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.NoiseData;
+import com.example.mapdetection.model.entities.WifiData;
+
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -18,11 +25,13 @@ import java.util.concurrent.Executors;
  * **/
 
 // exportSchema set to false to avoid DB migrations
-@Database(entities = {WifiData.class}, version = 1, exportSchema = false)
+@Database(entities = {WifiData.class, LteData.class, NoiseData.class}, version = 2, exportSchema = false)
 
 public abstract class MyRoomDb extends RoomDatabase {
 
     public abstract MyWifiDao myWifiDao();
+    public abstract MyLteDao myLteDao();
+    public abstract MyNoiseDao myNoiseDao();
 
     private static volatile MyRoomDb INSTANCE;
 
@@ -47,11 +56,14 @@ public abstract class MyRoomDb extends RoomDatabase {
             databaseWriteExecutor.execute(() -> {
 
                 // get the Dao
-                MyWifiDao dao = INSTANCE.myWifiDao();
+                MyWifiDao wifiDao = INSTANCE.myWifiDao();
+                MyLteDao lteDao = INSTANCE.myLteDao();
+                MyNoiseDao noiseDao = INSTANCE.myNoiseDao();
+
 
                 WifiData test = new WifiData(3.0, 44.7649351, 10.6812772);
                 // testing an insert of WifiData
-                dao.insertWifiData(test);
+                wifiDao.insertWifiData(test);
             });
         }
     };

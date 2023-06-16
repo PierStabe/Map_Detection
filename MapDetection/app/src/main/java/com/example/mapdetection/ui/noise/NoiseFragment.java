@@ -1,8 +1,10 @@
 package com.example.mapdetection.ui.noise;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.location.Location;
 import android.media.MediaRecorder;
+import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.util.Log;
@@ -14,44 +16,76 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
+import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentNoiseBinding;
+import com.example.mapdetection.model.entities.NoiseData;
+import com.example.mapdetection.model.entities.WifiData;
+
+import java.util.List;
+
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.TileOverlayOptions;
+
 
 import mil.nga.mgrs.tile.MGRSTileProvider;
 
 public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
 
     private FragmentNoiseBinding binding;
+    private NoiseViewModel noiseViewModel;
 
     private MediaRecorder mediaRecorder;
     private long timeLeftInMillisecond = 4000; // Duration of the noise recording
     private int RegCount = 0; // Count the number of noise registration
     private double averageAmplitude = 0;
-
     private GoogleMap map;
-
     // MGRS tile provider
     private MGRSTileProvider tileProvider = null;
+    private MainActivityInterface mainActivityInterface;
+
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        mainActivityInterface = (MainActivityInterface) context;
+    }
+
+
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
-        NoiseViewModel notificationsViewModel =
-                new ViewModelProvider(this).get(NoiseViewModel.class);
+        // get the reference to the ViewModel
+        noiseViewModel = new ViewModelProvider(this).get(NoiseViewModel.class);
 
         binding = FragmentNoiseBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
         final TextView textView = binding.textNotifications;
-        notificationsViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
+        //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
+
+        // observe LiveData: wifiData
+        noiseViewModel.getNoiseData().observe(this, new Observer<List<NoiseData>>() {
+            @Override
+            public void onChanged(List<NoiseData> noiseData) {
+                Log.d("NOISE LiveData", "Noise LiveData Changed");
+                Log.d("NOISE Elements Num", String.valueOf(noiseData.size()));
+                textView.setText(String.valueOf(noiseData.size()) + " noise data in db");
+                for(NoiseData data : noiseData) {
+                    Log.d("NOISE Element", "lat: " + data.getLat() + " long: " + data.getLng());
+                }
+            }
+        });
+
+
+
         return root;
     }
 
@@ -125,12 +159,8 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                     averageAmplitude /= RegCount;
                     Log.d("NOISE", "Avarage: " + Math.round(averageAmplitude));
 
-                    int category = SensorRange.classifySignalVal(SensorRange.getNoiseRange(), (int) averageAmplitude);
-                    if(category == -1) {
-                        Log.e("CATEGORY", "Error while classifying Noise val");
-                    } else {
-                        Log.d("CATEGORY", String.valueOf(category));
-                    }
+                    // SAVE THE NEW MEASUREMENT IN DB
+                    noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude()));
 
                     // Reset values for a new future registration
                     mediaRecorder.stop();
@@ -149,8 +179,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     @Override
     public String getSignalName() {
-        return getString(R.string.title_noise);
+        return "Noise";
     }
+
 
     @Override
     public void onDestroyView() {

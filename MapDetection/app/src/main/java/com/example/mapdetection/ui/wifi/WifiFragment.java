@@ -1,10 +1,8 @@
 package com.example.mapdetection.ui.wifi;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
@@ -15,32 +13,35 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.Toolbar;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.Observer;
+
+import com.example.mapdetection.MainActivity;
+import com.example.mapdetection.MainActivityInterface;
 import androidx.navigation.NavController;
 import androidx.room.InvalidationTracker;
 import androidx.lifecycle.Observer;
 
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.OnMapReadyListener;
+
 import com.example.mapdetection.R;
-import com.example.mapdetection.SettingsFragment;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
-import com.example.mapdetection.model.WifiData;
+import com.example.mapdetection.model.entities.DbData;
+import com.example.mapdetection.model.entities.WifiData;
+
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
-import java.util.ArrayList;
+
 import java.util.List;
 
 import mil.nga.mgrs.tile.MGRSTileProvider;
@@ -49,6 +50,13 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
 
     private FragmentWifiBinding binding;
     private WifiViewModel wifiViewModel;
+    private MainActivityInterface mainActivityInterface;
+
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        mainActivityInterface = (MainActivityInterface) context;
+    }
 
     private GoogleMap map;
 
@@ -64,6 +72,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
         binding = FragmentWifiBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
+        // todo: to delete the textView
         final TextView textView = binding.textHome;
         //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
 
@@ -73,9 +82,15 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
             public void onChanged(List<WifiData> wifiData) {
                 Log.d("WIFI LiveData", "Wifi LiveData Changed");
                 Log.d("WIFI Elements Num", String.valueOf(wifiData.size()));
-                for(WifiData data : wifiData) {
-                    Log.d("WIFI Element", "lat: " + data.getLat() + " long: " + data.getLng());
-                }
+
+                // todo: to delete
+                textView.setText(String.valueOf(wifiData.size()) + " wifi data in db");
+
+                // todo: get only the last n values of a specific area
+
+                // todo: split data in range and match colors
+                mainActivityInterface.splitDataInRange(wifiData, getSignalName());
+
             }
         });
 
@@ -112,28 +127,26 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
             if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a Toast message invites the user to activate it
 
                 List<ScanResult> wifiResultsList = wifiManager.getScanResults();
-                int max = 0;
+                double max = 1;
 
                 //SSID wifi identifier, the name
                 for (ScanResult scanResult : wifiResultsList) {
                     Log.d("WIFI", String.valueOf(scanResult));
                         /*
                         For each router wifi detected
-                        Return the power of the signal measured in RSSI and divide this value in 5 levels.
+                        Return the power of the signal measured in RSSI
                         RSSI = Receive Signal Strength Indicator = wifi signal strength in dB
+                        scanResult.level: negative val (near 0, higher strength)
                          */
-                    int level = WifiManager.calculateSignalLevel(scanResult.level, 5); // levels: 0-4
-                    level = level + 1; // levels: 1-5
-                    Log.d("WIFI SSID", String.valueOf(scanResult.SSID) + ": " + level + "/5");
 
-                    if(level > max) {
-                        max = level;
+                    if(scanResult.level > max || max == 1) {
+                        max = scanResult.level;
                     }
                 }
                 Log.d("WIFI Max Signal", String.valueOf(max));
 
-                // TODO: SAVE THE MEASUREMENT IN DB
-                // todo: IT HAS TO BE DONE CALLING A REQUEST FROM THE VIEWMODEL
+                // SAVE THE NEW MEASUREMENT IN DB
+                wifiViewModel.insertWifiData(new WifiData(max, actualLocation.getLatitude(), actualLocation.getLongitude()));
 
                 Toast.makeText(super.getContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
 
@@ -169,7 +182,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
 
     @Override
     public String getSignalName() {
-        return getString(R.string.title_wifi);
+        return "Wifi";
     }
 
 

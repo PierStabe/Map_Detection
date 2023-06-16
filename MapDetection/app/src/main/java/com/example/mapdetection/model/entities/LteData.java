@@ -1,19 +1,18 @@
-package com.example.mapdetection.model;
+package com.example.mapdetection.model.entities;
 
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
-
 /**
  * MODEL: ENTITY (of the Room Db)
- * class that represents the Room table: wifi_data
- * table that contains data read from the WifiManager
+ * class that represents the Room table: lte_data
+ * table that contains data read from the TelephonyManager
  * **/
 
-@Entity(tableName = "wifi_data")
-public class WifiData {
+@Entity(tableName = "lte_data")
+public class LteData implements DbData {
 
     @PrimaryKey(autoGenerate = true)
     private Integer id;
@@ -30,7 +29,7 @@ public class WifiData {
     @ColumnInfo(name = "lng")
     private Double lng;
 
-    public WifiData(@NonNull Double val, @NonNull Double lat, @NonNull Double lng) {
+    public LteData(@NonNull Double val, @NonNull Double lat, @NonNull Double lng) {
         this.val = val;
         this.lat = lat;
         this.lng = lng;

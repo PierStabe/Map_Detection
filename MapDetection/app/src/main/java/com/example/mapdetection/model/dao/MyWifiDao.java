@@ -1,9 +1,11 @@
-package com.example.mapdetection.model;
+package com.example.mapdetection.model.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
+
+import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.List;
 
