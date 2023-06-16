@@ -103,6 +103,9 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     }
 
 
+    /**
+     * Apply the MGRS grid to the map
+     */
     private void applyMGRSTileOverlay() {
         tileProvider = MGRSTileProvider.create(requireContext());
         map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
