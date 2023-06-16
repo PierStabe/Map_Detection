@@ -98,9 +98,9 @@ public class MainActivity extends AppCompatActivity implements
     private static final int FINE_NOTIFICATION_PERMISSION_CODE = 3; // Identify the request of NOTIFICATION
 
     private boolean btnMeasurementClicked = false;
-    private static FusedLocationProviderClient mFusedLocationClient;
-    private LocationCallback mLocationCallback;
-    private LocationRequest mLocationRequest;
+    private static FusedLocationProviderClient fusedLocationClient;
+    private LocationCallback locationCallback;
+    private LocationRequest locationRequest;
     private static Location actualLocation;
     private boolean isMyLocationEnabled; // Flag for location enablement
 
@@ -171,14 +171,14 @@ public class MainActivity extends AppCompatActivity implements
         // remove the default title bar
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
 
-        mFusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
-        mLocationRequest = new LocationRequest();
-        mLocationRequest.setInterval(1000);
-        mLocationRequest.setFastestInterval(500);
-        mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        locationRequest = new LocationRequest();
+        locationRequest.setInterval(1000);
+        locationRequest.setFastestInterval(500);
+        locationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
 
         /* when location updates are received, update the actualLocation */
-        mLocationCallback = new LocationCallback() {
+        locationCallback = new LocationCallback() {
             @Override
             public void onLocationResult(LocationResult locationResult) {
                 if (locationResult != null) {
@@ -416,7 +416,7 @@ public class MainActivity extends AppCompatActivity implements
 
     @SuppressLint("MissingPermission")
     private void startLocationUpdates() {
-        mFusedLocationClient.requestLocationUpdates(mLocationRequest, mLocationCallback, Looper.getMainLooper() /* Looper */);
+        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper() /* Looper */);
     }
 
 
@@ -428,7 +428,7 @@ public class MainActivity extends AppCompatActivity implements
 
 
     private void stopLocationUpdates() {
-        mFusedLocationClient.removeLocationUpdates(mLocationCallback);
+        fusedLocationClient.removeLocationUpdates(locationCallback);
     }
 
 
@@ -499,7 +499,8 @@ public class MainActivity extends AppCompatActivity implements
 
 
     // TODO: SPLIT IN LEVELS, NOT BEFORE SAVING IN THE DB, BUT WHEN I HAVE TO DRAW THE GRID
-
+    // todo: questo metodo viene richiamato dai Fragment, per la suddivisione dei dati dei sensori in livelli e individuazione colore
+    // todo: adattare il metodo in modo che restituisca i valori / suddividere i valori in base a Lat Lng... in base alla griglia mgrs
     /**
      * This method get a list of values of a specific signal and
      * split this values in range and match with a color
