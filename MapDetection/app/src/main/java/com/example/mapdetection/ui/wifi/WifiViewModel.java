@@ -25,5 +25,8 @@ public class WifiViewModel extends AndroidViewModel {
         return wifiData;
     }
 
+    public void insertWifiData(WifiData newWifiData) {
+        myDbProvider.insertWifiData(newWifiData);
+    }
 
 }

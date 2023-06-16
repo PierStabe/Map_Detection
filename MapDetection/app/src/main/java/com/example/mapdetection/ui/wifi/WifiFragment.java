@@ -77,28 +77,32 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
             if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a Toast message invites the user to activate it
 
                 List<ScanResult> wifiResultsList = wifiManager.getScanResults();
-                int max = 0;
+                double max = 1;
 
                 //SSID wifi identifier, the name
                 for (ScanResult scanResult : wifiResultsList) {
                     Log.d("WIFI", String.valueOf(scanResult));
                         /*
                         For each router wifi detected
-                        Return the power of the signal measured in RSSI and divide this value in 5 levels.
+                        Return the power of the signal measured in RSSI
                         RSSI = Receive Signal Strength Indicator = wifi signal strength in dB
+                        scanResult.level: negative val (near 0, higher strength)
                          */
+                    // TODO: SPLIT IN LEVELS AFTER, NOT BEFORE SAVING IN THE DB, BUT WHEN I HAVE TO DRAW THE GRID
                     int level = WifiManager.calculateSignalLevel(scanResult.level, 5); // levels: 0-4
                     level = level + 1; // levels: 1-5
                     Log.d("WIFI SSID", String.valueOf(scanResult.SSID) + ": " + level + "/5");
 
-                    if(level > max) {
-                        max = level;
+                    if(scanResult.level > max || max == 1) {
+                        max = scanResult.level;
                     }
                 }
                 Log.d("WIFI Max Signal", String.valueOf(max));
 
                 // TODO: SAVE THE MEASUREMENT IN DB
                 // todo: IT HAS TO BE DONE CALLING A REQUEST FROM THE VIEWMODEL
+                // todo: do it in a separated thread so it does not block the UI
+                wifiViewModel.insertWifiData(new WifiData(max, actualLocation.getLatitude(), actualLocation.getLongitude()));
 
                 Toast.makeText(super.getContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
 

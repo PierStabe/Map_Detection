@@ -21,7 +21,7 @@ public class MyDbProvider {
     private LiveData<List<WifiData>> wifiData;
     private LiveData<List<LteData>> lteData;
     private LiveData<List<NoiseData>> noiseData;
-    private static final String DBNAME = "my_db";
+
 
     public MyDbProvider (Application app) {
         MyRoomDb myRoomDb = MyRoomDb.getDatabase(app);
@@ -38,6 +38,10 @@ public class MyDbProvider {
     public LiveData<List<WifiData>> getWifiData() {
         return wifiData;
     }
+    public void insertWifiData(WifiData newWifiData) {
+        myWifiDao.insertWifiData(newWifiData);
+    }
+
     public LiveData<List<LteData>> getLteData() {
         return lteData;
     }
