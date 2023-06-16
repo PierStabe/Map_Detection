@@ -46,10 +46,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private long timeLeftInMillisecond = 4000; // Duration of the noise recording
     private int RegCount = 0; // Count the number of noise registration
     private double averageAmplitude = 0;
+    private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
     // MGRS tile provider
     private MGRSTileProvider tileProvider = null;
-    private MainActivityInterface mainActivityInterface;
 
     @Override
     public void onAttach(@NonNull Context context) {

@@ -51,17 +51,16 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
     private FragmentWifiBinding binding;
     private WifiViewModel wifiViewModel;
     private MainActivityInterface mainActivityInterface;
+    private GoogleMap map;
+
+    // MGRS tile provider
+    private MGRSTileProvider tileProvider = null;
 
     @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
         mainActivityInterface = (MainActivityInterface) context;
     }
-
-    private GoogleMap map;
-
-    // MGRS tile provider
-    private MGRSTileProvider tileProvider = null;
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,

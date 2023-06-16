@@ -46,6 +46,10 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     private FragmentLteBinding binding;
     private LteViewModel lteViewModel;
     private MainActivityInterface mainActivityInterface;
+    private GoogleMap map;
+
+    // MGRS tile provider
+    private MGRSTileProvider tileProvider = null;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -53,14 +57,9 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         mainActivityInterface = (MainActivityInterface) context;
     }
 
-    private GoogleMap map;
 
-    // MGRS tile provider
-    private MGRSTileProvider tileProvider = null;
-
-
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState)
+    {
         // get the reference to the ViewModel
         lteViewModel = new ViewModelProvider(this).get(LteViewModel.class);
 
