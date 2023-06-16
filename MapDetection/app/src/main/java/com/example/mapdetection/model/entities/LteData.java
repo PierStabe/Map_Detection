@@ -1,19 +1,22 @@
-package com.example.mapdetection.model;
+package com.example.mapdetection.model.entities;
 
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+import androidx.room.TypeConverters;
 
+import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * MODEL: ENTITY (of the Room Db)
- * class that represents the Room table: wifi_data
- * table that contains data read from the WifiManager
+ * class that represents the Room table: lte_data
+ * table that contains data read from the TelephonyManager
  * **/
 
-@Entity(tableName = "wifi_data")
-public class WifiData {
+@Entity(tableName = "lte_data")
+public class LteData implements DbData {
 
     @PrimaryKey(autoGenerate = true)
     private Integer id;
@@ -30,10 +33,16 @@ public class WifiData {
     @ColumnInfo(name = "lng")
     private Double lng;
 
-    public WifiData(@NonNull Double val, @NonNull Double lat, @NonNull Double lng) {
+    @NonNull
+    @ColumnInfo(name = "dateTime")
+    @TypeConverters(DateTypeConverter.class)
+    private Date dateTime;
+
+    public LteData(@NonNull Double val, @NonNull Double lat, @NonNull Double lng, @NonNull Date dateTime) {
         this.val = val;
         this.lat = lat;
         this.lng = lng;
+        this.dateTime = dateTime;
     }
 
     public Integer getId() {
@@ -69,5 +78,14 @@ public class WifiData {
 
     public void setLng(@NonNull Double lng) {
         this.lng = lng;
+    }
+
+    @NonNull
+    public Date getDateTime() {
+        return dateTime;
+    }
+
+    public void setDateTime(@NonNull Date dateTime) {
+        this.dateTime = dateTime;
     }
 }

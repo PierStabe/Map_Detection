@@ -20,14 +20,26 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
+import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
+import com.example.mapdetection.model.entities.DbData;
+import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.NoiseData;
+import com.example.mapdetection.model.entities.WifiData;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
@@ -36,23 +48,48 @@ import mil.nga.mgrs.tile.MGRSTileProvider;
 public class LteFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
 
     private FragmentLteBinding binding;
-
+    private LteViewModel lteViewModel;
+    private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
 
     // MGRS tile provider
     private MGRSTileProvider tileProvider = null;
+    private List<LteData> myLteData;
+
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        mainActivityInterface = (MainActivityInterface) context;
+    }
 
 
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             ViewGroup container, Bundle savedInstanceState) {
-        LteViewModel dashboardViewModel =
-                new ViewModelProvider(this).get(LteViewModel.class);
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState)
+    {
+        // get the reference to the ViewModel
+        lteViewModel = new ViewModelProvider(this).get(LteViewModel.class);
 
         binding = FragmentLteBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
         final TextView textView = binding.textDashboard;
-        dashboardViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
+        //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
+
+        // observe LiveData: wifiData
+        lteViewModel.getLteData().observe(this, new Observer<List<LteData>>() {
+            @Override
+            public void onChanged(List<LteData> lteData) {
+                myLteData = lteData;
+                Log.d("LTE LiveData", "Lte LiveData Changed");
+                Log.d("LTE Elements Num", String.valueOf(lteData.size()));
+                textView.setText(String.valueOf(lteData.size()) + " lte data in db");
+                for(LteData data : lteData) {
+                    Log.d("LTE Element", "lat: " + data.getLat() + " long: " + data.getLng());
+                }
+            }
+        });
+
+
+
         return root;
     }
 
@@ -75,6 +112,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     }
 
 
+
     /**
      * This method allows to obtain the average wifi signal strength value around the device
      */
@@ -83,6 +121,9 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     public  void getSignalStrength() {
         Location actualLocation = MainActivity.getActualLocation();
         Log.d("ACTUAL LOCATION", String.valueOf(actualLocation));
+        Date date = MainActivity.getActualDateTime();
+        Log.d("ACTUAL DATETIME", String.valueOf(date));
+
 
         TelephonyManager telephonyManager = (TelephonyManager) super.getContext().getSystemService(Context.TELEPHONY_SERVICE);
         if (telephonyManager != null) {
@@ -100,12 +141,10 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                     CellSignalStrength signalStrength = ((CellInfoLte) cellInfo).getCellSignalStrength();
                     //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
                     Log.d("LTE dBm", String.valueOf(signalStrength.getDbm())); // decibel-milli watt (dBm)
-                    int category = SensorRange.classifySignalVal(SensorRange.getLteRange(), signalStrength.getDbm());
-                    if(category == -1) {
-                        Log.e("CATEGORY", "Error while classifying Lte val");
-                    } else {
-                        Log.d("CATEGORY", String.valueOf(category));
-                    }
+
+                    // SAVE THE NEW MEASUREMENT IN DB
+                    lteViewModel.insertLteData(new LteData((double) signalStrength.getDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date));
+
                 }
             }
             // Else if API version < 31
@@ -116,12 +155,10 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                         super.onSignalStrengthsChanged(signalStrength);
                         //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
                         Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm())); // decibel-milli watt (dBm)
-                        int category = SensorRange.classifySignalVal(SensorRange.getLteRange(), signalStrength.getEvdoDbm());
-                        if(category == -1) {
-                            Log.e("CATEGORY", "Error while classifying Lte val");
-                        } else {
-                            Log.d("CATEGORY", String.valueOf(category));
-                        }
+
+                        // SAVE THE NEW MEASUREMENT IN DB
+                        lteViewModel.insertLteData(new LteData((double) signalStrength.getEvdoDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date));
+
                     }
                     // signalStrength.getLevel() allows you to listen for changes in the LTE signal strength of your device thanks to the following constant
                 }, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
@@ -133,7 +170,12 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
     @Override
     public String getSignalName() {
-        return getString(R.string.title_lte);
+        return "LTE";
+    }
+
+    @Override
+    public DbData getLastData() {
+        return myLteData.get(0);
     }
 
     @Override

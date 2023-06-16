@@ -7,4 +7,27 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+
+    <!-- Wifi Colors -->
+    <color name="Wifi_1">#FFCC01</color> <!-- Level 1 (the lower) -->
+    <color name="Wifi_2">#FEA314</color> <!-- Level 2 -->
+    <color name="Wifi_3">#FF6F33</color> <!-- Level 3 -->
+    <color name="Wifi_4">#F3393A</color> <!-- Level 4 -->
+    <color name="Wifi_5">#BC0032</color> <!-- Level 5 (the higher) -->
+
+    <!-- LTE Colors -->
+    <color name="LTE_1">#FFCC01</color> <!-- Level 1 (the lower) -->
+    <color name="LTE_2">#FEA314</color> <!-- Level 2 -->
+    <color name="LTE_3">#FF6F33</color> <!-- Level 3 -->
+    <color name="LTE_4">#F3393A</color> <!-- Level 4 -->
+    <color name="LTE_5">#BC0032</color> <!-- Level 5 (the higher) -->
+
+    <!-- Noise Colors -->
+    <color name="Noise_1">#FFCC01</color> <!-- Level 1 (the lower) -->
+    <color name="Noise_2">#FEA314</color> <!-- Level 2 -->
+    <color name="Noise_3">#FF6F33</color> <!-- Level 3 -->
+    <color name="Noise_4">#F3393A</color> <!-- Level 4 -->
+    <color name="Noise_5">#BC0032</color> <!-- Level 5 (the higher) -->
+
 </resources>
