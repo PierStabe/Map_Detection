@@ -57,6 +57,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
@@ -78,7 +79,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends AppCompatActivity implements
-        OnMapReadyCallback, GoogleMap.OnMyLocationButtonClickListener {
+        OnMapReadyListener, OnMapReadyCallback, GoogleMap.OnMyLocationButtonClickListener {
 
     private ActivityMainBinding binding;
     final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
@@ -105,7 +106,7 @@ public class MainActivity extends AppCompatActivity implements
      * Access point for data and functionality management of the map.
      * This object is retrieved from SupportMapFragment
      */
-    private GoogleMap map;
+    private static GoogleMap map;
 
 
     public static String getLANGUAGE_KEY() {
@@ -128,6 +129,8 @@ public class MainActivity extends AppCompatActivity implements
     public static String getX_INTERVAL_KEY() {
         return X_INTERVAL_KEY;
     }
+
+    public static GoogleMap getMap() { return map; }
 
 
     ActivityResultLauncher<Intent> intentLauncher = registerForActivityResult(
@@ -192,13 +195,15 @@ public class MainActivity extends AppCompatActivity implements
         /* Set Locale Language */
         changeLocale();
 
+        // Links the xml layout with java code
         binding = ActivityMainBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
+        setContentView(binding.getRoot()); // Show the layout on UI
 
 
         BottomNavigationView navView = findViewById(R.id.nav_view);
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_activity_main);
         NavigationUI.setupWithNavController(binding.navView, navController);
+        // Listener called when a fragment is visualized or hidden
         navController.addOnDestinationChangedListener(new NavController.OnDestinationChangedListener() {
             @Override
             public void onDestinationChanged(@NonNull NavController navController, @NonNull NavDestination navDestination, @Nullable Bundle bundle) {
@@ -431,6 +436,7 @@ public class MainActivity extends AppCompatActivity implements
     @Override
     public void onMapReady(@NonNull GoogleMap googleMap) {
         map = googleMap;
+        notifyFragments();
 
         map.getUiSettings().setMyLocationButtonEnabled(true);
         map.setMaxZoomPreference(17.0f);
@@ -443,6 +449,19 @@ public class MainActivity extends AppCompatActivity implements
              map.setMyLocationEnabled(true);
          }
 
+    }
+
+
+    private void notifyFragments() {
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        Fragment navHostFragment = fragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main);
+        if (navHostFragment != null && navHostFragment.getChildFragmentManager() != null) {
+            for (Fragment fragment : navHostFragment.getChildFragmentManager().getFragments()) {
+                if (fragment instanceof OnMapReadyListener) {
+                    ((OnMapReadyListener) fragment).onMapReady(map);
+                }
+            }
+        }
     }
 
 

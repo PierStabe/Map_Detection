@@ -23,10 +23,12 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
 import androidx.room.InvalidationTracker;
 import androidx.lifecycle.Observer;
 
 import com.example.mapdetection.MainActivity;
+import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SettingsFragment;
 import com.example.mapdetection.TakeSignalStrength;
@@ -34,15 +36,25 @@ import com.example.mapdetection.databinding.FragmentWifiBinding;
 import com.example.mapdetection.model.WifiData;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.TileOverlayOptions;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class WifiFragment extends Fragment implements TakeSignalStrength {
+import mil.nga.mgrs.tile.MGRSTileProvider;
+
+public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
 
     private FragmentWifiBinding binding;
     private WifiViewModel wifiViewModel;
+
+    private GoogleMap map;
+
+    // MGRS tile provider
+    private MGRSTileProvider tileProvider = null;
+
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -67,9 +79,22 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
             }
         });
 
-
-
         return root;
+    }
+
+
+    @Override
+    public void onMapReady(GoogleMap googleMap) {
+        this.map = googleMap;
+        if (map != null) {
+            applyMGRSTileOverlay();
+        }
+    }
+
+
+    private void applyMGRSTileOverlay() {
+        tileProvider = MGRSTileProvider.create(requireContext());
+        map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
     }
 
 
@@ -120,6 +145,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
         }
     }
 
+
     public void showAlertMessage(String title, String message) {
         AlertDialog.Builder builder = new AlertDialog.Builder(super.getContext());
         builder.setTitle(title);
@@ -145,8 +171,6 @@ public class WifiFragment extends Fragment implements TakeSignalStrength {
     public String getSignalName() {
         return getString(R.string.title_wifi);
     }
-
-
 
 
     @Override
