@@ -23,15 +23,25 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
+import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
 import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.TileOverlayOptions;
 
-public class LteFragment extends Fragment implements TakeSignalStrength {
+import mil.nga.mgrs.tile.MGRSTileProvider;
+
+public class LteFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
 
     private FragmentLteBinding binding;
+
+    private GoogleMap map;
+
+    // MGRS tile provider
+    private MGRSTileProvider tileProvider = null;
+
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -45,6 +55,22 @@ public class LteFragment extends Fragment implements TakeSignalStrength {
         dashboardViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
         return root;
     }
+
+
+    @Override
+    public void onMapReady(GoogleMap googleMap) {
+        this.map = googleMap;
+        if (map != null) {
+            applyMGRSTileOverlay();
+        }
+    }
+
+
+    private void applyMGRSTileOverlay() {
+        tileProvider = MGRSTileProvider.create(requireContext());
+        map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
+    }
+
 
     /**
      * This method allows to obtain the average wifi signal strength value around the device

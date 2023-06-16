@@ -57,6 +57,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
@@ -77,7 +78,8 @@ import java.util.ListIterator;
 import java.util.Locale;
 import java.util.Map;
 
-public class MainActivity extends AppCompatActivity implements OnMapReadyCallback, GoogleMap.OnMyLocationClickListener, GoogleMap.OnMyLocationButtonClickListener {
+public class MainActivity extends AppCompatActivity implements
+        OnMapReadyListener, OnMapReadyCallback, GoogleMap.OnMyLocationButtonClickListener {
 
     private ActivityMainBinding binding;
     final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
@@ -104,7 +106,7 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
      * Access point for data and functionality management of the map.
      * This object is retrieved from SupportMapFragment
      */
-    private GoogleMap map;
+    private static GoogleMap map;
 
 
     public static String getLANGUAGE_KEY() {
@@ -127,6 +129,8 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     public static String getX_INTERVAL_KEY() {
         return X_INTERVAL_KEY;
     }
+
+    public static GoogleMap getMap() { return map; }
 
 
     ActivityResultLauncher<Intent> intentLauncher = registerForActivityResult(
@@ -191,13 +195,15 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
         /* Set Locale Language */
         changeLocale();
 
+        // Links the xml layout with java code
         binding = ActivityMainBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
+        setContentView(binding.getRoot()); // Show the layout on UI
 
 
         BottomNavigationView navView = findViewById(R.id.nav_view);
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_activity_main);
         NavigationUI.setupWithNavController(binding.navView, navController);
+        // Listener called when a fragment is visualized or hidden
         navController.addOnDestinationChangedListener(new NavController.OnDestinationChangedListener() {
             @Override
             public void onDestinationChanged(@NonNull NavController navController, @NonNull NavDestination navDestination, @Nullable Bundle bundle) {
@@ -266,7 +272,6 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
             }
         });
 
-
     }
 
 
@@ -323,8 +328,8 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
             Log.d("LOCATION REQUEST", "Send Request");
             ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
         }
-
     }
+
 
     /**
      * Callback associated to a Permission Request
@@ -349,6 +354,7 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
         }
 
     }
+
 
     /**
      * This method allows to request the permission to use microphone
@@ -402,18 +408,22 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     protected void onResume() {
         super.onResume();
         startLocationUpdates();
+        updateUiBasedOnPermission();
     }
+
 
     @SuppressLint("MissingPermission")
     private void startLocationUpdates() {
         mFusedLocationClient.requestLocationUpdates(mLocationRequest, mLocationCallback, Looper.getMainLooper() /* Looper */);
     }
 
+
     @Override
     protected void onPause() {
         super.onPause();
         stopLocationUpdates();
     }
+
 
     private void stopLocationUpdates() {
         mFusedLocationClient.removeLocationUpdates(mLocationCallback);
@@ -426,35 +436,38 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
     @Override
     public void onMapReady(@NonNull GoogleMap googleMap) {
         map = googleMap;
+        notifyFragments();
 
         map.getUiSettings().setMyLocationButtonEnabled(true);
         map.setMaxZoomPreference(17.0f);
         map.setMinZoomPreference(3.0f);
 
         map.setOnMyLocationButtonClickListener(this);
-        map.setOnMyLocationClickListener(this);
 
          isMyLocationEnabled = checkLocationPermission();
          if (isMyLocationEnabled) {
              map.setMyLocationEnabled(true);
          }
 
+    }
 
+
+    private void notifyFragments() {
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        Fragment navHostFragment = fragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main);
+        if (navHostFragment != null && navHostFragment.getChildFragmentManager() != null) {
+            for (Fragment fragment : navHostFragment.getChildFragmentManager().getFragments()) {
+                if (fragment instanceof OnMapReadyListener) {
+                    ((OnMapReadyListener) fragment).onMapReady(map);
+                }
+            }
+        }
     }
 
 
     private boolean checkLocationPermission() {
         return (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
                 || (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) ;
-    }
-
-
-    /**
-     * This method is invoked when touching the "My location dot" in the map
-     */
-    @Override
-    public void onMyLocationClick(@NonNull Location location) {
-        Toast.makeText(this, "Current location:\n" + location, Toast.LENGTH_LONG).show();
     }
 
 
@@ -468,4 +481,19 @@ public class MainActivity extends AppCompatActivity implements OnMapReadyCallbac
         // (the camera animates to the user's current position).
         return false;
     }
+
+
+    /**
+     * This method allows to update UI based on Location permission changes.
+     * It checks if location permission are enabled or not and sets the enabling of the localization
+     * (in case hiding the "My Location Btn")
+     */
+    private void updateUiBasedOnPermission() {
+        isMyLocationEnabled = checkLocationPermission();
+        if (map != null)
+            map.setMyLocationEnabled(isMyLocationEnabled);
+    }
+
+
+
 }
