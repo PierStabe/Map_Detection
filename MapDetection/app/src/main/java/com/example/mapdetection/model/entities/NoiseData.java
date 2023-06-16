@@ -4,6 +4,10 @@ import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+import androidx.room.TypeConverters;
+
+import java.time.LocalDateTime;
+import java.util.Date;
 
 
 /**
@@ -30,10 +34,16 @@ public class NoiseData implements DbData {
     @ColumnInfo(name = "lng")
     private Double lng;
 
-    public NoiseData(@NonNull Double val, @NonNull Double lat, @NonNull Double lng) {
+    @NonNull
+    @ColumnInfo(name = "dateTime")
+    @TypeConverters(DateTypeConverter.class)
+    private Date dateTime;
+
+    public NoiseData(@NonNull Double val, @NonNull Double lat, @NonNull Double lng, @NonNull Date dateTime) {
         this.val = val;
         this.lat = lat;
         this.lng = lng;
+        this.dateTime = dateTime;
     }
 
     public Integer getId() {
@@ -69,5 +79,14 @@ public class NoiseData implements DbData {
 
     public void setLng(@NonNull Double lng) {
         this.lng = lng;
+    }
+
+    @NonNull
+    public Date getDateTime() {
+        return dateTime;
+    }
+
+    public void setDateTime(@NonNull Date dateTime) {
+        this.dateTime = dateTime;
     }
 }

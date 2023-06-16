@@ -42,7 +42,10 @@ import com.google.android.gms.maps.model.TileOverlayOptions;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import mil.nga.mgrs.tile.MGRSTileProvider;
 
@@ -55,6 +58,8 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
 
     // MGRS tile provider
     private MGRSTileProvider tileProvider = null;
+
+    private List<WifiData> myWifiData;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -79,6 +84,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
         wifiViewModel.getWifiData().observe(this, new Observer<List<WifiData>>() {
             @Override
             public void onChanged(List<WifiData> wifiData) {
+                myWifiData = wifiData;
                 Log.d("WIFI LiveData", "Wifi LiveData Changed");
                 Log.d("WIFI Elements Num", String.valueOf(wifiData.size()));
 
@@ -120,6 +126,8 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
     public void getSignalStrength() {
         Location actualLocation = MainActivity.getActualLocation();
         Log.d("ACTUAL LOCATION", String.valueOf(actualLocation));
+        Date date = MainActivity.getActualDateTime();
+        Log.d("ACTUAL DATETIME", String.valueOf(date));
 
         WifiManager wifiManager = (WifiManager) super.getContext().getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) {
@@ -145,7 +153,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
                 Log.d("WIFI Max Signal", String.valueOf(max));
 
                 // SAVE THE NEW MEASUREMENT IN DB
-                wifiViewModel.insertWifiData(new WifiData(max, actualLocation.getLatitude(), actualLocation.getLongitude()));
+                wifiViewModel.insertWifiData(new WifiData(max, actualLocation.getLatitude(), actualLocation.getLongitude(), date));
 
                 Toast.makeText(super.getContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
 
@@ -182,6 +190,11 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
     @Override
     public String getSignalName() {
         return "Wifi";
+    }
+
+    @Override
+    public DbData getLastData() {
+        return myWifiData.get(0);
     }
 
 

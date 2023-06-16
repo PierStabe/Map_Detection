@@ -6,15 +6,21 @@ import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.TypeConverters;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.example.mapdetection.model.dao.MyLteDao;
 import com.example.mapdetection.model.dao.MyNoiseDao;
 import com.example.mapdetection.model.dao.MyWifiDao;
+import com.example.mapdetection.model.entities.DateTypeConverter;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
 
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -25,8 +31,8 @@ import java.util.concurrent.Executors;
  * **/
 
 // exportSchema set to false to avoid DB migrations
-@Database(entities = {WifiData.class, LteData.class, NoiseData.class}, version = 2, exportSchema = false)
-
+@Database(entities = {WifiData.class, LteData.class, NoiseData.class}, version = 3, exportSchema = false)
+@TypeConverters(DateTypeConverter.class)
 public abstract class MyRoomDb extends RoomDatabase {
 
     public abstract MyWifiDao myWifiDao();
@@ -61,7 +67,13 @@ public abstract class MyRoomDb extends RoomDatabase {
                 MyNoiseDao noiseDao = INSTANCE.myNoiseDao();
 
 
-                WifiData test = new WifiData(3.0, 44.7649351, 10.6812772);
+                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+                SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+                Date date = new Date();
+                String formattedDate = dateFormat.format(date);
+                String formattedTime = timeFormat.format(date);
+
+                WifiData test = new WifiData(3.0, 44.7649351, 10.6812772, date);
                 // testing an insert of WifiData
                 wifiDao.insertWifiData(test);
             });

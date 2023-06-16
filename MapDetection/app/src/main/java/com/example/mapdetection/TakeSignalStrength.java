@@ -1,6 +1,11 @@
 package com.example.mapdetection;
 
+import android.text.style.TtsSpan;
+
+import com.example.mapdetection.model.entities.DbData;
+
 public interface TakeSignalStrength {
-    public void getSignalStrength();
-    public String getSignalName();
+    void getSignalStrength();
+    String getSignalName();
+    DbData getLastData();
 }

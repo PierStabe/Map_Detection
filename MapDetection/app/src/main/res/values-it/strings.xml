@@ -47,5 +47,6 @@
     <string name="permissionGranted">Ora puoi effettuare nuove misurazioni!</string>
     <string name="permissionDenied">Autorizzazione app negata. Vai alle impostazioni</string>
 
+    <string name="waitingInterval">Le misurazioni devono essere effettuate a distanza di almeno N minuti.\nControlla le impostazioni</string>
 
 </resources>

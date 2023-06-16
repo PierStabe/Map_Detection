@@ -28,8 +28,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     String LANGUAGE_KEY;
     String NOTIFICATIONS_KEY;
     String LOCATION_KEY;
-    String N_MEASUREMENTS_KEY;
-    String X_INTERVAL_KEY;
+    String X_MEASUREMENTS_KEY;
+    String N_INTERVAL_KEY;
     private boolean isMyLocationEnabled; // flag for location enablement
     private SwitchPreferenceCompat switchPreference;
     private static final int REQUEST_CODE_SYSTEM_SETTINGS = 4;
@@ -41,8 +41,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         LANGUAGE_KEY = MainActivity.getLANGUAGE_KEY();
         NOTIFICATIONS_KEY = MainActivity.getNOTIFICATIONS_KEY();
         LOCATION_KEY = MainActivity.getLOCATION_KEY();
-        N_MEASUREMENTS_KEY = MainActivity.getN_MEASUREMENTS_KEY();
-        X_INTERVAL_KEY = MainActivity.getX_INTERVAL_KEY();
+        X_MEASUREMENTS_KEY = MainActivity.getX_MEASUREMENTS_KEY();
+        N_INTERVAL_KEY = MainActivity.getN_INTERVAL_KEY();
 
         // set the Intent Result (if Preferences Does Not Change)
         SettingsFragment.super.getActivity().setResult(RESULT_OK, SettingsFragment.super.getActivity().getIntent());
@@ -107,7 +107,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         });
 
         // Associate Listener to Measurements Num Preference
-        getPreferenceManager().findPreference(N_MEASUREMENTS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+        getPreferenceManager().findPreference(X_MEASUREMENTS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             // if the Measurements Num is changed
             @Override
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
@@ -120,7 +120,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         });
 
         // associate Listener to Measurements Interval Preference
-        getPreferenceManager().findPreference(X_INTERVAL_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+        getPreferenceManager().findPreference(N_INTERVAL_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             // if the Measurements Num is changed
             @Override
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {

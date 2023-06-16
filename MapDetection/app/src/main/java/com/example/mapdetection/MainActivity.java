@@ -70,8 +70,11 @@ import com.example.mapdetection.databinding.ActivityMainBinding;
 
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collection;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -86,8 +89,8 @@ public class MainActivity extends AppCompatActivity implements
     private ActivityMainBinding binding;
     final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
     final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
-    final static String N_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
-    final static String X_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
+    final static String X_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
+    final static String N_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
     final static String LOCATION_KEY = "location"; // Key of the App Location Preference
 
     private TakeSignalStrength actualFragment;
@@ -124,12 +127,12 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
-    public static String getN_MEASUREMENTS_KEY() {
-        return N_MEASUREMENTS_KEY;
+    public static String getX_MEASUREMENTS_KEY() {
+        return X_MEASUREMENTS_KEY;
     }
 
-    public static String getX_INTERVAL_KEY() {
-        return X_INTERVAL_KEY;
+    public static String getN_INTERVAL_KEY() {
+        return N_INTERVAL_KEY;
     }
 
     public static GoogleMap getMap() { return map; }
@@ -246,30 +249,34 @@ public class MainActivity extends AppCompatActivity implements
         binding.newMeasurementBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                btnMeasurementClicked = true;
-                // Check if location-permission is already granted, otherwise permission must be requested to user
-                if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                    requestAccessFineLocationPermission();
-                } else {
-                    // get the navigationFragment
-                    Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
-                    // get the actual Fragment from the navigationFragment
-                    actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
+                // get the navigationFragment
+                Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
+                // get the actual Fragment from the navigationFragment
+                actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
 
-                    // check if it is the Noise Fragment, if yes check also Audio Permission
-                    if (actualFragment.getSignalName().equals(getString(R.string.title_noise))) {
-                        // Check if audio-permission is already granted
-                        if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                            requestRecordAudioPermission();
+
+                // check dateTime of the last measurement
+                if( checkLastMeasurementDateTime(actualFragment) ) {
+                    btnMeasurementClicked = true;
+                    // Check if location-permission is already granted, otherwise permission must be requested to user
+                    if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                        requestAccessFineLocationPermission();
+                    } else {
+                        // check if it is the Noise Fragment, if yes check also Audio Permission
+                        if (actualFragment.getSignalName().equals(getString(R.string.title_noise))) {
+                            // Check if audio-permission is already granted
+                            if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                requestRecordAudioPermission();
+                            } else {
+                                // take a new Measurement: call method defined in the fragment loaded
+                                actualFragment.getSignalStrength();
+                            }
                         } else {
                             // take a new Measurement: call method defined in the fragment loaded
                             actualFragment.getSignalStrength();
                         }
-                    } else {
-                        // take a new Measurement: call method defined in the fragment loaded
-                        actualFragment.getSignalStrength();
-                    }
 
+                    }
                 }
             }
         });
@@ -295,6 +302,15 @@ public class MainActivity extends AppCompatActivity implements
 
     public static Location getActualLocation() {
         return actualLocation;
+    }
+
+    public static Date getActualDateTime() {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+        Date date = new Date();
+        String formattedDate = dateFormat.format(date);
+        String formattedTime = timeFormat.format(date);
+        return date;
     }
 
 
@@ -453,7 +469,6 @@ public class MainActivity extends AppCompatActivity implements
 
     }
 
-
     private void notifyFragments() {
         FragmentManager fragmentManager = getSupportFragmentManager();
         Fragment navHostFragment = fragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main);
@@ -497,6 +512,40 @@ public class MainActivity extends AppCompatActivity implements
 
 
 
+    /**
+     * Check if the user can take a new measurement, check the INTERVAL of time passed from the last measurement
+     * of this signal in that area
+     * **/
+    // todo: add check on the area
+    public boolean checkLastMeasurementDateTime(TakeSignalStrength actualFragment) {
+        // get N val: min interval from a measurement to another
+        String n_val = sharedPreferences.getString(N_INTERVAL_KEY, "5");
+        Log.d("N INTERVAL", n_val);
+
+        DbData lastData = actualFragment.getLastData();
+        Log.d("LAST DATA DATETIME", String.valueOf(lastData.getDateTime()));
+
+        Date actualDateTime = getActualDateTime();
+
+        // check dates differs of at least n_val Minutes
+        Calendar calendar1 = Calendar.getInstance();
+        calendar1.setTime(lastData.getDateTime());
+
+        Calendar calendar2 = Calendar.getInstance();
+        calendar2.setTime(actualDateTime);
+
+        // add n_val min to dateTime of the last measurement
+        calendar1.add(Calendar.MINUTE, Integer.parseInt(n_val));
+
+
+        if (calendar1.before(calendar2)) {
+            return true;
+        } else {
+            Toast.makeText(getApplicationContext(), getString(R.string.waitingInterval), Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+    }
 
     // TODO: SPLIT IN LEVELS, NOT BEFORE SAVING IN THE DB, BUT WHEN I HAVE TO DRAW THE GRID
     // todo: questo metodo viene richiamato dai Fragment, per la suddivisione dei dati dei sensori in livelli e individuazione colore
@@ -532,6 +581,7 @@ public class MainActivity extends AppCompatActivity implements
             if (category == -1) {
                 Log.e("CATEGORY", "Error while splitting signal data in range");
             } else {
+                Log.d("DATE TIME", String.valueOf(data.getDateTime()));
                 Log.d("CATEGORY", String.valueOf(category));
                 // match levels with colors
                 String colorName = signalName + "_" + category;

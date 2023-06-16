@@ -26,10 +26,14 @@ import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentNoiseBinding;
+import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.TileOverlayOptions;
@@ -50,6 +54,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private GoogleMap map;
     // MGRS tile provider
     private MGRSTileProvider tileProvider = null;
+    private List<NoiseData> myNoiseData;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -75,6 +80,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         noiseViewModel.getNoiseData().observe(this, new Observer<List<NoiseData>>() {
             @Override
             public void onChanged(List<NoiseData> noiseData) {
+                myNoiseData = noiseData;
                 Log.d("NOISE LiveData", "Noise LiveData Changed");
                 Log.d("NOISE Elements Num", String.valueOf(noiseData.size()));
                 textView.setText(String.valueOf(noiseData.size()) + " noise data in db");
@@ -113,6 +119,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     public void getSignalStrength() {
         Location actualLocation = MainActivity.getActualLocation();
         Log.d("ACTUAL LOCATION", String.valueOf(actualLocation));
+        Date date = MainActivity.getActualDateTime();
+        Log.d("ACTUAL DATETIME", String.valueOf(date));
+
 
         if (mediaRecorder == null) {
             mediaRecorder = new MediaRecorder();
@@ -160,7 +169,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                     Log.d("NOISE", "Avarage: " + Math.round(averageAmplitude));
 
                     // SAVE THE NEW MEASUREMENT IN DB
-                    noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude()));
+                    noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date));
 
                     // Reset values for a new future registration
                     mediaRecorder.stop();
@@ -182,6 +191,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         return "Noise";
     }
 
+    @Override
+    public DbData getLastData() {
+        return myNoiseData.get(0);
+    }
 
     @Override
     public void onDestroyView() {
