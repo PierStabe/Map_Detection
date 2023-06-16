@@ -48,6 +48,7 @@
     <string name="permissionGranted">Now you can take new measurements!</string>
     <string name="permissionDenied">App permission denied. Go to settings</string>
 
+    <string name="waitingInterval">Measurements must be taken at least N minutes apart.\nCheck the settings</string>
 
 
 </resources>
