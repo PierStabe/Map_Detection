@@ -7,6 +7,10 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 
+
+/**
+ * Class used to check if the App in in Background or in Foreground
+ * **/
 public class MyLifecycleHandler extends Application implements Application.ActivityLifecycleCallbacks {
 
     private int foregroundActivities = 0;

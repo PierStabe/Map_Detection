@@ -14,6 +14,9 @@ import androidx.core.content.ContextCompat;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+/**
+ * Worker used to take automatic measurements in background
+ * **/
 public class NewMeasurementWorker extends Worker {
 
     MyLifecycleHandler myLifecycleHandler;
@@ -59,7 +62,7 @@ public class NewMeasurementWorker extends Worker {
                         (getApplicationContext(), "notificationServiceChannel")
                         .setSmallIcon(R.drawable.ic_launcher_round)
                         .setContentTitle(this.getApplicationContext().getString(R.string.notificationTitle))
-                        .setContentText("This is the text")
+                        .setContentText(this.getApplicationContext().getString(R.string.notificationText))
                         .setVibrate(new long[]{1000, 1000})
                         .setAutoCancel(true) // notification go away when tapped
                         .setPriority(NotificationCompat.PRIORITY_DEFAULT);

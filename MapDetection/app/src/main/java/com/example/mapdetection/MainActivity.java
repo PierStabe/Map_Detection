@@ -158,10 +158,10 @@ public class MainActivity extends AppCompatActivity implements
     ActivityResultLauncher<Intent> intentLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             new ActivityResultCallback<ActivityResult>() {
-                /*
+                /**
                   callback to get the Intent Result
                   check if settings are changed, coming back from Settings Activity
-                */
+                **/
                 @Override
                 public void onActivityResult(ActivityResult result) {
 
@@ -215,15 +215,12 @@ public class MainActivity extends AppCompatActivity implements
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
 
 
-        /* Create the Notification Channel */
+        /* Create the Notification Channel (if not exists) */
         createNotificationsChannel();
-        // todo: to delete
-        // Build and Send Notification - in a separate Thread, using an IntentService
-        //Intent sendNotification = new Intent(this, SendNotificationService.class);
-        //startService(sendNotification);
 
 
         /* Set the WorkManager */
+        // todo: to delete, WorkManager will schedule Workers only when user set Background Measurements in Settings
         setWorkManager();
 
 
@@ -331,7 +328,7 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     /**
-     * create Notification Channel if not exists
+     * create Notification Channel, if not exists
      */
     public void createNotificationsChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -355,11 +352,11 @@ public class MainActivity extends AppCompatActivity implements
 
 
     /**
-     * WorkManager for Background Measurements
-     *
+     * WorkManager for Background Measurements:
+     * schedule WorkRequest
      */
     public void setWorkManager() {
-        Log.d("WORKMANAGER", "schedulign worker");
+        Log.d("WORK MANAGER", "scheduling worker");
 
         // todo: check if location permission id granted
         // todo: check if notification permission is granted

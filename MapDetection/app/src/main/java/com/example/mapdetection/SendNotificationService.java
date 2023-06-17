@@ -11,6 +11,10 @@ import android.util.Log;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
+
+/**
+ * Service used to Build and Send a Notification
+ * **/
 public class SendNotificationService extends Service {
     public SendNotificationService() {     }
     Handler handler;
@@ -47,7 +51,7 @@ public class SendNotificationService extends Service {
     // Build and Send the Notification
     @SuppressLint("MissingPermission")
     public void sendNotifications() {
-        Log.d("NOTIFICAIONS", "Building Notificaion");
+        Log.d("NOTIFICATIONS", "Building Notification");
 
         // Intent: Receiving Activity
         Intent intentCaller = new Intent(this, MainActivity.class);
@@ -65,7 +69,7 @@ public class SendNotificationService extends Service {
                 (this, "notificationServiceChannel")
                 .setSmallIcon(R.drawable.ic_launcher_round)
                 .setContentTitle(this.getApplicationContext().getString(R.string.notificationTitle))
-                .setContentText("This is the text")
+                .setContentText(this.getApplicationContext().getString(R.string.notificationText))
                 .setContentIntent(openIntent)
                 .setVibrate(new long[]{ 1000, 1000})
                 .setAutoCancel(true) // notification go away when tapped
