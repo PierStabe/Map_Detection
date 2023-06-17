@@ -591,6 +591,11 @@ public class MainActivity extends AppCompatActivity implements
      * **/
     // TODO: add check on the area
     public boolean checkLastMeasurementDateTime(TakeSignalStrength actualFragment) {
+        // check if there are not other measurements
+        if(actualFragment.getLastData() == null) {
+            return true;
+        }
+
         // get N val: min interval from a measurement to another
         String n_val = sharedPreferences.getString(N_INTERVAL_KEY, "5");
         Log.d("N INTERVAL", n_val);

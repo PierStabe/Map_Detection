@@ -217,7 +217,10 @@ public class WifiFragment extends Fragment implements
 
     @Override
     public DbData getLastData() {
-        return myWifiData.get(0);
+        if(myWifiData.size() > 0){
+            return myWifiData.get(0);
+        }
+        return null;
     }
 
 

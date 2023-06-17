@@ -228,7 +228,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     @Override
     public DbData getLastData() {
-        return myNoiseData.get(0);
+        if(myNoiseData.size() > 0) {
+            return myNoiseData.get(0);
+        }
+        return null;
     }
 
     @Override
