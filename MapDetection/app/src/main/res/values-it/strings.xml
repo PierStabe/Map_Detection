@@ -43,6 +43,8 @@
     <string name="locationPermissionMess">Il permesso di localizzazione è necessario per poter registrare nuove misurazioni nel posto in cui ti trovi!</string>
     <string name="audioPermissionTitle">Permesso audio</string>
     <string name="audioPermissionMess">È necessario il permesso alla registrazione audio per poter effettuare una nuova misurazione!</string>
+    <string name="notificationsPermissionTitle">Permesso di notifica</string>
+    <string name="notificationsPermissionMess">È necessario il permesso di invio notifiche se vuoi essere notificato dall\'app!</string>
 
     <string name="permissionGranted">Ora puoi effettuare nuove misurazioni!</string>
     <string name="permissionDenied">Autorizzazione app negata. Vai alle impostazioni</string>

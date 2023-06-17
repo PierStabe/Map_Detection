@@ -33,7 +33,7 @@
             />
         <SwitchPreferenceCompat
             android:key="notifications"
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:title="@string/notifications"
             android:summaryOn="@string/notificationsOn"
             android:summaryOff="@string/notificationsOff"
