@@ -15,7 +15,8 @@
     <string name="selectLanguage">Select language</string>
     <string name="messageLanguage">Language set: English</string>
     <string name="notifications">Notifications</string>
-    <string name="notificationTitle">Title Event</string>
+    <string name="notificationTitle">Automatic measurement</string>
+    <string name="notificationText">MapDetection has registered a new measurement</string>
     <string name="notificationsOn">Notifications Enabled</string>
     <string name="notificationsOff">Notifications Disabled</string>
     <string name="location">Location permission</string>
@@ -44,6 +45,9 @@
     <string name="locationPermissionMess">The location permission is required to be able to record new measurements in the place where you are!</string>
     <string name="audioPermissionTitle">Audio permission</string>
     <string name="audioPermissionMess">The audio permission is required to be able to record new audio measurements!</string>
+    <string name="notificationsPermissionTitle">Notifications permission</string>
+    <string name="notificationsPermissionMess">The notifications permission is required if you want to be notified by the app!</string>
+
 
     <string name="permissionGranted">Now you can take new measurements!</string>
     <string name="permissionDenied">App permission denied. Go to settings</string>

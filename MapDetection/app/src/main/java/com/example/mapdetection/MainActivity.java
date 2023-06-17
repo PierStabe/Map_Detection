@@ -2,27 +2,19 @@ package com.example.mapdetection;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.ComponentName;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.location.Location;
-import android.media.MediaRecorder;
-import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CountDownTimer;
 import android.os.Looper;
-import android.telephony.CellInfo;
-import android.telephony.CellInfoLte;
-import android.telephony.CellSignalStrength;
-import android.telephony.PhoneStateListener;
-import android.telephony.SignalStrength;
-import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -40,48 +32,40 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContract;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.view.menu.ActionMenuItemView;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.Observer;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
-import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 import androidx.preference.PreferenceManager;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
 
-import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collection;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Locale;
-import java.util.Map;
-
+import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity implements
         OnMapReadyListener, OnMapReadyCallback, GoogleMap.OnMyLocationButtonClickListener, MainActivityInterface {
@@ -98,7 +82,7 @@ public class MainActivity extends AppCompatActivity implements
 
     private static final int RECORD_AUDIO_PERMISSION_CODE = 1; // Identify the request of Record AUDIO
     private static final int FINE_LOCATION_PERMISSION_CODE = 2; // Identify the request of LOCATION
-    private static final int FINE_NOTIFICATION_PERMISSION_CODE = 3; // Identify the request of NOTIFICATION
+    private static final int POST_NOTIFICATIONS_PERMISSION_CODE = 3; // Identify the request of NOTIFICATION
 
     private boolean btnMeasurementClicked = false;
     private static FusedLocationProviderClient fusedLocationClient;
@@ -112,6 +96,8 @@ public class MainActivity extends AppCompatActivity implements
      * This object is retrieved from SupportMapFragment
      */
     private static GoogleMap map;
+
+    public static int getPOST_NOTIFICATIONS_PERMISSION_CODE() { return POST_NOTIFICATIONS_PERMISSION_CODE; }
 
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
@@ -140,14 +126,16 @@ public class MainActivity extends AppCompatActivity implements
         return actualLocation;
     }
 
+    public static SharedPreferences getSharedPreferences() { return sharedPreferences; }
+
 
     ActivityResultLauncher<Intent> intentLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             new ActivityResultCallback<ActivityResult>() {
-                /*
+                /**
                   callback to get the Intent Result
                   check if settings are changed, coming back from Settings Activity
-                */
+                **/
                 @Override
                 public void onActivityResult(ActivityResult result) {
 
@@ -177,6 +165,16 @@ public class MainActivity extends AppCompatActivity implements
 
         /* Init Shared Preferences */
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
+
+
+        /* Create the Notification Channel (if not exists) */
+        createNotificationsChannel();
+
+
+        /* Set the WorkManager */
+        // todo: to delete, WorkManager will schedule Workers only when user set Background Measurements in Settings
+        setWorkManager();
+
 
         /* Set Locale Language */
         changeLocale();
@@ -223,6 +221,7 @@ public class MainActivity extends AppCompatActivity implements
         binding.newMeasurementBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
                 // get the navigationFragment
                 Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
                 // get the actual Fragment from the navigationFragment
@@ -272,6 +271,70 @@ public class MainActivity extends AppCompatActivity implements
         config.setLayoutDirection(locale);
         getResources().updateConfiguration(config, getResources().getDisplayMetrics());
     }
+
+    /**
+     * create Notification Channel, if not exists
+     */
+    public void createNotificationsChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager notificationManager = getSystemService(NotificationManager.class);
+            CharSequence name = "notificationServiceChannel";
+
+            if(notificationManager.getNotificationChannel("notificationServiceChannel") != null){
+                Log.d("NOTIFICATIONS CHANNEL", "Already Exists");
+            } else {
+                String description = "Whatever";
+                int importance = NotificationManager.IMPORTANCE_DEFAULT;
+                NotificationChannel channel = new NotificationChannel(name.toString(), name, importance);
+                channel.setDescription(description);
+                notificationManager.createNotificationChannel(channel);
+
+                Log.d("NOTIFICATIONS CHANNEL", "Created");
+            }
+        }
+    }
+
+
+
+    /**
+     * WorkManager for Background Measurements:
+     * schedule WorkRequest
+     */
+    public void setWorkManager() {
+        Log.d("WORK MANAGER", "scheduling worker");
+
+        // todo: check if location permission id granted
+        // todo: check if notification permission is granted
+        // todo: if the user can set the periodic interval time, when settings change delete the old worker and set the new
+
+        //String TAG_WORK = "NewMeasurementWork";
+
+        // create the WorkRequest
+        // PeriodicWorkRequest: schedule work 1 time every minute with 10-seconds tolerance
+        PeriodicWorkRequest measurementsWorkRequest = new PeriodicWorkRequest.Builder(NewMeasurementWorker.class,
+                15, TimeUnit.MINUTES,
+                5, TimeUnit.MINUTES)
+                .build();
+
+
+        // enqueue the WorkRequest to the WorkManager
+        //WorkManager.getInstance(getApplicationContext()).enqueue(measurementsWorkRequest);
+        WorkManager.getInstance(getApplicationContext()).enqueueUniquePeriodicWork("BackgroundMeasurements", ExistingPeriodicWorkPolicy.KEEP, measurementsWorkRequest);
+
+        // check worker status
+        WorkManager.getInstance(getApplicationContext()).getWorkInfoByIdLiveData(measurementsWorkRequest.getId())
+                .observe(this, new Observer<WorkInfo>() {
+                    @Override
+                    public void onChanged(@Nullable WorkInfo workInfo) {
+                        if (workInfo != null) {
+                            Log.d("WORKER STATUS", "Status changed to : " + workInfo.getState());
+
+                        }
+                    }
+                });
+
+    }
+
 
 
     public static Date getActualDateTime() {
@@ -372,6 +435,8 @@ public class MainActivity extends AppCompatActivity implements
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, RECORD_AUDIO_PERMISSION_CODE);
         }
     }
+
+
 
 
     @Override
@@ -599,7 +664,9 @@ public class MainActivity extends AppCompatActivity implements
                 // todo: color the grid
                 //text.setTextColor(color);
             }
+
         }
     }
+
 
 }

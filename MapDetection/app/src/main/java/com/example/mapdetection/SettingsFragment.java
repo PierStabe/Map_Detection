@@ -3,6 +3,8 @@ package com.example.mapdetection;
 
 import static android.app.Activity.RESULT_OK;
 
+import android.Manifest;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -16,12 +18,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
+import java.security.Permission;
 import java.util.Locale;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
@@ -83,14 +87,19 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         getPreferenceManager().findPreference(NOTIFICATIONS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             @Override
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
-                // Toast Alert with the new settings
-                String toastText;
-                if(newValue.equals(true)){
-                    toastText = SettingsFragment.super.getContext().getString(R.string.notificationsOn);
+                if ( (newValue.equals(true)) && (ContextCompat.checkSelfPermission(SettingsFragment.super.getContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
+                    requestSendNotificationPermission();
                 } else {
-                    toastText = SettingsFragment.super.getContext().getString(R.string.notificationsOff);
+                    // Toast Alert with the new settings
+                    String toastText;
+                    if(newValue.equals(true)){
+                        toastText = SettingsFragment.super.getContext().getString(R.string.notificationsOn);
+                    } else {
+                        toastText = SettingsFragment.super.getContext().getString(R.string.notificationsOff);
+                    }
+                    Toast.makeText(SettingsFragment.super.getContext(), toastText, Toast.LENGTH_LONG).show();
+
                 }
-                Toast.makeText(SettingsFragment.super.getContext(), toastText, Toast.LENGTH_LONG).show();
 
                 return true;
             }
@@ -131,6 +140,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 return true;
             }
         });
+
+
 
     }
 
@@ -203,4 +214,37 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             switchPreference.setChecked(isMyLocationEnabled);
         }
     }
+
+
+    /**
+     * This method allows to request the permission to Send Notifications
+     */
+    private void requestSendNotificationPermission() {
+        // Check if it should show the user a dialog to explain him why this permission is requested.
+        // This happen when the user denied the permission before and he set in settings to get notifications
+
+        if (ActivityCompat.shouldShowRequestPermissionRationale(super.getActivity(), android.Manifest.permission.POST_NOTIFICATIONS)) {
+            new android.app.AlertDialog.Builder(super.getContext())
+                    .setTitle(R.string.notificationsPermissionTitle)
+                    .setMessage(R.string.notificationsPermissionMess)
+                    .setPositiveButton("Ok", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            ActivityCompat.requestPermissions(SettingsFragment.super.getActivity(), new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, MainActivity.getPOST_NOTIFICATIONS_PERMISSION_CODE());
+                        }
+                    })
+                    .setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            dialog.dismiss();
+                        }
+                    }).create().show();
+        }
+        // If user never denied the permission before (first time), it show a dialog to accept/deny the permission
+        else {
+            ActivityCompat.requestPermissions(super.getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, MainActivity.getPOST_NOTIFICATIONS_PERMISSION_CODE());
+        }
+    }
+
+
 }
