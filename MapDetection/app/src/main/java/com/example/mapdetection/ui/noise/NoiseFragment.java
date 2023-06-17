@@ -24,6 +24,7 @@ import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
+import com.example.mapdetection.SettingsFragment;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentNoiseBinding;
 import com.example.mapdetection.model.entities.DbData;
@@ -35,7 +36,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import com.example.mapdetection.ui.lte.LteFragment;
+import com.example.mapdetection.ui.wifi.WifiFragment;
 import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
@@ -53,8 +57,11 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private double averageAmplitude = 0;
     private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
-    // MGRS tile provider
-    private MGRSTileProvider tileProvider = null;
+
+    private MGRSTileProvider tileProvider; // MGRS tile provider
+    private Location userLocation;
+    private String mgrsCoord;
+
     private List<NoiseData> myNoiseData;
 
     @Override
@@ -62,10 +69,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         super.onAttach(context);
         mainActivityInterface = (MainActivityInterface) context;
     }
-
-
-
-    private Location userLocation;
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -93,8 +96,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             }
         });
 
-
-
         return root;
     }
 
@@ -102,9 +103,13 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     @Override
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
-        if (map != null) {
+        if (map != null)
             applyMGRSTileOverlay();
-        }
+    }
+
+
+    public void setUserLocation(Location location) {
+        this.userLocation = location;
     }
 
 
@@ -114,27 +119,27 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private void applyMGRSTileOverlay() {
         tileProvider = MGRSTileProvider.create(requireContext());
         TileOverlay tileOverlay = map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
-
-        manageUserCurrentTile();
     }
 
 
-    private void manageUserCurrentTile() {
+    /**
+     * Allows to get tile id to managed it
+     */
+    public void manageUserCurrentTile() {
+        if (userLocation != null) {
+            double userLatitude = userLocation.getLatitude();
+            double userLongitude = userLocation.getLongitude();
 
-        // Get user location
-        userLocation = MainActivity.getUserLocation();
-
-        double userLatitude = userLocation.getLatitude();
-        double userLongitude = userLocation.getLongitude();
-
-        /*
-        TODO:
-         Devo ottenere a partire dalle coordinate dell'utente l'id della tile in cui si trova.
-         In questo modo poi posso usare l'id della tile per le varie misurazioni e colorazioni
-         */
-        //MGRS mgrs = new MGRS(userLatitude, userLongitude);
-        //String MGRSTileId = getTileId(userLatitude, userLongitude);
-
+            LatLng latLng = new LatLng(userLatitude, userLongitude);
+            MGRS mgrs = tileProvider.getMGRS(latLng);
+            mgrsCoord = mgrs.coordinate() + "   Lat: " + userLatitude + "   Long: " + userLongitude;
+            Toast.makeText(NoiseFragment.super.getContext(), mgrsCoord, Toast.LENGTH_LONG).show();
+            Log.d("MGRS:", mgrsCoord);
+        }
+        else {
+            Toast.makeText(NoiseFragment.super.getContext(), "Position NULL", Toast.LENGTH_LONG).show();
+            Log.d("MGRS:", "Position NULL");
+        }
     }
 
 
@@ -151,6 +156,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
 
         if (mediaRecorder == null) {
+
+            manageUserCurrentTile(); // Get mgrs coordinates
+
             mediaRecorder = new MediaRecorder();
             mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
             mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);

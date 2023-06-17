@@ -17,47 +17,39 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.Observer;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
-import androidx.navigation.NavController;
-import androidx.room.InvalidationTracker;
-import androidx.lifecycle.Observer;
-
-import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.OnMapReadyListener;
-
 import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.WifiData;
-
-import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.TileOverlayOptions;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
-
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
+import mil.nga.mgrs.MGRS;
 import mil.nga.mgrs.tile.MGRSTileProvider;
 
-public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
+public class WifiFragment extends Fragment implements
+        TakeSignalStrength, OnMapReadyListener, OnMapReadyCallback {
 
     private FragmentWifiBinding binding;
     private WifiViewModel wifiViewModel;
     private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
 
-    // MGRS tile provider
-    private MGRSTileProvider tileProvider = null;
+    private MGRSTileProvider tileProvider; // MGRS tile provider
+    private Location userLocation;
+    private String mgrsCoord;
 
     private List<WifiData> myWifiData;
 
@@ -106,9 +98,13 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
     @Override
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
-        if (map != null) {
+        if (map != null)
             applyMGRSTileOverlay();
-        }
+    }
+
+
+    public void setUserLocation(Location location) {
+        this.userLocation = location;
     }
 
 
@@ -118,6 +114,27 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
     private void applyMGRSTileOverlay() {
         tileProvider = MGRSTileProvider.create(requireContext());
         map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
+    }
+
+
+    /**
+     * Allows to get tile id to managed it
+     */
+    public void manageUserCurrentTile() {
+        if (userLocation != null) {
+            double userLatitude = userLocation.getLatitude();
+            double userLongitude = userLocation.getLongitude();
+
+            LatLng latLng = new LatLng(userLatitude, userLongitude);
+            MGRS mgrs = tileProvider.getMGRS(latLng);
+            mgrsCoord = mgrs.coordinate() + "   Lat: " + userLatitude + "   Long: " + userLongitude;
+            Toast.makeText(WifiFragment.super.getContext(), mgrsCoord, Toast.LENGTH_LONG).show();
+            Log.d("MGRS:", mgrsCoord);
+        }
+        else {
+            Toast.makeText(WifiFragment.super.getContext(), "Position NULL", Toast.LENGTH_LONG).show();
+            Log.d("MGRS:", "Position NULL");
+        }
     }
 
 
@@ -135,6 +152,8 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
         WifiManager wifiManager = (WifiManager) super.getContext().getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) {
             if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a Toast message invites the user to activate it
+
+                manageUserCurrentTile(); // Get mgrs coordinates
 
                 List<ScanResult> wifiResultsList = wifiManager.getScanResults();
                 double max = 1;
@@ -194,6 +213,7 @@ public class WifiFragment extends Fragment implements TakeSignalStrength, OnMapR
     public String getSignalName() {
         return "Wifi";
     }
+
 
     @Override
     public DbData getLastData() {
