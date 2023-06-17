@@ -113,7 +113,6 @@ public class MainActivity extends AppCompatActivity implements
      */
     private static GoogleMap map;
 
-
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
     }
@@ -137,7 +136,9 @@ public class MainActivity extends AppCompatActivity implements
 
     public static GoogleMap getMap() { return map; }
 
-    public static Location getUserLocation() { return actualLocation; }
+    public static Location getActualLocation() {
+        return actualLocation;
+    }
 
 
     ActivityResultLauncher<Intent> intentLauncher = registerForActivityResult(
@@ -164,8 +165,6 @@ public class MainActivity extends AppCompatActivity implements
                     } else {
                         Log.d("onActivityResult", "!! RESULT NOT OK !!");
                     }
-
-
                 }
             });
 
@@ -175,26 +174,6 @@ public class MainActivity extends AppCompatActivity implements
         super.onCreate(savedInstanceState);
         // remove the default title bar
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
-
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
-        locationRequest = new LocationRequest();
-        locationRequest.setInterval(1000);
-        locationRequest.setFastestInterval(500);
-        locationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
-
-        /* when location updates are received, update the actualLocation */
-        locationCallback = new LocationCallback() {
-            @Override
-            public void onLocationResult(LocationResult locationResult) {
-                if (locationResult != null) {
-                    for (Location location : locationResult.getLocations()) {
-                        actualLocation = location;
-                        Log.d("Location", "UPDATING LOCATION INFO: " + location.getLatitude() + " - " + location.getLongitude());
-                    }
-                }
-            }
-        };
-
 
         /* Init Shared Preferences */
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
@@ -238,13 +217,6 @@ public class MainActivity extends AppCompatActivity implements
             i.setComponent(componentName);
             intentLauncher.launch(i);
         });
-
-        // Check if location-permission is already granted, otherwise permission must be requested to user
-        Log.d("ONCREATE", "Check Localization Permission");
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            Log.d("ONCREATE", "Request Localization Permission !!");
-            requestAccessFineLocationPermission();
-        }
 
 
         // New Measurement Btn
@@ -301,10 +273,6 @@ public class MainActivity extends AppCompatActivity implements
         getResources().updateConfiguration(config, getResources().getDisplayMetrics());
     }
 
-
-    public static Location getActualLocation() {
-        return actualLocation;
-    }
 
     public static Date getActualDateTime() {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
@@ -432,9 +400,32 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
+    /**
+     * Allows to start Location updates
+     */
     @SuppressLint("MissingPermission")
     private void startLocationUpdates() {
-        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper() /* Looper */);
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        locationRequest = new LocationRequest();
+        locationRequest.setInterval(1000);
+        locationRequest.setFastestInterval(500);
+        locationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
+
+        /* when location updates are received, update the actualLocation */
+        locationCallback = new LocationCallback() {
+            @Override
+            public void onLocationResult(LocationResult locationResult) {
+                if (locationResult != null) {
+                    for (Location location : locationResult.getLocations()) {
+                        actualLocation = location;
+                        notifyFragments();
+                        Log.d("Location", "UPDATING LOCATION INFO: " + location.getLatitude() + " - " + location.getLongitude());
+                    }
+                }
+            }
+        };
+
+        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper()); // Location Updates in interval of 1 second
     }
 
 
@@ -445,6 +436,9 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
+    /**
+     * Allows to stop Location updates
+     */
     private void stopLocationUpdates() {
         fusedLocationClient.removeLocationUpdates(locationCallback);
     }
@@ -456,19 +450,23 @@ public class MainActivity extends AppCompatActivity implements
     @Override
     public void onMapReady(@NonNull GoogleMap googleMap) {
         map = googleMap;
-        notifyFragments();
-
         map.getUiSettings().setMyLocationButtonEnabled(true);
         map.setMaxZoomPreference(17.0f);
         map.setMinZoomPreference(3.0f);
-
         map.setOnMyLocationButtonClickListener(this);
 
-         isMyLocationEnabled = checkLocationPermission();
-         if (isMyLocationEnabled) {
-             map.setMyLocationEnabled(true);
-         }
 
+        // Check if location-permission is already granted, otherwise permission must be requested to user
+        Log.d("ONCREATE", "Check Localization Permission");
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            Log.d("ONCREATE", "Request Localization Permission !!");
+            requestAccessFineLocationPermission();
+        }
+        else {
+            startLocationUpdates();
+            map.setMyLocationEnabled(true);
+
+        }
     }
 
 
@@ -483,6 +481,9 @@ public class MainActivity extends AppCompatActivity implements
             for (Fragment fragment : navHostFragment.getChildFragmentManager().getFragments()) {
                 if (fragment instanceof OnMapReadyListener) {
                     ((OnMapReadyListener) fragment).onMapReady(map);
+                    if (fragment instanceof WifiFragment) { ((WifiFragment) fragment).setUserLocation(actualLocation); }
+                    else if (fragment instanceof NoiseFragment) { ((NoiseFragment) fragment).setUserLocation(actualLocation); }
+                    else { ((LteFragment) fragment).setUserLocation(actualLocation); }
                 }
             }
         }
@@ -551,8 +552,8 @@ public class MainActivity extends AppCompatActivity implements
             Toast.makeText(getApplicationContext(), getString(R.string.waitingInterval), Toast.LENGTH_SHORT).show();
             return false;
         }
-
     }
+
 
     // TODO: SPLIT IN LEVELS, NOT BEFORE SAVING IN THE DB, BUT WHEN I HAVE TO DRAW THE GRID
     // todo: questo metodo viene richiamato dai Fragment, per la suddivisione dei dati dei sensori in livelli e individuazione colore
@@ -583,7 +584,6 @@ public class MainActivity extends AppCompatActivity implements
                 }
             }
 
-
             // match the rangeVal with color
             if (category == -1) {
                 Log.e("CATEGORY", "Error while splitting signal data in range");
@@ -599,14 +599,7 @@ public class MainActivity extends AppCompatActivity implements
                 // todo: color the grid
                 //text.setTextColor(color);
             }
-
-
         }
-
     }
-
-
-
-
 
 }

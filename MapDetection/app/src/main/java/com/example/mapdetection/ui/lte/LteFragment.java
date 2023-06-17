@@ -40,9 +40,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import com.example.mapdetection.ui.noise.NoiseFragment;
+import com.example.mapdetection.ui.wifi.WifiFragment;
 import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
+import mil.nga.mgrs.MGRS;
 import mil.nga.mgrs.tile.MGRSTileProvider;
 
 public class LteFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
@@ -52,8 +56,10 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
 
-    // MGRS tile provider
-    private MGRSTileProvider tileProvider = null;
+    private MGRSTileProvider tileProvider; // MGRS tile provider
+    private Location userLocation;
+    private String mgrsCoord;
+
     private List<LteData> myLteData;
 
     @Override
@@ -88,18 +94,22 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             }
         });
 
-
-
         return root;
     }
+
+
 
 
     @Override
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
-        if (map != null) {
+        if (map != null)
             applyMGRSTileOverlay();
-        }
+    }
+
+
+    public void setUserLocation(Location location) {
+        this.userLocation = location;
     }
 
 
@@ -111,6 +121,26 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
     }
 
+
+    /**
+     * Allows to get tile id to managed it
+     */
+    public void manageUserCurrentTile() {
+        if (userLocation != null) {
+            double userLatitude = userLocation.getLatitude();
+            double userLongitude = userLocation.getLongitude();
+
+            LatLng latLng = new LatLng(userLatitude, userLongitude);
+            MGRS mgrs = tileProvider.getMGRS(latLng);
+            mgrsCoord = mgrs.coordinate() + "   Lat: " + userLatitude + "   Long: " + userLongitude;
+            Toast.makeText(LteFragment.super.getContext(), mgrsCoord, Toast.LENGTH_LONG).show();
+            Log.d("MGRS:", mgrsCoord);
+        }
+        else {
+            Toast.makeText(LteFragment.super.getContext(), "Position NULL", Toast.LENGTH_LONG).show();
+            Log.d("MGRS:", "Position NULL");
+        }
+    }
 
 
     /**
@@ -127,13 +157,16 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
         TelephonyManager telephonyManager = (TelephonyManager) super.getContext().getSystemService(Context.TELEPHONY_SERVICE);
         if (telephonyManager != null) {
-                /*  TODO
+
+            manageUserCurrentTile(); // Get mgrs coordinates
+
+                    /*  TODO
                     RICORDA CHE QUESTO COSTRUTTO IF-ELSE SEGUENTE CATTURA IL SEGNALE LTE COSTANTEMENTE
                     QUESTO VA BENE SE L'OPERAZIONE E' SVOLTA IN BACKGROUND MA E' DA CAMBIARE SE E' L'UTENTE
                     A VOLER EFFETTUARE UNA MISURAZIONE IN UN CERTO ISTANTE.
                     QUINDI BISOGNA INSERIRE QUESTO PEZZO DI CODICE IN UN TIMER (es 10'') IN MODO CHE QUANDO L'UTENTE
                     VUOLE MISURARE IL SEGNALE LTE E PREME IL PULSANTE, LA REGISTRAZIONE TERMINA AD ESAURIMENTO DEL TEMPO
-                */
+                    */
             // Check if API version >= 31 (Android 12) because PhoneStateListener is deprecated
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 CellInfo cellInfo = telephonyManager.getAllCellInfo().get(0);
