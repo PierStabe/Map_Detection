@@ -93,7 +93,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-
 public class MainActivity extends AppCompatActivity implements
         OnMapReadyListener, OnMapReadyCallback, GoogleMap.OnMyLocationButtonClickListener, MainActivityInterface {
 
