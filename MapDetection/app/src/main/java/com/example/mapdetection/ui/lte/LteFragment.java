@@ -208,7 +208,10 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
     @Override
     public DbData getLastData() {
-        return myLteData.get(0);
+        if(myLteData.size() > 0 ) {
+            return myLteData.get(0);
+        }
+        return null;
     }
 
     @Override

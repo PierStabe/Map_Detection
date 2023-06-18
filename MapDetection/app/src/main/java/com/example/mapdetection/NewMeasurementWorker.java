@@ -14,6 +14,8 @@ import androidx.core.content.ContextCompat;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.example.mapdetection.ui.wifi.WifiFragment;
+
 /**
  * Worker used to take automatic measurements in background
  * **/
@@ -34,6 +36,7 @@ public class NewMeasurementWorker extends Worker {
         Log.d("WORKER", "Worker is doing its work!");
         // todo: take a new measurement
 
+        
         // send a notification
         // check if the app is in foreground or in background
         boolean isAppInForeground = myLifecycleHandler.isAppInForeground();
@@ -55,7 +58,7 @@ public class NewMeasurementWorker extends Worker {
             // build and send directly the notification
 
             // check notification settings
-            boolean notifications = MainActivity.getSharedPreferences().getBoolean(MainActivity.getNOTIFICATIONS_KEY(), true);
+            boolean notifications = MainActivity.getSharedPreferences().getBoolean(MainActivity.getNOTIFICATIONS_KEY(), false);
             if (notifications) {
                 Log.d("WORKER", "Send a new Notification!");
                 NotificationCompat.Builder mBuilder = new NotificationCompat.Builder
