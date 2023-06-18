@@ -17,11 +17,11 @@
     <string name="notifications">Notifications</string>
     <string name="notificationTitle">Automatic measurement</string>
     <string name="notificationText">MapDetection has registered a new measurement</string>
-    <string name="notificationsOn">Notifications Enabled</string>
-    <string name="notificationsOff">Notifications Disabled</string>
+    <string name="notificationsOn">Notifications enabled</string>
+    <string name="notificationsOff">Notifications disabled</string>
     <string name="location">Location permission</string>
-    <string name="locationOn">Location Enabled</string>
-    <string name="locationOff">Location Disabled</string>
+    <string name="locationOn">Location enabled</string>
+    <string name="locationOff">Location disabled</string>
     <string name="open">Open</string>
     <string name="confirm">Yes</string>
     <string name="cancel">Cancel</string>
@@ -54,5 +54,15 @@
 
     <string name="waitingInterval">Measurements must be taken at least N minutes apart.\nCheck the settings</string>
 
+    <string name="backgroundMeasurement">Background measurements</string>
+    <string name="backgroundMeasurementDescr">Set automatic measurements and choose their frequency</string>
+    <string name="wifiAutomaticOn">Automatic measurements on Wifi enabled</string>
+    <string name="wifiAutomaticOff">Automatic measurements on Wifi disabled</string>
+    <string name="lteAutomaticOn">Automatic measurements on LTE enabled</string>
+    <string name="lteAutomaticOff">Automatic measurements on LTE disabled</string>
+    <string name="noiseAutomaticOn">Automatic measurements on Noise enabled</string>
+    <string name="noiseAutomaticOff">Automatic measurements on Noise disabled</string>
+    <string name="backgroundFrequencyTitle">Frequency</string>
+    <string name="backgroundFrequencyDescr">Choose the frequency of the automatic measurements</string>
 
 </resources>

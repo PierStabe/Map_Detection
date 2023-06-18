@@ -1,4 +1,4 @@
-package com.example.mapdetection;
+package com.example.mapdetection.ui.settings;
 
 
 import static android.app.Activity.RESULT_OK;
@@ -23,9 +23,12 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceScreen;
 import androidx.preference.SwitchPreferenceCompat;
 
-import java.security.Permission;
+import com.example.mapdetection.MainActivity;
+import com.example.mapdetection.R;
+
 import java.util.Locale;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
@@ -34,6 +37,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     String LOCATION_KEY;
     String X_MEASUREMENTS_KEY;
     String N_INTERVAL_KEY;
+    String BACKGROUND_MEASUREMENTS_KEY;
     private boolean isMyLocationEnabled; // flag for location enablement
     private SwitchPreferenceCompat switchPreference;
     private static final int REQUEST_CODE_SYSTEM_SETTINGS = 4;
@@ -47,6 +51,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         LOCATION_KEY = MainActivity.getLOCATION_KEY();
         X_MEASUREMENTS_KEY = MainActivity.getX_MEASUREMENTS_KEY();
         N_INTERVAL_KEY = MainActivity.getN_INTERVAL_KEY();
+        BACKGROUND_MEASUREMENTS_KEY = MainActivity.getBACKGROUND_MEASUREMENTS_KEY();
 
         // set the Intent Result (if Preferences Does Not Change)
         SettingsFragment.super.getActivity().setResult(RESULT_OK, SettingsFragment.super.getActivity().getIntent());
@@ -89,16 +94,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
                 if ( (newValue.equals(true)) && (ContextCompat.checkSelfPermission(SettingsFragment.super.getContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
                     requestSendNotificationPermission();
-                } else {
-                    // Toast Alert with the new settings
-                    String toastText;
-                    if(newValue.equals(true)){
-                        toastText = SettingsFragment.super.getContext().getString(R.string.notificationsOn);
-                    } else {
-                        toastText = SettingsFragment.super.getContext().getString(R.string.notificationsOff);
-                    }
-                    Toast.makeText(SettingsFragment.super.getContext(), toastText, Toast.LENGTH_LONG).show();
-
                 }
 
                 return true;
@@ -115,6 +110,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
         });
 
+
+        /**
         // Associate Listener to Measurements Num Preference
         getPreferenceManager().findPreference(X_MEASUREMENTS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             // if the Measurements Num is changed
@@ -122,7 +119,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
 
                 // Toast Alert with the new settings
-                Toast.makeText(SettingsFragment.super.getContext(), SettingsFragment.super.getContext().getString(R.string.messageMeasurementsNum) + newValue.toString(), Toast.LENGTH_LONG).show();
+                //Toast.makeText(SettingsFragment.super.getContext(), SettingsFragment.super.getContext().getString(R.string.messageMeasurementsNum) + newValue.toString(), Toast.LENGTH_LONG).show();
 
                 return true;
             }
@@ -140,7 +137,32 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 return true;
             }
         });
+        **/
 
+
+        // manage Background Measurements Settings: open the relative Fragment
+        PreferenceScreen backgroundMeasurements = findPreference(BACKGROUND_MEASUREMENTS_KEY);
+        backgroundMeasurements.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+            @Override
+            public boolean onPreferenceClick(Preference preference) {
+                Log.d("PREFERENCES", "Background Measurements Clicked");
+                // open Background Measurements Fragment
+
+                // get an instance of the Fragment Manager
+                FragmentManager fragmentManager = SettingsFragment.super.getActivity().getSupportFragmentManager();
+                // Transaction: create and insert the new BackgroundMeasurementsFragment
+                FragmentTransaction transaction = fragmentManager.beginTransaction();
+                transaction.setReorderingAllowed(true);
+                transaction.addToBackStack(null);
+                // create New Fragment and Transaction
+                BackgroundMeasurementsFragment newFragment = new BackgroundMeasurementsFragment();
+                transaction.replace(R.id.settings_fragment, newFragment);
+                // commit changes
+                transaction.commit();
+
+                return true;
+            }
+        });
 
 
     }

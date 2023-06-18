@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".SettingsActivity"
+    tools:context=".ui.settings.SettingsActivity"
     android:orientation="vertical">
 
     <androidx.appcompat.widget.Toolbar
@@ -22,10 +22,20 @@
 
     <fragment
         android:id="@+id/settings_fragment"
-        android:name="com.example.mapdetection.SettingsFragment"
+        android:name="com.example.mapdetection.ui.settings.SettingsFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_constraintTop_toBottomOf="@+id/settingsBar"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintVertical_bias="1.0"/>
+
+    <fragment
+        android:id="@+id/background_measurements_fragment"
+        android:name="com.example.mapdetection.ui.settings.BackgroundMeasurementsFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintTop_toBottomOf="@+id/settingsBar"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintVertical_bias="1.0" />
+
 </LinearLayout>

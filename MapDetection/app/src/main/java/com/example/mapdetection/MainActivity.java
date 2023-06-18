@@ -23,6 +23,7 @@ import android.widget.Toast;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.ui.lte.LteFragment;
 import com.example.mapdetection.ui.noise.NoiseFragment;
+import com.example.mapdetection.ui.settings.SettingsActivity;
 import com.example.mapdetection.ui.wifi.WifiFragment;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
@@ -71,12 +72,16 @@ public class MainActivity extends AppCompatActivity implements
         OnMapReadyListener, OnMapReadyCallback, GoogleMap.OnMyLocationButtonClickListener, MainActivityInterface {
 
     private ActivityMainBinding binding;
-    final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
-    final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
-    final static String X_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
-    final static String N_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
-    final static String LOCATION_KEY = "location"; // Key of the App Location Preference
-
+    private final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
+    private final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
+    private final static String X_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
+    private final static String N_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
+    private final static String LOCATION_KEY = "location"; // Key of the App Location Preference
+    private final static String BACKGROUND_MEASUREMENTS_KEY = "backgroundMeasurements"; // Key of the App Background Measurements
+    private final static String WIFI_BACK_KEY = "wifiAutomaticMeasurements"; // Key of Wifi Background Measurements
+    private final static String LTE_BACK_KEY = "lteAutomaticMeasurements"; // Key of Lte Background Measurements
+    private final static String NOISE_BACK_KEY = "noiseAutomaticMeasurements"; // Key of Noise Background Measurements
+    private final static String BACK_FREQUENCY_KEY = "backgroundFrequency"; // Key of Frequency Background Measurements
     private TakeSignalStrength actualFragment;
     static SharedPreferences sharedPreferences;
 
@@ -118,6 +123,9 @@ public class MainActivity extends AppCompatActivity implements
 
     public static String getN_INTERVAL_KEY() {
         return N_INTERVAL_KEY;
+    }
+    public static String getBACKGROUND_MEASUREMENTS_KEY() {
+        return BACKGROUND_MEASUREMENTS_KEY;
     }
 
     public static GoogleMap getMap() { return map; }
