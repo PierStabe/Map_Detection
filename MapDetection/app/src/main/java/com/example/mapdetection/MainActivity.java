@@ -115,18 +115,28 @@ public class MainActivity extends AppCompatActivity implements
     public static String getLOCATION_KEY() {
         return LOCATION_KEY;
     }
-
-
     public static String getX_MEASUREMENTS_KEY() {
         return X_MEASUREMENTS_KEY;
     }
-
     public static String getN_INTERVAL_KEY() {
         return N_INTERVAL_KEY;
     }
     public static String getBACKGROUND_MEASUREMENTS_KEY() {
         return BACKGROUND_MEASUREMENTS_KEY;
     }
+    public static String getWIFI_BACK_KEY() {
+        return WIFI_BACK_KEY;
+    }
+    public static String getLTE_BACK_KEY() {
+        return LTE_BACK_KEY;
+    }
+    public static String getNOISE_BACK_KEY() {
+        return NOISE_BACK_KEY;
+    }
+    public static String getBACK_FREQUENCY_KEY() {
+        return BACK_FREQUENCY_KEY;
+    }
+
 
     public static GoogleMap getMap() { return map; }
 
@@ -157,6 +167,38 @@ public class MainActivity extends AppCompatActivity implements
                                 // refresh activity
                                 recreate();
                             }
+
+                            if (result.getData().getExtras().getString("back_freq") != null) {
+                                // frequency of background measurements is changed
+                                // check if background measurements are enabled on some signal
+                                if( (sharedPreferences.getBoolean(WIFI_BACK_KEY, false)) || (sharedPreferences.getBoolean(LTE_BACK_KEY, false)) || (sharedPreferences.getBoolean(NOISE_BACK_KEY, false)) ) {
+                                    Log.d("PREFERENCES", "Set new WorkRequest Frequency");
+                                    String backFrequency = result.getData().getExtras().getString("back_freq");
+                                    Log.d("EXTRAS", "FREQ, "+backFrequency);
+                                    // set the new Work Request
+                                    int newFreq = Integer.parseInt(backFrequency);
+                                    stopWorkRequest();
+                                    createNewWorkRequest(newFreq);
+                                } else {
+                                    // else: no background measurements enabled, so do not set a new WorkRequest
+                                    Log.d("EXTRAS", "FREQ, no measurements background enabled");
+                                }
+                            }
+
+                            if (result.getData().getExtras().getString("signal_back") != null) {
+                                // frequency of background measurements is changed
+                                Log.d("EXTRAS", "some signal has been changed for background measurements");
+                                // check if all signal are disabled
+                                if( !(sharedPreferences.getBoolean(WIFI_BACK_KEY, false)) && !(sharedPreferences.getBoolean(LTE_BACK_KEY, false)) && !(sharedPreferences.getBoolean(NOISE_BACK_KEY, false)) ) {
+                                    // no background measurements enabled, stop the WorkRequest
+                                    stopWorkRequest();
+                                } else {
+                                    // some signal enabled (create new work request if not exists)
+                                    createNewWorkRequest(Integer.parseInt((sharedPreferences.getString(BACK_FREQUENCY_KEY, "1"))));
+                                }
+                            }
+
+
                         }
                     } else {
                         Log.d("onActivityResult", "!! RESULT NOT OK !!");
@@ -177,11 +219,6 @@ public class MainActivity extends AppCompatActivity implements
 
         /* Create the Notification Channel (if not exists) */
         createNotificationsChannel();
-
-
-        /* Set the WorkManager */
-        // todo: to delete, WorkManager will schedule Workers only when user set Background Measurements in Settings
-        setWorkManager();
 
 
         /* Set Locale Language */
@@ -303,31 +340,30 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
-
     /**
      * WorkManager for Background Measurements:
-     * schedule WorkRequest
+     * schedule a new WorkRequest (if not exists)
      */
-    public void setWorkManager() {
-        Log.d("WORK MANAGER", "scheduling worker");
-
-        // todo: check if location permission id granted
-        // todo: check if notification permission is granted
-        // todo: if the user can set the periodic interval time, when settings change delete the old worker and set the new
-
-        //String TAG_WORK = "NewMeasurementWork";
+    public void createNewWorkRequest(int freq) {
+        Log.d("WORK MANAGER", "scheduling a new worker, Freq: " + freq);
+        String uniqueWorkName = "BackgroundMeasurements";
 
         // create the WorkRequest
-        // PeriodicWorkRequest: schedule work 1 time every minute with 10-seconds tolerance
+        TimeUnit timeUnit;
+        if(freq == 15) {
+            timeUnit = TimeUnit.MINUTES;
+        } else {
+            timeUnit = TimeUnit.HOURS;
+        }
+        // PeriodicWorkRequest: schedule work, every n-freq timeUnit, with 10-minutes tolerance
         PeriodicWorkRequest measurementsWorkRequest = new PeriodicWorkRequest.Builder(NewMeasurementWorker.class,
-                15, TimeUnit.MINUTES,
-                5, TimeUnit.MINUTES)
+                freq, timeUnit,
+                10, TimeUnit.MINUTES)
                 .build();
 
 
         // enqueue the WorkRequest to the WorkManager
-        //WorkManager.getInstance(getApplicationContext()).enqueue(measurementsWorkRequest);
-        WorkManager.getInstance(getApplicationContext()).enqueueUniquePeriodicWork("BackgroundMeasurements", ExistingPeriodicWorkPolicy.KEEP, measurementsWorkRequest);
+        WorkManager.getInstance(getApplicationContext()).enqueueUniquePeriodicWork(uniqueWorkName, ExistingPeriodicWorkPolicy.KEEP, measurementsWorkRequest);
 
         // check worker status
         WorkManager.getInstance(getApplicationContext()).getWorkInfoByIdLiveData(measurementsWorkRequest.getId())
@@ -343,6 +379,19 @@ public class MainActivity extends AppCompatActivity implements
 
     }
 
+    /**
+     * WorkManager for Background Measurements:
+     * stop the existing WorkRequest
+     */
+    public void stopWorkRequest() {
+        Log.d("WORK MANAGER", "stop the existing work request");
+
+        String uniqueWorkName = "BackgroundMeasurements";
+
+        // delete the old WorkRequest if exists
+        WorkManager.getInstance(getApplicationContext()).cancelUniqueWork(uniqueWorkName);
+
+    }
 
 
     public static Date getActualDateTime() {
