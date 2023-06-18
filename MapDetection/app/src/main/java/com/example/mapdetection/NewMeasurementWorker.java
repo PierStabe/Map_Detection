@@ -117,9 +117,14 @@ public class NewMeasurementWorker extends Worker {
                     } else {
                         Log.d("WORKER", "App in  background!");
                         buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), this.getApplicationContext().getString(R.string.notificationText));
+                        buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), "Location: " + currentLocation.getLatitude() + " " + currentLocation.getLongitude());
+
                     }
                 }
             }
+
+            currentLocation = null;
+            currentDate = null;
 
         } else {
             Log.d("WORKER", "LOCATION DISABLED, I can't take a new Measurement");
@@ -260,8 +265,6 @@ public class NewMeasurementWorker extends Worker {
                     Log.e("WORKER", "Measurement NOT saved");
                 }
 
-                currentLocation = null;
-                currentDate = null;
                 newMeasurementTaken = true;
             } else {
                 if(notifications) {
