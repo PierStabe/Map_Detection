@@ -1,6 +1,7 @@
 package com.example.mapdetection;
 
 import android.annotation.SuppressLint;
+import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -23,6 +24,7 @@ import androidx.preference.PreferenceManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.example.mapdetection.model.MyDbProvider;
 import com.example.mapdetection.model.entities.WifiData;
 import com.example.mapdetection.ui.wifi.WifiFragment;
 import com.google.android.gms.location.FusedLocationProviderClient;
@@ -31,7 +33,10 @@ import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Worker used to take automatic measurements in background
@@ -44,13 +49,19 @@ public class NewMeasurementWorker extends Worker {
     private final static String WIFI_BACK_KEY = "wifiAutomaticMeasurements"; // Key of Wifi Background Measurements
     private final static String LTE_BACK_KEY = "lteAutomaticMeasurements"; // Key of Lte Background Measurements
     private final static String NOISE_BACK_KEY = "noiseAutomaticMeasurements"; // Key of Noise Background Measurements
+    private boolean newMeasurementTaken = false;
+    private MyDbProvider myDbProvider;
 
     private FusedLocationProviderClient fusedLocationClient;
+    private Location currentLocation = null;
+    private Date currentDate = null;
 
     public NewMeasurementWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
         myLifecycleHandler = (MyLifecycleHandler) context.getApplicationContext();
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
+        Application application = (Application) context.getApplicationContext();
+        myDbProvider = new MyDbProvider(application);
     }
 
     @SuppressLint("MissingPermission")
@@ -73,12 +84,15 @@ public class NewMeasurementWorker extends Worker {
             Log.d("WORKER", "LOCATION ENABLED, Take a new Measurement");
             // get current location
             getCurrentLocation();
+            // get current date
+            getActualDateTime();
+
             // check signal enabled (signal that the user has enabled in Background Measurement Settings)
             boolean isWifiEnabled = sharedPrefs.getBoolean(WIFI_BACK_KEY, false);
             boolean isLteEnabled = sharedPrefs.getBoolean(LTE_BACK_KEY, false);
             boolean isNoiseEnabled = sharedPrefs.getBoolean(NOISE_BACK_KEY, false);
 
-            // take measurement and send notification
+            // take measurement
             if(isWifiEnabled) {
                 Log.d("WORKER", "WIFI SETTINGS ENABLED");
                 wifiMeasurement(isAppInForeground, notifications);
@@ -88,6 +102,23 @@ public class NewMeasurementWorker extends Worker {
             }
             if(isNoiseEnabled) {
                 Log.d("WORKER", "NOISE SETTINGS ENABLED");
+            }
+
+            // send notification
+            if(newMeasurementTaken) {
+                // send notification
+                if(notifications) {
+                    Log.d("WORKER", "Notifications Enabled!");
+                    if(isAppInForeground) {
+                        Log.d("WORKER", "App in foreground!");
+                        String notificationTitle = this.getApplicationContext().getString(R.string.notificationTitle);
+                        String notificationText = this.getApplicationContext().getString(R.string.notificationText);
+                        sendNotificationInForeground(notificationTitle, notificationText);
+                    } else {
+                        Log.d("WORKER", "App in  background!");
+                        buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), this.getApplicationContext().getString(R.string.notificationText));
+                    }
+                }
             }
 
         } else {
@@ -118,6 +149,7 @@ public class NewMeasurementWorker extends Worker {
     public void getCurrentLocation() {
         Log.d("WORKER", "GET LOCATION...");
 
+
         try {
             Task<Location> locationTask = fusedLocationClient.getLastLocation();
             locationTask.addOnSuccessListener(new OnSuccessListener<Location>() {
@@ -129,6 +161,7 @@ public class NewMeasurementWorker extends Worker {
                         double latitude = location.getLatitude();
                         double longitude = location.getLongitude();
                         Log.d("WORKER", "CURRENT LOCATION: " + latitude + " - " + longitude);
+                        currentLocation = location;
                     }
                 }
             }).addOnFailureListener(new OnFailureListener() {
@@ -142,8 +175,6 @@ public class NewMeasurementWorker extends Worker {
             // Errore durante l'esecuzione del lavoro
             Log.e("WORKER", "EXCEPTION WHILE GETTING LOCATION");
         }
-
-
 
         /*
         LocationManager locationManager = (LocationManager) getApplicationContext().getSystemService(Context.LOCATION_SERVICE);
@@ -172,6 +203,15 @@ public class NewMeasurementWorker extends Worker {
 
     }
 
+    public void getActualDateTime() {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+        Date date = new Date();
+        String formattedDate = dateFormat.format(date);
+        String formattedTime = timeFormat.format(date);
+        currentDate = date;
+    }
+
 
     /**
      * Take a new Wifi Measurement and send a Notification
@@ -185,7 +225,7 @@ public class NewMeasurementWorker extends Worker {
                 //manageUserCurrentTile(); // Get mgrs coordinates
 
                 List<ScanResult> wifiResultsList = wifiManager.getScanResults();
-                double max = -1;
+                double max = 1;
 
                 //SSID wifi identifier, the name
                 for (ScanResult scanResult : wifiResultsList) {
@@ -197,34 +237,32 @@ public class NewMeasurementWorker extends Worker {
                         scanResult.level: negative val (near 0, higher strength)
                          */
 
-                    if(scanResult.level > max || max == -1) {
+                    if(scanResult.level > max || max == 1) {
                         max = scanResult.level;
                     }
                 }
-                if(max == -1) {
+                if(max == 1) {
                     Log.e("WIFI Error", "No result from WifiManager");
                 } else {
                     Log.d("WIFI Max Signal", String.valueOf(max));
                 }
 
 
-                // todo: SAVE THE NEW MEASUREMENT IN DB
-                //wifiViewModel.insertWifiData(new WifiData(max, actualLocation.getLatitude(), actualLocation.getLongitude(), date));
-
-
-                // send notification
-                if(notifications) {
-                    Log.d("WORKER", "Notifications Enabled!");
-                    if(isAppInForeground) {
-                        Log.d("WORKER", "App in foreground!");
-                        String notificationTitle = this.getApplicationContext().getString(R.string.notificationTitle);
-                        String notificationText = this.getApplicationContext().getString(R.string.notificationText);
-                        sendNotificationInForeground(notificationTitle, notificationText);
-                    } else {
-                        Log.d("WORKER", "App in  background!");
-                        buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), this.getApplicationContext().getString(R.string.notificationText));
-                    }
+                while(currentLocation==null || currentDate==null) {
+                    //Log.d("WORKER", "waiting fot location updates...");
                 }
+
+                try {
+                    myDbProvider.insertWifiData(new WifiData(max, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
+                    Log.d("WORKER", "Measurement saved");
+                }
+                catch (Exception e){
+                    Log.e("WORKER", "Measurement NOT saved");
+                }
+
+                currentLocation = null;
+                currentDate = null;
+                newMeasurementTaken = true;
             } else {
                 if(notifications) {
                     Log.d("WORKER", "Notifications Enabled!");
