@@ -7,6 +7,7 @@ import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -54,9 +55,11 @@ import androidx.navigation.Navigation;
 import androidx.navigation.ui.NavigationUI;
 import androidx.preference.PreferenceManager;
 import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
+import androidx.work.WorkRequest;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
 
@@ -88,6 +91,8 @@ public class MainActivity extends AppCompatActivity implements
     private static final int RECORD_AUDIO_PERMISSION_CODE = 1; // Identify the request of Record AUDIO
     private static final int FINE_LOCATION_PERMISSION_CODE = 2; // Identify the request of LOCATION
     private static final int POST_NOTIFICATIONS_PERMISSION_CODE = 3; // Identify the request of NOTIFICATION
+    private static final int CHANGE_WIFI_STATE_PERMISSION_CODE = 4; // Identify the request of CHANGE_WIFI_STATE
+    private static final int ACCESS_BACKGROUND_LOCATION_PERMISSION_CODE = 5; // Identify the request of ACCESS_BACKGROUND_LOCATION
 
     private boolean btnMeasurementClicked = false;
     private static FusedLocationProviderClient fusedLocationClient;
@@ -103,6 +108,10 @@ public class MainActivity extends AppCompatActivity implements
     private static GoogleMap map;
 
     public static int getPOST_NOTIFICATIONS_PERMISSION_CODE() { return POST_NOTIFICATIONS_PERMISSION_CODE; }
+    public static int getCHANGE_WIFI_STATE_PERMISSION_CODE() {return CHANGE_WIFI_STATE_PERMISSION_CODE;}
+    public static int getACCESS_BACKGROUND_LOCATION_PERMISSION_CODE() {return ACCESS_BACKGROUND_LOCATION_PERMISSION_CODE;}
+
+    public static int getRECORD_AUDIO_PERMISSION_CODE() {return RECORD_AUDIO_PERMISSION_CODE;}
 
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
@@ -138,6 +147,7 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
+
     public static GoogleMap getMap() { return map; }
 
     public static Location getActualLocation() {
@@ -158,7 +168,6 @@ public class MainActivity extends AppCompatActivity implements
                 public void onActivityResult(ActivityResult result) {
 
                     if (result.getResultCode() == RESULT_OK) {
-                        Log.d("onActivityResult", "Result OK");
                         if (result.getData().getExtras() != null) {
                             if (result.getData().getExtras().getString("language") != null) {
                                 // a new Language has been set
@@ -166,6 +175,17 @@ public class MainActivity extends AppCompatActivity implements
                                 Log.d("EXTRAS", newLanguage);
                                 // refresh activity
                                 recreate();
+                            }
+
+                            if (result.getData().getExtras().getString("location") != null) {
+                                // location permission is changed
+                                Log.d("EXTRAS", "location permission is changed");
+                                // if background location permission has been removed, stop the WorkRequest if exists
+                                if( !checkBackgroundLocationPermission() ) {
+                                    Log.d("EXTRAS", "Background Location Permission Removed");
+                                    stopWorkRequest(true);
+                                }
+
                             }
 
                             if (result.getData().getExtras().getString("back_freq") != null) {
@@ -177,7 +197,7 @@ public class MainActivity extends AppCompatActivity implements
                                     Log.d("EXTRAS", "FREQ, "+backFrequency);
                                     // set the new Work Request
                                     int newFreq = Integer.parseInt(backFrequency);
-                                    stopWorkRequest();
+                                    stopWorkRequest(false);
                                     createNewWorkRequest(newFreq);
                                 } else {
                                     // else: no background measurements enabled, so do not set a new WorkRequest
@@ -191,9 +211,11 @@ public class MainActivity extends AppCompatActivity implements
                                 // check if all signal are disabled
                                 if( !(sharedPreferences.getBoolean(WIFI_BACK_KEY, false)) && !(sharedPreferences.getBoolean(LTE_BACK_KEY, false)) && !(sharedPreferences.getBoolean(NOISE_BACK_KEY, false)) ) {
                                     // no background measurements enabled, stop the WorkRequest
-                                    stopWorkRequest();
+                                    Log.d("EXTRAS", "no background measurements enabled, stop the WorkRequest");
+                                    stopWorkRequest(true);
                                 } else {
                                     // some signal enabled (create new work request if not exists)
+                                    Log.d("EXTRAS", "some signal enabled (create new work request if not exists)");
                                     createNewWorkRequest(Integer.parseInt((sharedPreferences.getString(BACK_FREQUENCY_KEY, "1"))));
                                 }
                             }
@@ -262,6 +284,7 @@ public class MainActivity extends AppCompatActivity implements
         });
 
 
+
         // New Measurement Btn
         binding.newMeasurementBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -298,6 +321,7 @@ public class MainActivity extends AppCompatActivity implements
                 }
             }
         });
+
 
     }
 
@@ -372,7 +396,9 @@ public class MainActivity extends AppCompatActivity implements
                     public void onChanged(@Nullable WorkInfo workInfo) {
                         if (workInfo != null) {
                             Log.d("WORKER STATUS", "Status changed to : " + workInfo.getState());
-
+                            if(workInfo.getState().equals(WorkInfo.State.ENQUEUED)) {
+                                Toast.makeText(getApplicationContext(), getString(R.string.workerEnqueued), Toast.LENGTH_SHORT).show();
+                            }
                         }
                     }
                 });
@@ -383,15 +409,21 @@ public class MainActivity extends AppCompatActivity implements
      * WorkManager for Background Measurements:
      * stop the existing WorkRequest
      */
-    public void stopWorkRequest() {
+    public void stopWorkRequest(Boolean showToastInfo) {
         Log.d("WORK MANAGER", "stop the existing work request");
 
         String uniqueWorkName = "BackgroundMeasurements";
+
+        if(showToastInfo) {
+            Toast.makeText(getApplicationContext(), getString(R.string.workerStopped), Toast.LENGTH_SHORT).show();
+
+        }
 
         // delete the old WorkRequest if exists
         WorkManager.getInstance(getApplicationContext()).cancelUniqueWork(uniqueWorkName);
 
     }
+
 
 
     public static Date getActualDateTime() {
@@ -614,7 +646,12 @@ public class MainActivity extends AppCompatActivity implements
 
     private boolean checkLocationPermission() {
         return (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
-                || (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) ;
+                || (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+                || (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED) ;
+    }
+
+    private boolean checkBackgroundLocationPermission() {
+        return (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
 
 

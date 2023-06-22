@@ -106,6 +106,9 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
                 // Intent to direct the user to device settings
                 openSystemSettings();
+                // set Extra Data in the Intent Result
+                SettingsFragment.super.getActivity().getIntent().putExtra("location", newValue.toString());
+                Log.d("PREFERENCES", "set location EXTRAS");
                 return true;
             }
         });
@@ -210,7 +213,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
      */
     private boolean checkLocationPermission() {
         return (ActivityCompat.checkSelfPermission(getContext(), android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
-                || (ActivityCompat.checkSelfPermission(getContext(), android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) ;
+                || (ActivityCompat.checkSelfPermission(getContext(), android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+                || (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
 
 
@@ -267,6 +271,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             ActivityCompat.requestPermissions(super.getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, MainActivity.getPOST_NOTIFICATIONS_PERMISSION_CODE());
         }
     }
+
 
 
 }

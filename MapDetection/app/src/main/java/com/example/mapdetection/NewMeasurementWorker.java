@@ -1,7 +1,11 @@
 package com.example.mapdetection;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Application;
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -10,7 +14,14 @@ import android.location.Location;
 import android.location.LocationManager;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.telephony.CellInfo;
+import android.telephony.CellInfoLte;
+import android.telephony.CellSignalStrength;
+import android.telephony.PhoneStateListener;
+import android.telephony.SignalStrength;
+import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -25,6 +36,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.example.mapdetection.model.MyDbProvider;
+import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.WifiData;
 import com.example.mapdetection.ui.wifi.WifiFragment;
 import com.google.android.gms.location.FusedLocationProviderClient;
@@ -42,6 +54,9 @@ import java.util.Locale;
  * Worker used to take automatic measurements in background
  * **/
 public class NewMeasurementWorker extends Worker {
+
+    private static final int WIFI_SCAN_JOB_ID = 1001;
+    private static final int WIFI_SCAN_INTERVAL_MINUTES = 15;
 
     MyLifecycleHandler myLifecycleHandler;
     final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
@@ -71,16 +86,20 @@ public class NewMeasurementWorker extends Worker {
         // operations that the worker has to do
         Log.d("WORKER", "Worker is doing its work!");
 
+
         // check if the app is in foreground or in background
         boolean isAppInForeground = myLifecycleHandler.isAppInForeground();
 
-        // check location and notification permission
+        // check location, audio and notification permission
         Context applicationContext = getApplicationContext();
         SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(applicationContext);
-        boolean location = sharedPrefs.getBoolean(LOCATION_KEY, false);
         boolean notifications = sharedPrefs.getBoolean(NOTIFICATIONS_KEY, false);
+        boolean location = checkBackgroundLocationPermission();
+        boolean audio = checkAudioPermission();
 
-        if(location) {
+
+        if(location)
+        {
             Log.d("WORKER", "LOCATION ENABLED, Take a new Measurement");
             // get current location
             getCurrentLocation();
@@ -99,9 +118,13 @@ public class NewMeasurementWorker extends Worker {
             }
             if(isLteEnabled) {
                 Log.d("WORKER", "LTE SETTINGS ENABLED");
+                lteMeasurement(isAppInForeground, notifications);
             }
             if(isNoiseEnabled) {
                 Log.d("WORKER", "NOISE SETTINGS ENABLED");
+                if(audio) {
+                    //noiseMeasurement(isAppInForeground, notifications);
+                }
             }
 
             // send notification
@@ -117,7 +140,7 @@ public class NewMeasurementWorker extends Worker {
                     } else {
                         Log.d("WORKER", "App in  background!");
                         buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), this.getApplicationContext().getString(R.string.notificationText));
-                        buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), "Location: " + currentLocation.getLatitude() + " " + currentLocation.getLongitude());
+                        //buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), "Location: " + currentLocation.getLatitude() + " " + currentLocation.getLongitude());
 
                     }
                 }
@@ -126,7 +149,9 @@ public class NewMeasurementWorker extends Worker {
             currentLocation = null;
             currentDate = null;
 
-        } else {
+        }
+        else
+        {
             Log.d("WORKER", "LOCATION DISABLED, I can't take a new Measurement");
 
             if(notifications) {
@@ -149,6 +174,13 @@ public class NewMeasurementWorker extends Worker {
     }
 
 
+    private boolean checkBackgroundLocationPermission() {
+        return (ActivityCompat.checkSelfPermission(super.getApplicationContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
+    }
+
+    private boolean checkAudioPermission() {
+        return (ActivityCompat.checkSelfPermission(super.getApplicationContext(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
+    }
 
     @SuppressLint("MissingPermission")
     public void getCurrentLocation() {
@@ -217,19 +249,51 @@ public class NewMeasurementWorker extends Worker {
         currentDate = date;
     }
 
+    public void sendNotificationInForeground(String notificationTitle, String notificationText) {
+        // send the notification with a Intent
+
+        // put extra in the intent, to set title and text of the notification
+        Bundle extras = new Bundle();
+        extras.putString("title", notificationTitle);
+        extras.putString("text", notificationText);
+
+        Intent sendNotification = new Intent(getApplicationContext(), SendNotificationService.class);
+        sendNotification.putExtras(extras);
+        getApplicationContext().startService(sendNotification);
+    }
+
+    @SuppressLint("MissingPermission")
+    public void buildAndSendNotification( String title, String text ) {
+        NotificationCompat.Builder mBuilder = new NotificationCompat.Builder
+                (getApplicationContext(), "notificationServiceChannel")
+                .setSmallIcon(R.drawable.ic_launcher_round)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setVibrate(new long[]{1000, 1000})
+                .setAutoCancel(true) // notification go away when tapped
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT);
+
+        // Send Notification to the NotificationManager
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
+        notificationManager.notify(0, mBuilder.build());
+    }
+
+
 
     /**
-     * Take a new Wifi Measurement and send a Notification
+     * Take a new Wifi Measurement
      * **/
     @SuppressLint("MissingPermission")
     public void wifiMeasurement(boolean isAppInForeground, boolean notifications) {
         WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) {
-            if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a Toast message invites the user to activate it
 
-                //manageUserCurrentTile(); // Get mgrs coordinates
+            if (wifiManager.isWifiEnabled())
+            {
 
+                wifiManager.startScan();
                 List<ScanResult> wifiResultsList = wifiManager.getScanResults();
+                Log.d("WORKER", "Wifi result num: " + wifiResultsList.size());
                 double max = 1;
 
                 //SSID wifi identifier, the name
@@ -266,7 +330,9 @@ public class NewMeasurementWorker extends Worker {
                 }
 
                 newMeasurementTaken = true;
-            } else {
+            }
+            else
+            {
                 if(notifications) {
                     Log.d("WORKER", "Notifications Enabled!");
                     if(isAppInForeground) {
@@ -296,33 +362,81 @@ public class NewMeasurementWorker extends Worker {
         }
     }
 
-    public void sendNotificationInForeground(String notificationTitle, String notificationText) {
-        // send the notification with a Intent
-
-        // put extra in the intent, to set title and text of the notification
-        Bundle extras = new Bundle();
-        extras.putString("title", notificationTitle);
-        extras.putString("text", notificationText);
-
-        Intent sendNotification = new Intent(getApplicationContext(), SendNotificationService.class);
-        sendNotification.putExtras(extras);
-        getApplicationContext().startService(sendNotification);
-    }
-
+    /**
+     * Take a new Lte Measurement
+     * **/
     @SuppressLint("MissingPermission")
-    public void buildAndSendNotification( String title, String text ) {
-        NotificationCompat.Builder mBuilder = new NotificationCompat.Builder
-                (getApplicationContext(), "notificationServiceChannel")
-                .setSmallIcon(R.drawable.ic_launcher_round)
-                .setContentTitle(title)
-                .setContentText(text)
-                .setVibrate(new long[]{1000, 1000})
-                .setAutoCancel(true) // notification go away when tapped
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT);
+    public void lteMeasurement(boolean isAppInForeground, boolean notifications) {
+        TelephonyManager telephonyManager = (TelephonyManager) super.getApplicationContext().getSystemService(Context.TELEPHONY_SERVICE);
+        if (telephonyManager != null) {
 
-        // Send Notification to the NotificationManager
-        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
-        notificationManager.notify(0, mBuilder.build());
+            // Check if API version >= 31 (Android 12) because PhoneStateListener is deprecated
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                CellInfo cellInfo = telephonyManager.getAllCellInfo().get(0);
+                if (cellInfo instanceof CellInfoLte) {
+                    CellSignalStrength signalStrength = ((CellInfoLte) cellInfo).getCellSignalStrength();
+                    //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
+                    Log.d("LTE dBm", String.valueOf(signalStrength.getDbm())); // decibel-milli watt (dBm)
+
+                    // SAVE THE NEW MEASUREMENT IN DB
+                    while(currentLocation==null || currentDate==null) {
+                        //Log.d("WORKER", "waiting fot location updates...");
+                    }
+
+                    try {
+                        myDbProvider.insertLteData(new LteData((double) signalStrength.getDbm(), currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
+                        Log.d("WORKER", "Measurement saved");
+                    }
+                    catch (Exception e){
+                        Log.e("WORKER", "Measurement NOT saved");
+                    }
+
+                    newMeasurementTaken = true;
+                }
+            }
+            // Else if API version < 31
+            else {
+                telephonyManager.listen(new PhoneStateListener() { // listen() register a new obj PhoneStateListener
+                    @Override
+                    public void onSignalStrengthsChanged(SignalStrength signalStrength) {
+                        super.onSignalStrengthsChanged(signalStrength);
+                        //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
+                        Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm())); // decibel-milli watt (dBm)
+
+                        // SAVE THE NEW MEASUREMENT IN DB
+                        while(currentLocation==null || currentDate==null) {
+                            //Log.d("WORKER", "waiting fot location updates...");
+                        }
+
+                        try {
+                            myDbProvider.insertLteData(new LteData((double) signalStrength.getEvdoDbm(), currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
+                            Log.d("WORKER", "Measurement saved");
+                        }
+                        catch (Exception e){
+                            Log.e("WORKER", "Measurement NOT saved");
+                        }
+
+                        newMeasurementTaken = true;
+
+                    }
+                    // signalStrength.getLevel() allows you to listen for changes in the LTE signal strength of your device thanks to the following constant
+                }, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
+            }
+
+        } else {
+            if(notifications) {
+                Log.d("WORKER", "Notifications Enabled!");
+                if(isAppInForeground) {
+                    Log.d("WORKER", "App in foreground!");
+                    String notificationTitle = this.getApplicationContext().getString(R.string.notificationTitle);
+                    String notificationText = this.getApplicationContext().getString(R.string.lteNotAvailable);
+                    sendNotificationInForeground(notificationTitle, notificationText);
+                } else {
+                    Log.d("WORKER", "App in  background!");
+                    buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), this.getApplicationContext().getString(R.string.lteNotAvailable));
+                }
+            }
+        }
     }
 
 
