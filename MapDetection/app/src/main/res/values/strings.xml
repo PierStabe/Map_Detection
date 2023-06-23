@@ -76,4 +76,6 @@
     <string name="locationPermissionToast">Background location permission required</string>
     <string name="locationAndAudioPermissionToast">Background location and audio permission required</string>
 
+    <string name="automaticNoiseRelevament">MapDetection is taking data from microphone</string>
+
 </resources>

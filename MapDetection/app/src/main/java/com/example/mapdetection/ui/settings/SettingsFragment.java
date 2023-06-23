@@ -149,19 +149,29 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             @Override
             public boolean onPreferenceClick(Preference preference) {
                 Log.d("PREFERENCES", "Background Measurements Clicked");
-                // open Background Measurements Fragment
 
-                // get an instance of the Fragment Manager
-                FragmentManager fragmentManager = SettingsFragment.super.getActivity().getSupportFragmentManager();
-                // Transaction: create and insert the new BackgroundMeasurementsFragment
-                FragmentTransaction transaction = fragmentManager.beginTransaction();
-                transaction.setReorderingAllowed(true);
-                transaction.addToBackStack(null);
-                // create New Fragment and Transaction
-                BackgroundMeasurementsFragment newFragment = new BackgroundMeasurementsFragment();
-                transaction.replace(R.id.settings_fragment, newFragment);
-                // commit changes
-                transaction.commit();
+                // check the FOREGROUND_SERVICE permission
+                if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
+                    Log.d("FOREGROUND_SERVICE", "Permission already granted");
+                    // if it is granted, open the Background Measurements Fragment
+                    // open Background Measurements Fragment
+
+                    // get an instance of the Fragment Manager
+                    FragmentManager fragmentManager = SettingsFragment.super.getActivity().getSupportFragmentManager();
+                    // Transaction: create and insert the new BackgroundMeasurementsFragment
+                    FragmentTransaction transaction = fragmentManager.beginTransaction();
+                    transaction.setReorderingAllowed(true);
+                    transaction.addToBackStack(null);
+                    // create New Fragment and Transaction
+                    BackgroundMeasurementsFragment newFragment = new BackgroundMeasurementsFragment();
+                    transaction.replace(R.id.settings_fragment, newFragment);
+                    // commit changes
+                    transaction.commit();
+                } else {
+                    Log.d("FOREGROUND_SERVICE", "Permission Not granted");
+                    // ask this permission
+                    ActivityCompat.requestPermissions(SettingsFragment.super.getActivity(), new String[]{Manifest.permission.FOREGROUND_SERVICE}, MainActivity.getFOREGROUND_SERVICE_PERMISSION_CODE());
+                }
 
                 return true;
             }

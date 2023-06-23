@@ -24,7 +24,9 @@ import android.widget.Toast;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.ui.lte.LteFragment;
 import com.example.mapdetection.ui.noise.NoiseFragment;
+import com.example.mapdetection.ui.settings.BackgroundMeasurementsFragment;
 import com.example.mapdetection.ui.settings.SettingsActivity;
+import com.example.mapdetection.ui.settings.SettingsFragment;
 import com.example.mapdetection.ui.wifi.WifiFragment;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
@@ -48,6 +50,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
@@ -94,6 +97,7 @@ public class MainActivity extends AppCompatActivity implements
     private static final int CHANGE_WIFI_STATE_PERMISSION_CODE = 4; // Identify the request of CHANGE_WIFI_STATE
     private static final int ACCESS_BACKGROUND_LOCATION_PERMISSION_CODE = 5; // Identify the request of ACCESS_BACKGROUND_LOCATION
 
+    private static final int FOREGROUND_SERVICE_PERMISSION_CODE = 6; // Identify the request of FOREGROUND_SERVICE
     private boolean btnMeasurementClicked = false;
     private static FusedLocationProviderClient fusedLocationClient;
     private LocationCallback locationCallback;
@@ -110,8 +114,8 @@ public class MainActivity extends AppCompatActivity implements
     public static int getPOST_NOTIFICATIONS_PERMISSION_CODE() { return POST_NOTIFICATIONS_PERMISSION_CODE; }
     public static int getCHANGE_WIFI_STATE_PERMISSION_CODE() {return CHANGE_WIFI_STATE_PERMISSION_CODE;}
     public static int getACCESS_BACKGROUND_LOCATION_PERMISSION_CODE() {return ACCESS_BACKGROUND_LOCATION_PERMISSION_CODE;}
-
     public static int getRECORD_AUDIO_PERMISSION_CODE() {return RECORD_AUDIO_PERMISSION_CODE;}
+    public static int getFOREGROUND_SERVICE_PERMISSION_CODE() {return FOREGROUND_SERVICE_PERMISSION_CODE;}
 
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
@@ -284,7 +288,6 @@ public class MainActivity extends AppCompatActivity implements
         });
 
 
-
         // New Measurement Btn
         binding.newMeasurementBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -322,7 +325,16 @@ public class MainActivity extends AppCompatActivity implements
             }
         });
 
+        // todo: to delete ?!
+        // check the FOREGROUND_SERVICE permission
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
+            Log.d("FOREGROUND_SERVICE", "Permission already granted");
 
+        } else {
+            Log.d("FOREGROUND_SERVICE", "Permission Not granted");
+            // ask this permission
+            ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.FOREGROUND_SERVICE}, MainActivity.getFOREGROUND_SERVICE_PERMISSION_CODE());
+        }
     }
 
 

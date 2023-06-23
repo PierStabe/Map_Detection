@@ -74,4 +74,6 @@
     <string name="locationPermissionToast">Accesso alla posizione in background necessario</string>
     <string name="locationAndAudioPermissionToast">Accesso alla posizione in background e all\'audio necessario</string>
 
+    <string name="automaticNoiseRelevament">MapDetection sta acquisendo dati dal microfono</string>
+
 </resources>

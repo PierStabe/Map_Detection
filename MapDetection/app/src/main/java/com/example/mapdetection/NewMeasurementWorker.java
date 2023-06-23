@@ -12,10 +12,14 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationManager;
+import android.media.MediaRecorder;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CountDownTimer;
+import android.os.Handler;
+import android.os.Looper;
 import android.telephony.CellInfo;
 import android.telephony.CellInfoLte;
 import android.telephony.CellSignalStrength;
@@ -37,6 +41,7 @@ import androidx.work.WorkerParameters;
 
 import com.example.mapdetection.model.MyDbProvider;
 import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
 import com.example.mapdetection.ui.wifi.WifiFragment;
 import com.google.android.gms.location.FusedLocationProviderClient;
@@ -57,6 +62,12 @@ public class NewMeasurementWorker extends Worker {
 
     private static final int WIFI_SCAN_JOB_ID = 1001;
     private static final int WIFI_SCAN_INTERVAL_MINUTES = 15;
+    MediaRecorder mediaRecorder;
+    long timeLeftInMillisecond = 4000; // Duration of the noise recording
+    double averageAmplitude = 0;
+    int RegCount = 0;
+    Handler handler;
+    Runnable runnable;
 
     MyLifecycleHandler myLifecycleHandler;
     final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
@@ -64,7 +75,10 @@ public class NewMeasurementWorker extends Worker {
     private final static String WIFI_BACK_KEY = "wifiAutomaticMeasurements"; // Key of Wifi Background Measurements
     private final static String LTE_BACK_KEY = "lteAutomaticMeasurements"; // Key of Lte Background Measurements
     private final static String NOISE_BACK_KEY = "noiseAutomaticMeasurements"; // Key of Noise Background Measurements
-    private boolean newMeasurementTaken = false;
+    private boolean newWifiMeasurementTaken = false;
+    private boolean newLteMeasurementTaken = false;
+    private boolean newNoiseMeasurementTaken = false;
+    private boolean error = false;
     private MyDbProvider myDbProvider;
 
     private FusedLocationProviderClient fusedLocationClient;
@@ -115,20 +129,33 @@ public class NewMeasurementWorker extends Worker {
             if(isWifiEnabled) {
                 Log.d("WORKER", "WIFI SETTINGS ENABLED");
                 wifiMeasurement(isAppInForeground, notifications);
+            } else {
+                newWifiMeasurementTaken = true;
             }
             if(isLteEnabled) {
                 Log.d("WORKER", "LTE SETTINGS ENABLED");
                 lteMeasurement(isAppInForeground, notifications);
+            } else {
+                newLteMeasurementTaken = true;
             }
             if(isNoiseEnabled) {
                 Log.d("WORKER", "NOISE SETTINGS ENABLED");
                 if(audio) {
-                    //noiseMeasurement(isAppInForeground, notifications);
+                    noiseMeasurement(isAppInForeground, notifications);
+                } else {
+                    newNoiseMeasurementTaken = true;
                 }
+            } else {
+                newNoiseMeasurementTaken = true;
             }
 
-            // send notification
-            if(newMeasurementTaken) {
+            // wait that every measurements has been completed
+            while(!newWifiMeasurementTaken || !newLteMeasurementTaken || !newNoiseMeasurementTaken){
+                //Log.d("WORKER", "Waiting...");
+            }
+
+            // check if no error occurred
+            if(!error) {
                 // send notification
                 if(notifications) {
                     Log.d("WORKER", "Notifications Enabled!");
@@ -323,16 +350,18 @@ public class NewMeasurementWorker extends Worker {
 
                 try {
                     myDbProvider.insertWifiData(new WifiData(max, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
-                    Log.d("WORKER", "Measurement saved");
+                    Log.d("WORKER", "Wifi Measurement saved");
                 }
                 catch (Exception e){
-                    Log.e("WORKER", "Measurement NOT saved");
+                    Log.e("WORKER", "Wifi Measurement NOT saved");
                 }
 
-                newMeasurementTaken = true;
+                newWifiMeasurementTaken = true;
             }
             else
             {
+                error = true;
+                newWifiMeasurementTaken = true;
                 if(notifications) {
                     Log.d("WORKER", "Notifications Enabled!");
                     if(isAppInForeground) {
@@ -346,7 +375,10 @@ public class NewMeasurementWorker extends Worker {
                     }
                 }
             }
-        } else {
+        } else
+        {
+            error = true;
+            newWifiMeasurementTaken = true;
             if(notifications) {
                 Log.d("WORKER", "Notifications Enabled!");
                 if(isAppInForeground) {
@@ -391,7 +423,7 @@ public class NewMeasurementWorker extends Worker {
                         Log.e("WORKER", "Measurement NOT saved");
                     }
 
-                    newMeasurementTaken = true;
+                    newLteMeasurementTaken = true;
                 }
             }
             // Else if API version < 31
@@ -410,13 +442,13 @@ public class NewMeasurementWorker extends Worker {
 
                         try {
                             myDbProvider.insertLteData(new LteData((double) signalStrength.getEvdoDbm(), currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
-                            Log.d("WORKER", "Measurement saved");
+                            Log.d("WORKER", "Lte Measurement saved");
                         }
                         catch (Exception e){
-                            Log.e("WORKER", "Measurement NOT saved");
+                            Log.e("WORKER", "Lte Measurement NOT saved");
                         }
 
-                        newMeasurementTaken = true;
+                        newLteMeasurementTaken = true;
 
                     }
                     // signalStrength.getLevel() allows you to listen for changes in the LTE signal strength of your device thanks to the following constant
@@ -424,6 +456,8 @@ public class NewMeasurementWorker extends Worker {
             }
 
         } else {
+            error = true;
+            newLteMeasurementTaken = true;
             if(notifications) {
                 Log.d("WORKER", "Notifications Enabled!");
                 if(isAppInForeground) {
@@ -440,6 +474,117 @@ public class NewMeasurementWorker extends Worker {
     }
 
 
+    /**
+     * Take a new Noise Measurement
+     * **/
+    @SuppressLint("MissingPermission")
+    public void noiseMeasurement(boolean isAppInForeground, boolean notifications) {
+
+        if(isAppInForeground) {
+            Log.d("WORKER", "APP IN FOREGROUND, new noise measurement");
+            mediaRecorder = new MediaRecorder();
+            mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
+            mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
+
+            // getExternalCacheDir() returns the path of the external cache directory of this app. In this directory are stored temporary files
+            String fileName = getApplicationContext().getExternalCacheDir().getAbsolutePath() + "/testAudio.3gp";
+            mediaRecorder.setOutputFile(fileName);
+
+            try {
+                mediaRecorder.prepare();
+                mediaRecorder.start();
+                Log.d("WORKER", "mediaRecorder started");
+            } catch (Exception e) {
+                error = true;
+                newNoiseMeasurementTaken = true;
+                e.printStackTrace();
+                Log.d("WORKER", "mediaRecorder NOT started");
+            }
+
+            // Every half a second execute a noise registration to get noise average in the duration of the registration
+            /**
+             * i worker di Android non sono eseguiti sul thread principale dell'applicazione e non hanno un ciclo di loop associato come quello presente nel thread principale (che avvia automaticamente il looper).
+             *
+             * Per risolvere questo problema, puoi utilizzare un'altra classe di timer che non richiede l'uso di un Looper, ad esempio Handler con il metodo postDelayed().
+             * **/
+
+            handler = new Handler(Looper.getMainLooper());
+            runnable = new Runnable() {
+                @Override
+                public void run() {
+                    int amplitude = mediaRecorder.getMaxAmplitude();
+                    double amplitudeDb = 20 * Math.log10((double) Math.abs(amplitude));
+
+                    if (amplitude != 0) {
+                        averageAmplitude += amplitudeDb;
+                        RegCount++;
+                    }
+                    Log.d("WORKER", "NOISE: " + String.valueOf(amplitudeDb));
+
+                    // Controlla se il tempo è scaduto
+                    if (timeLeftInMillisecond <= 0) {
+                        // Calculate the noise average level
+                        averageAmplitude /= RegCount;
+                        Log.d("WORKER", "NOISE Avarage: " + Math.round(averageAmplitude));
+
+                        // SAVE THE NEW MEASUREMENT IN DB
+                        while (currentLocation == null || currentDate == null) {
+                            //Log.d("WORKER", "waiting fot location updates...");
+                        }
+
+                        try {
+                            myDbProvider.insertNoiseData(new NoiseData(averageAmplitude, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
+                            Log.d("WORKER", "Noise Measurement saved");
+                        } catch (Exception e) {
+                            Log.e("WORKER", "Noise Measurement NOT saved");
+                        }
+
+                        newNoiseMeasurementTaken = true;
+
+
+                        // Reset values
+                        mediaRecorder.stop();
+                        mediaRecorder.release();
+                        mediaRecorder = null;
+                        averageAmplitude = 0;
+                        RegCount = 0;
+                        timeLeftInMillisecond = 4000;
+                    } else {
+                        handler.postDelayed(this, 500);
+                        timeLeftInMillisecond -= 500;
+                    }
+                }
+            };
+
+            // start the timer
+            handler.postDelayed(runnable, timeLeftInMillisecond);
+
+        }
+        else {
+            Log.d("WORKER", "APP IN BACKGROUND, new noise measurement");
+
+            if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
+                Log.d("WORKER", "FOREGROUND_SERVICE Permission granted");
+
+                // activate the Foreground Service
+                Context appContext = getApplicationContext();
+                Intent serviceIntent = new Intent(appContext, MyForegroundService.class);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    appContext.startForegroundService(serviceIntent);
+                } else {
+                    appContext.startService(serviceIntent);
+                }
+
+            } else {
+                Log.d("WORKER", "FOREGROUND_SERVICE Permission Not granted");
+            }
+
+
+        }
+
+
+    }
 
 
 
