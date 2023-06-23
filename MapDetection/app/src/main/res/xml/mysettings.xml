@@ -21,6 +21,22 @@
             android:entries="@array/n_interval"
             android:icon="@drawable/ic_time"
             />
+    </PreferenceCategory>
+
+
+
+    <PreferenceCategory>
+
+        <PreferenceScreen
+            android:title="@string/backgroundMeasurement"
+            android:summary="@string/backgroundMeasurementDescr"
+            android:key="backgroundMeasurements" />
+
+    </PreferenceCategory>
+
+
+    <PreferenceCategory>
+
 
         <ListPreference
             android:key="language"
@@ -49,5 +65,6 @@
             />
 
     </PreferenceCategory>
+
 
 </PreferenceScreen>

@@ -17,11 +17,11 @@
     <string name="notifications">Notifications</string>
     <string name="notificationTitle">Automatic measurement</string>
     <string name="notificationText">MapDetection has registered a new measurement</string>
-    <string name="notificationsOn">Notifications Enabled</string>
-    <string name="notificationsOff">Notifications Disabled</string>
+    <string name="notificationsOn">Notifications enabled</string>
+    <string name="notificationsOff">Notifications disabled</string>
     <string name="location">Location permission</string>
-    <string name="locationOn">Location Enabled</string>
-    <string name="locationOff">Location Disabled</string>
+    <string name="locationOn">Location enabled</string>
+    <string name="locationOff">Location disabled</string>
     <string name="open">Open</string>
     <string name="confirm">Yes</string>
     <string name="cancel">Cancel</string>
@@ -36,9 +36,10 @@
     <string name="newMeasurementMess">The location permission is required to take a new measurement.\nDo you want to grant location permission?</string>
 
     <string name="wifiDisabled">Wifi is disabled.\nTurn on the Wifi in system settings to take a new measurement</string>
-    <string name="wifiNotAvailable">Wifi signal is not available.\nTry later</string>
+    <string name="wifiNotAvailable">Wifi signal is not available. Try later</string>
     <string name="wifiMeasurement">New Wifi measurement</string>
     <string name="lteMeasurement">New LTE measurement</string>
+    <string name="lteNotAvailable">LTE signal is not available. Try later</string>
     <string name="noiseMeasurement">New Noise measurement</string>
 
     <string name="locationPermissionTitle">Location permission</string>
@@ -47,6 +48,10 @@
     <string name="audioPermissionMess">The audio permission is required to be able to record new audio measurements!</string>
     <string name="notificationsPermissionTitle">Notifications permission</string>
     <string name="notificationsPermissionMess">The notifications permission is required if you want to be notified by the app!</string>
+    <string name="changeWifiStatePermissionTitle">Change Wifi State permission</string>
+    <string name="changeWifiStatePermissionMess">Change Wifi State permission is required if you want the app make background measurements!</string>
+    <string name="accessBackgroundLocationTitle">Background location permission</string>
+    <string name="accessBackgroundLocationMess">The background location permission is required if you want the app make background measurements!</string>
 
 
     <string name="permissionGranted">Now you can take new measurements!</string>
@@ -54,5 +59,23 @@
 
     <string name="waitingInterval">Measurements must be taken at least N minutes apart.\nCheck the settings</string>
 
+    <string name="backgroundMeasurement">Background measurements</string>
+    <string name="backgroundMeasurementDescr">Set automatic measurements and choose their frequency</string>
+    <string name="wifiAutomaticOn">Automatic measurements on Wifi enabled</string>
+    <string name="wifiAutomaticOff">Automatic measurements on Wifi disabled</string>
+    <string name="lteAutomaticOn">Automatic measurements on LTE enabled</string>
+    <string name="lteAutomaticOff">Automatic measurements on LTE disabled</string>
+    <string name="noiseAutomaticOn">Automatic measurements on Noise enabled</string>
+    <string name="noiseAutomaticOff">Automatic measurements on Noise disabled</string>
+    <string name="backgroundFrequencyTitle">Frequency</string>
+    <string name="backgroundFrequencyDescr">Choose the frequency of the automatic measurements</string>
+
+    <string name="workerEnqueued">Automatic measurements set</string>
+    <string name="workerStopped">Automatic measurements stopped</string>
+
+    <string name="locationPermissionToast">Background location permission required</string>
+    <string name="locationAndAudioPermissionToast">Background location and audio permission required</string>
+
+    <string name="automaticNoiseRelevament">MapDetection is taking data from microphone</string>
 
 </resources>

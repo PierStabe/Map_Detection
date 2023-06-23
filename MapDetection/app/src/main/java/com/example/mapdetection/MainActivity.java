@@ -7,6 +7,7 @@ import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -23,6 +24,9 @@ import android.widget.Toast;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.ui.lte.LteFragment;
 import com.example.mapdetection.ui.noise.NoiseFragment;
+import com.example.mapdetection.ui.settings.BackgroundMeasurementsFragment;
+import com.example.mapdetection.ui.settings.SettingsActivity;
+import com.example.mapdetection.ui.settings.SettingsFragment;
 import com.example.mapdetection.ui.wifi.WifiFragment;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
@@ -46,6 +50,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
@@ -53,9 +58,11 @@ import androidx.navigation.Navigation;
 import androidx.navigation.ui.NavigationUI;
 import androidx.preference.PreferenceManager;
 import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
+import androidx.work.WorkRequest;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
 
@@ -71,19 +78,26 @@ public class MainActivity extends AppCompatActivity implements
         OnMapReadyListener, OnMapReadyCallback, GoogleMap.OnMyLocationButtonClickListener, MainActivityInterface {
 
     private ActivityMainBinding binding;
-    final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
-    final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
-    final static String X_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
-    final static String N_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
-    final static String LOCATION_KEY = "location"; // Key of the App Location Preference
-
+    private final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
+    private final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
+    private final static String X_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
+    private final static String N_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
+    private final static String LOCATION_KEY = "location"; // Key of the App Location Preference
+    private final static String BACKGROUND_MEASUREMENTS_KEY = "backgroundMeasurements"; // Key of the App Background Measurements
+    private final static String WIFI_BACK_KEY = "wifiAutomaticMeasurements"; // Key of Wifi Background Measurements
+    private final static String LTE_BACK_KEY = "lteAutomaticMeasurements"; // Key of Lte Background Measurements
+    private final static String NOISE_BACK_KEY = "noiseAutomaticMeasurements"; // Key of Noise Background Measurements
+    private final static String BACK_FREQUENCY_KEY = "backgroundFrequency"; // Key of Frequency Background Measurements
     private TakeSignalStrength actualFragment;
     static SharedPreferences sharedPreferences;
 
     private static final int RECORD_AUDIO_PERMISSION_CODE = 1; // Identify the request of Record AUDIO
     private static final int FINE_LOCATION_PERMISSION_CODE = 2; // Identify the request of LOCATION
     private static final int POST_NOTIFICATIONS_PERMISSION_CODE = 3; // Identify the request of NOTIFICATION
+    private static final int CHANGE_WIFI_STATE_PERMISSION_CODE = 4; // Identify the request of CHANGE_WIFI_STATE
+    private static final int ACCESS_BACKGROUND_LOCATION_PERMISSION_CODE = 5; // Identify the request of ACCESS_BACKGROUND_LOCATION
 
+    private static final int FOREGROUND_SERVICE_PERMISSION_CODE = 6; // Identify the request of FOREGROUND_SERVICE
     private boolean btnMeasurementClicked = false;
     private static FusedLocationProviderClient fusedLocationClient;
     private LocationCallback locationCallback;
@@ -98,6 +112,10 @@ public class MainActivity extends AppCompatActivity implements
     private static GoogleMap map;
 
     public static int getPOST_NOTIFICATIONS_PERMISSION_CODE() { return POST_NOTIFICATIONS_PERMISSION_CODE; }
+    public static int getCHANGE_WIFI_STATE_PERMISSION_CODE() {return CHANGE_WIFI_STATE_PERMISSION_CODE;}
+    public static int getACCESS_BACKGROUND_LOCATION_PERMISSION_CODE() {return ACCESS_BACKGROUND_LOCATION_PERMISSION_CODE;}
+    public static int getRECORD_AUDIO_PERMISSION_CODE() {return RECORD_AUDIO_PERMISSION_CODE;}
+    public static int getFOREGROUND_SERVICE_PERMISSION_CODE() {return FOREGROUND_SERVICE_PERMISSION_CODE;}
 
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
@@ -110,15 +128,29 @@ public class MainActivity extends AppCompatActivity implements
     public static String getLOCATION_KEY() {
         return LOCATION_KEY;
     }
-
-
     public static String getX_MEASUREMENTS_KEY() {
         return X_MEASUREMENTS_KEY;
     }
-
     public static String getN_INTERVAL_KEY() {
         return N_INTERVAL_KEY;
     }
+    public static String getBACKGROUND_MEASUREMENTS_KEY() {
+        return BACKGROUND_MEASUREMENTS_KEY;
+    }
+    public static String getWIFI_BACK_KEY() {
+        return WIFI_BACK_KEY;
+    }
+    public static String getLTE_BACK_KEY() {
+        return LTE_BACK_KEY;
+    }
+    public static String getNOISE_BACK_KEY() {
+        return NOISE_BACK_KEY;
+    }
+    public static String getBACK_FREQUENCY_KEY() {
+        return BACK_FREQUENCY_KEY;
+    }
+
+
 
     public static GoogleMap getMap() { return map; }
 
@@ -140,7 +172,6 @@ public class MainActivity extends AppCompatActivity implements
                 public void onActivityResult(ActivityResult result) {
 
                     if (result.getResultCode() == RESULT_OK) {
-                        Log.d("onActivityResult", "Result OK");
                         if (result.getData().getExtras() != null) {
                             if (result.getData().getExtras().getString("language") != null) {
                                 // a new Language has been set
@@ -149,6 +180,51 @@ public class MainActivity extends AppCompatActivity implements
                                 // refresh activity
                                 recreate();
                             }
+
+                            if (result.getData().getExtras().getString("location") != null) {
+                                // location permission is changed
+                                Log.d("EXTRAS", "location permission is changed");
+                                // if background location permission has been removed, stop the WorkRequest if exists
+                                if( !checkBackgroundLocationPermission() ) {
+                                    Log.d("EXTRAS", "Background Location Permission Removed");
+                                    stopWorkRequest(true);
+                                }
+
+                            }
+
+                            if (result.getData().getExtras().getString("back_freq") != null) {
+                                // frequency of background measurements is changed
+                                // check if background measurements are enabled on some signal
+                                if( (sharedPreferences.getBoolean(WIFI_BACK_KEY, false)) || (sharedPreferences.getBoolean(LTE_BACK_KEY, false)) || (sharedPreferences.getBoolean(NOISE_BACK_KEY, false)) ) {
+                                    Log.d("PREFERENCES", "Set new WorkRequest Frequency");
+                                    String backFrequency = result.getData().getExtras().getString("back_freq");
+                                    Log.d("EXTRAS", "FREQ, "+backFrequency);
+                                    // set the new Work Request
+                                    int newFreq = Integer.parseInt(backFrequency);
+                                    stopWorkRequest(false);
+                                    createNewWorkRequest(newFreq);
+                                } else {
+                                    // else: no background measurements enabled, so do not set a new WorkRequest
+                                    Log.d("EXTRAS", "FREQ, no measurements background enabled");
+                                }
+                            }
+
+                            if (result.getData().getExtras().getString("signal_back") != null) {
+                                // frequency of background measurements is changed
+                                Log.d("EXTRAS", "some signal has been changed for background measurements");
+                                // check if all signal are disabled
+                                if( !(sharedPreferences.getBoolean(WIFI_BACK_KEY, false)) && !(sharedPreferences.getBoolean(LTE_BACK_KEY, false)) && !(sharedPreferences.getBoolean(NOISE_BACK_KEY, false)) ) {
+                                    // no background measurements enabled, stop the WorkRequest
+                                    Log.d("EXTRAS", "no background measurements enabled, stop the WorkRequest");
+                                    stopWorkRequest(true);
+                                } else {
+                                    // some signal enabled (create new work request if not exists)
+                                    Log.d("EXTRAS", "some signal enabled (create new work request if not exists)");
+                                    createNewWorkRequest(Integer.parseInt((sharedPreferences.getString(BACK_FREQUENCY_KEY, "1"))));
+                                }
+                            }
+
+
                         }
                     } else {
                         Log.d("onActivityResult", "!! RESULT NOT OK !!");
@@ -169,11 +245,6 @@ public class MainActivity extends AppCompatActivity implements
 
         /* Create the Notification Channel (if not exists) */
         createNotificationsChannel();
-
-
-        /* Set the WorkManager */
-        // todo: to delete, WorkManager will schedule Workers only when user set Background Measurements in Settings
-        setWorkManager();
 
 
         /* Set Locale Language */
@@ -254,6 +325,16 @@ public class MainActivity extends AppCompatActivity implements
             }
         });
 
+        // todo: to delete ?!
+        // check the FOREGROUND_SERVICE permission
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
+            Log.d("FOREGROUND_SERVICE", "Permission already granted");
+
+        } else {
+            Log.d("FOREGROUND_SERVICE", "Permission Not granted");
+            // ask this permission
+            ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.FOREGROUND_SERVICE}, MainActivity.getFOREGROUND_SERVICE_PERMISSION_CODE());
+        }
     }
 
 
@@ -295,31 +376,30 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
-
     /**
      * WorkManager for Background Measurements:
-     * schedule WorkRequest
+     * schedule a new WorkRequest (if not exists)
      */
-    public void setWorkManager() {
-        Log.d("WORK MANAGER", "scheduling worker");
-
-        // todo: check if location permission id granted
-        // todo: check if notification permission is granted
-        // todo: if the user can set the periodic interval time, when settings change delete the old worker and set the new
-
-        //String TAG_WORK = "NewMeasurementWork";
+    public void createNewWorkRequest(int freq) {
+        Log.d("WORK MANAGER", "scheduling a new worker, Freq: " + freq);
+        String uniqueWorkName = "BackgroundMeasurements";
 
         // create the WorkRequest
-        // PeriodicWorkRequest: schedule work 1 time every minute with 10-seconds tolerance
+        TimeUnit timeUnit;
+        if(freq == 15) {
+            timeUnit = TimeUnit.MINUTES;
+        } else {
+            timeUnit = TimeUnit.HOURS;
+        }
+        // PeriodicWorkRequest: schedule work, every n-freq timeUnit, with 10-minutes tolerance
         PeriodicWorkRequest measurementsWorkRequest = new PeriodicWorkRequest.Builder(NewMeasurementWorker.class,
-                15, TimeUnit.MINUTES,
-                5, TimeUnit.MINUTES)
+                freq, timeUnit,
+                10, TimeUnit.MINUTES)
                 .build();
 
 
         // enqueue the WorkRequest to the WorkManager
-        //WorkManager.getInstance(getApplicationContext()).enqueue(measurementsWorkRequest);
-        WorkManager.getInstance(getApplicationContext()).enqueueUniquePeriodicWork("BackgroundMeasurements", ExistingPeriodicWorkPolicy.KEEP, measurementsWorkRequest);
+        WorkManager.getInstance(getApplicationContext()).enqueueUniquePeriodicWork(uniqueWorkName, ExistingPeriodicWorkPolicy.KEEP, measurementsWorkRequest);
 
         // check worker status
         WorkManager.getInstance(getApplicationContext()).getWorkInfoByIdLiveData(measurementsWorkRequest.getId())
@@ -328,10 +408,31 @@ public class MainActivity extends AppCompatActivity implements
                     public void onChanged(@Nullable WorkInfo workInfo) {
                         if (workInfo != null) {
                             Log.d("WORKER STATUS", "Status changed to : " + workInfo.getState());
-
+                            if(workInfo.getState().equals(WorkInfo.State.ENQUEUED)) {
+                                Toast.makeText(getApplicationContext(), getString(R.string.workerEnqueued), Toast.LENGTH_SHORT).show();
+                            }
                         }
                     }
                 });
+
+    }
+
+    /**
+     * WorkManager for Background Measurements:
+     * stop the existing WorkRequest
+     */
+    public void stopWorkRequest(Boolean showToastInfo) {
+        Log.d("WORK MANAGER", "stop the existing work request");
+
+        String uniqueWorkName = "BackgroundMeasurements";
+
+        if(showToastInfo) {
+            Toast.makeText(getApplicationContext(), getString(R.string.workerStopped), Toast.LENGTH_SHORT).show();
+
+        }
+
+        // delete the old WorkRequest if exists
+        WorkManager.getInstance(getApplicationContext()).cancelUniqueWork(uniqueWorkName);
 
     }
 
@@ -557,7 +658,12 @@ public class MainActivity extends AppCompatActivity implements
 
     private boolean checkLocationPermission() {
         return (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
-                || (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) ;
+                || (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+                || (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED) ;
+    }
+
+    private boolean checkBackgroundLocationPermission() {
+        return (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
 
 

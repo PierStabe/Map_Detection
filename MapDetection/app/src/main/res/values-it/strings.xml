@@ -16,11 +16,11 @@
     <string name="notifications">Notifiche</string>
     <string name="notificationTitle">Misurazione automatica</string>
     <string name="notificationText">MapDetection ha registrato una nuova misurazione</string>
-    <string name="notificationsOn">Notifiche Abilitate</string>
-    <string name="notificationsOff">Notifiche Disabilitate</string>
+    <string name="notificationsOn">Notifiche abilitate</string>
+    <string name="notificationsOff">Notifiche disabilitate</string>
     <string name="location">Localizzazione</string>
-    <string name="locationOn">Localizzazione Abilitata</string>
-    <string name="locationOff">Localizzazione Disabilitata</string>
+    <string name="locationOn">Localizzazione abilitata</string>
+    <string name="locationOff">Localizzazione disabilitata</string>
     <string name="open">Apri</string>
     <string name="confirm">Sì</string>
     <string name="cancel">Annulla</string>
@@ -35,9 +35,10 @@
     <string name="newMeasurementMess">Per effettuare una nuova misurazione è necessario il permesso alla localizzazione.\nVuoi attivare la localizzazione?</string>
 
     <string name="wifiDisabled">Wifi disabilitato.\nAttiva il Wifi nelle impostazioni di sistema per poter effettuare una nuova misurazione</string>
-    <string name="wifiNotAvailable">Wifi non disponibile.\nRiprova più tardi</string>
+    <string name="wifiNotAvailable">Wifi non disponibile. Riprova più tardi</string>
     <string name="wifiMeasurement">Nuova misurazione Wifi</string>
     <string name="lteMeasurement">Nuova misurazione LTE</string>
+    <string name="lteNotAvailable">Segnale LTE non disponibile. Riprova più tardi</string>
     <string name="noiseMeasurement">Nuova misurazione Noise</string>
 
     <string name="locationPermissionTitle">Permesso di localizzazione</string>
@@ -46,10 +47,33 @@
     <string name="audioPermissionMess">È necessario il permesso alla registrazione audio per poter effettuare una nuova misurazione!</string>
     <string name="notificationsPermissionTitle">Permesso di notifica</string>
     <string name="notificationsPermissionMess">È necessario il permesso di invio notifiche se vuoi essere notificato dall\'app!</string>
+    <string name="changeWifiStatePermissionTitle">Permesso Change Wifi State</string>
+    <string name="changeWifiStatePermissionMess">È necessario il permesso per poter effettuare la scansione dei wifi in background!</string>
+    <string name="accessBackgroundLocationTitle">Permesso di localiccazione in background</string>
+    <string name="accessBackgroundLocationMess">Il permesso di localizzazione in background è necessario per poter effettuare misurazioni in background!</string>
 
     <string name="permissionGranted">Ora puoi effettuare nuove misurazioni!</string>
     <string name="permissionDenied">Autorizzazione app negata. Vai alle impostazioni</string>
 
     <string name="waitingInterval">Le misurazioni devono essere effettuate a distanza di almeno N minuti.\nControlla le impostazioni</string>
+
+    <string name="backgroundMeasurement">Misurazioni in background</string>
+    <string name="backgroundMeasurementDescr">Imposta le misurazioni automatiche e scegli la loro frequenza</string>
+    <string name="wifiAutomaticOn">Misurazioni automatiche relative al Wifi abilitate</string>
+    <string name="wifiAutomaticOff">isurazioni automatiche relative al Wifi disabilitate</string>
+    <string name="lteAutomaticOn">Misurazioni automatiche relative a LTE abilitate</string>
+    <string name="lteAutomaticOff">isurazioni automatiche relative a LTE disabilitate</string>
+    <string name="noiseAutomaticOn">Misurazioni automatiche relative al Rumore abilitate</string>
+    <string name="noiseAutomaticOff">isurazioni automatiche relative al Rumore disabilitate</string>
+    <string name="backgroundFrequencyTitle">Frequenza</string>
+    <string name="backgroundFrequencyDescr">Scegli la frequenza relativa alle misurazioni automatiche</string>
+
+    <string name="workerEnqueued">Misurazioni automatiche impostate</string>
+    <string name="workerStopped">Misurazioni automatiche arrestate</string>
+
+    <string name="locationPermissionToast">Accesso alla posizione in background necessario</string>
+    <string name="locationAndAudioPermissionToast">Accesso alla posizione in background e all\'audio necessario</string>
+
+    <string name="automaticNoiseRelevament">MapDetection sta acquisendo dati dal microfono</string>
 
 </resources>

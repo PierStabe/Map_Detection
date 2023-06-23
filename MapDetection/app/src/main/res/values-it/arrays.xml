@@ -12,4 +12,14 @@
         <item>60 minuti</item>
     </string-array>
 
+    <string-array name="frequency">
+        <item>ogni 15 minuti</item>
+        <item>ogni 1</item>
+        <item>ogni 3 ore</item>
+        <item>ogni 6 ore</item>
+        <item>ogni 12 ore</item>
+        <item>ogni 24 ore</item>
+    </string-array>
+
+
 </resources>

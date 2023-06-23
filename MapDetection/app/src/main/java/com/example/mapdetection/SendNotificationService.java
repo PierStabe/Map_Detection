@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.util.Log;
@@ -30,11 +31,18 @@ public class SendNotificationService extends Service {
         handler = new Handler();
     }
 
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         new Thread(() -> {
-            // Build and Send the Notification
-            sendNotifications();
+            // get Extras
+            Bundle extras = intent.getExtras();
+            if (extras != null) {
+                String notificationTitle = extras.getString("title");
+                String notificationText = extras.getString("text");
+                // Build and Send the Notification
+                sendNotifications(notificationTitle, notificationText);
+            }
 
             /*
             handler.post(() -> {
@@ -50,7 +58,7 @@ public class SendNotificationService extends Service {
 
     // Build and Send the Notification
     @SuppressLint("MissingPermission")
-    public void sendNotifications() {
+    public void sendNotifications(String title, String text) {
         Log.d("NOTIFICATIONS", "Building Notification");
 
         // Intent: Receiving Activity
@@ -68,8 +76,8 @@ public class SendNotificationService extends Service {
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder
                 (this, "notificationServiceChannel")
                 .setSmallIcon(R.drawable.ic_launcher_round)
-                .setContentTitle(this.getApplicationContext().getString(R.string.notificationTitle))
-                .setContentText(this.getApplicationContext().getString(R.string.notificationText))
+                .setContentTitle(title)
+                .setContentText(text)
                 .setContentIntent(openIntent)
                 .setVibrate(new long[]{ 1000, 1000})
                 .setAutoCancel(true) // notification go away when tapped
