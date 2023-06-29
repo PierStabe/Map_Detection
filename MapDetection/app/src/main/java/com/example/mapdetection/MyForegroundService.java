@@ -69,8 +69,6 @@ public class MyForegroundService extends Service {
 
 
         // get Noise Measurements
-
-
         mediaRecorder = new MediaRecorder();
         mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
         mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);

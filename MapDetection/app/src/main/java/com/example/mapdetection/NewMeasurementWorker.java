@@ -194,9 +194,6 @@ public class NewMeasurementWorker extends Worker {
             }
         }
 
-
-
-
         return Result.success();
     }
 
@@ -212,7 +209,6 @@ public class NewMeasurementWorker extends Worker {
     @SuppressLint("MissingPermission")
     public void getCurrentLocation() {
         Log.d("WORKER", "GET LOCATION...");
-
 
         try {
             Task<Location> locationTask = fusedLocationClient.getLastLocation();
@@ -267,6 +263,7 @@ public class NewMeasurementWorker extends Worker {
 
     }
 
+
     public void getActualDateTime() {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
         SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
@@ -275,6 +272,7 @@ public class NewMeasurementWorker extends Worker {
         String formattedTime = timeFormat.format(date);
         currentDate = date;
     }
+
 
     public void sendNotificationInForeground(String notificationTitle, String notificationText) {
         // send the notification with a Intent
@@ -504,10 +502,11 @@ public class NewMeasurementWorker extends Worker {
 
             // Every half a second execute a noise registration to get noise average in the duration of the registration
             /**
-             * i worker di Android non sono eseguiti sul thread principale dell'applicazione e non hanno un ciclo di loop associato come quello presente nel thread principale (che avvia automaticamente il looper).
-             *
-             * Per risolvere questo problema, puoi utilizzare un'altra classe di timer che non richiede l'uso di un Looper, ad esempio Handler con il metodo postDelayed().
-             * **/
+             * i worker di Android non sono eseguiti sul thread principale dell'applicazione e non hanno
+             * un ciclo di loop associato come quello presente nel thread principale (che avvia automaticamente il looper).
+             * Per risolvere questo problema, puoi utilizzare un'altra classe di timer che non richiede l'uso di un Looper,
+             * ad esempio Handler con il metodo postDelayed().
+             */
 
             handler = new Handler(Looper.getMainLooper());
             runnable = new Runnable() {
@@ -579,13 +578,7 @@ public class NewMeasurementWorker extends Worker {
             } else {
                 Log.d("WORKER", "FOREGROUND_SERVICE Permission Not granted");
             }
-
-
         }
-
-
     }
-
-
 
 }

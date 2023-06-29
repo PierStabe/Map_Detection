@@ -6,6 +6,8 @@ import android.location.Location;
 import android.media.MediaRecorder;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -135,6 +137,99 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     }
 
 
+
+
+    /*
+    public void getSignalStrength() {
+        Location actualLocation = MainActivity.getActualLocation();
+        Log.d("ACTUAL LOCATION", String.valueOf(actualLocation));
+        Date date = MainActivity.getActualDateTime();
+        Log.d("ACTUAL DATETIME", String.valueOf(date));
+
+        if (mediaRecorder == null) {
+            mediaRecorder = new MediaRecorder();
+            mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
+            mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
+
+            // getExternalCacheDir() returns the path of the external cache directory of this app. In this directory are stored temporary files
+            String fileName = getActivity().getExternalCacheDir().getAbsolutePath() + "/testAudio.3gp";
+            mediaRecorder.setOutputFile(fileName);
+
+            try {
+                mediaRecorder.prepare();
+                mediaRecorder.start();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            // Every half a second execute a noise registration to get noise average in the duration of the registration
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    Looper.prepare();
+
+                    // Creazione del Handler nel thread separato
+                    Handler handler = new Handler();
+
+                    CountDownTimer timer = new CountDownTimer(timeLeftInMillisecond, 500) {
+                        @Override
+                        public void onTick(long millisUntilFinished) {
+                            timeLeftInMillisecond = millisUntilFinished;
+
+                            int amplitude = mediaRecorder.getMaxAmplitude();
+                            double amplitudeDb = 20 * Math.log10((double) Math.abs(amplitude));
+
+                            if (amplitude != 0) { // getMaxAmplitude() returns 0 the first time
+                                averageAmplitude += amplitudeDb;
+                                RegCount++;
+                            }
+                            Log.d("NOISE", String.valueOf(amplitudeDb));
+                        }
+
+                        @Override
+                        public void onFinish() {
+                            averageAmplitude /= RegCount;
+                            Log.d("NOISE", "Average: " + Math.round(averageAmplitude));
+
+                            // SAVE THE NEW MEASUREMENT IN DB
+                            handler.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date));
+                                    Toast.makeText(getActivity(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
+                                }
+                            });
+
+                            // Reset values for a new future registration
+                            mediaRecorder.stop();
+                            mediaRecorder.release();
+                            mediaRecorder = null;
+                            averageAmplitude = 0;
+                            RegCount = 0;
+                            timeLeftInMillisecond = 4000;
+
+                            // Richiesta di uscita dal loop del ciclo di messaggi
+                            handler.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    Looper.myLooper().quit();
+                                }
+                            });
+                        }
+                    };
+                    timer.start();
+
+                    Looper.loop();
+                }
+            }).start();
+
+            //Toast.makeText(getActivity(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
+        }
+    }
+    */
+
+
     /**
      * This method allows to obtain the average noise strength value around the device
      */
@@ -146,10 +241,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         Date date = MainActivity.getActualDateTime();
         Log.d("ACTUAL DATETIME", String.valueOf(date));
 
-
         if (mediaRecorder == null) {
-
-            manageUserCurrentTile(); // Get mgrs coordinates
 
             mediaRecorder = new MediaRecorder();
             mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
@@ -175,12 +267,12 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
                     int amplitude = mediaRecorder.getMaxAmplitude();
                     double amplitudeDb = 20 * Math.log10((double) Math.abs(amplitude));
-                                /*
-                                getMaxAmplitude() returns a value between +-32768
-                                20 * Math.log10((double) Math.abs(amplitude)) is the formula for the SPL = Sound Pressure Level
-                                Note that mobile phone mics are not so good and these can measure the maximum of 90dB
-                                So this algorithm will not produce actual dB(SPL) but only an approximation
-                                 */
+                    /*
+                    getMaxAmplitude() returns a value between +-32768
+                    20 * Math.log10((double) Math.abs(amplitude)) is the formula for the SPL = Sound Pressure Level
+                    Note that mobile phone mics are not so good and these can measure the maximum of 90dB
+                    So this algorithm will not produce actual dB(SPL) but only an approximation
+                    */
 
                     if (amplitude != 0) { // getMaxAmplitude() returns 0 the first time
                         averageAmplitude += amplitudeDb;
@@ -196,7 +288,8 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                     Log.d("NOISE", "Avarage: " + Math.round(averageAmplitude));
 
                     // SAVE THE NEW MEASUREMENT IN DB
-                    noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date));
+                    //noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date));
+
 
                     // Reset values for a new future registration
                     mediaRecorder.stop();
@@ -208,7 +301,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                 }
             }.start();
 
-            Toast.makeText(super.getContext(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
+            //Toast.makeText(getActivity(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
         }
     }
 

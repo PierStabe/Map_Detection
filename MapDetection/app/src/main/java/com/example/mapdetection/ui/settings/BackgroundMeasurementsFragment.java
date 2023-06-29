@@ -218,7 +218,4 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
         }
     }
 
-
-
-
 }

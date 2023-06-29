@@ -7,7 +7,6 @@ import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -15,28 +14,13 @@ import android.location.Location;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.widget.Toast;
-
-import com.example.mapdetection.model.entities.DbData;
-import com.example.mapdetection.ui.lte.LteFragment;
-import com.example.mapdetection.ui.noise.NoiseFragment;
-import com.example.mapdetection.ui.settings.BackgroundMeasurementsFragment;
-import com.example.mapdetection.ui.settings.SettingsActivity;
-import com.example.mapdetection.ui.settings.SettingsFragment;
-import com.example.mapdetection.ui.wifi.WifiFragment;
-import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationCallback;
-import com.google.android.gms.location.LocationRequest;
-import com.google.android.gms.location.LocationResult;
-import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.OnMapReadyCallback;
-import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
@@ -50,7 +34,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
@@ -58,20 +41,33 @@ import androidx.navigation.Navigation;
 import androidx.navigation.ui.NavigationUI;
 import androidx.preference.PreferenceManager;
 import androidx.work.ExistingPeriodicWorkPolicy;
-import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
-import androidx.work.WorkRequest;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
-
+import com.example.mapdetection.model.entities.DbData;
+import com.example.mapdetection.ui.lte.LteFragment;
+import com.example.mapdetection.ui.noise.NoiseFragment;
+import com.example.mapdetection.ui.settings.SettingsActivity;
+import com.example.mapdetection.ui.wifi.WifiFragment;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity implements
@@ -120,11 +116,9 @@ public class MainActivity extends AppCompatActivity implements
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
     }
-
     public static String getNOTIFICATIONS_KEY() {
         return NOTIFICATIONS_KEY;
     }
-
     public static String getLOCATION_KEY() {
         return LOCATION_KEY;
     }
@@ -149,8 +143,6 @@ public class MainActivity extends AppCompatActivity implements
     public static String getBACK_FREQUENCY_KEY() {
         return BACK_FREQUENCY_KEY;
     }
-
-
 
     public static GoogleMap getMap() { return map; }
 
@@ -189,7 +181,6 @@ public class MainActivity extends AppCompatActivity implements
                                     Log.d("EXTRAS", "Background Location Permission Removed");
                                     stopWorkRequest(true);
                                 }
-
                             }
 
                             if (result.getData().getExtras().getString("back_freq") != null) {
@@ -223,7 +214,6 @@ public class MainActivity extends AppCompatActivity implements
                                     createNewWorkRequest(Integer.parseInt((sharedPreferences.getString(BACK_FREQUENCY_KEY, "1"))));
                                 }
                             }
-
 
                         }
                     } else {
@@ -298,26 +288,45 @@ public class MainActivity extends AppCompatActivity implements
                 // get the actual Fragment from the navigationFragment
                 actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
 
-
                 // check dateTime of the last measurement
-                if( checkLastMeasurementDateTime(actualFragment) ) {
+                if ( checkLastMeasurementDateTime(actualFragment) ) {
                     btnMeasurementClicked = true;
                     // Check if location-permission is already granted, otherwise permission must be requested to user
                     if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                         requestAccessFineLocationPermission();
-                    } else {
+                    }
+                    else {
                         // check if it is the Noise Fragment, if yes check also Audio Permission
                         if (actualFragment.getSignalName().equals(getString(R.string.title_noise))) {
                             // Check if audio-permission is already granted
                             if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                                 requestRecordAudioPermission();
-                            } else {
-                                // take a new Measurement: call method defined in the fragment loaded
-                                actualFragment.getSignalStrength();
                             }
-                        } else {
+                            else {
+                                // take a new Measurement: call method defined in the fragment loaded
+
+                                Thread measurementThread = new Thread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        actualFragment.getSignalStrength();
+                                    }
+                                });
+                                measurementThread.start();
+
+                                //new SignalStrengthTask(actualFragment).execute();
+                            }
+                        }
+                        else {
                             // take a new Measurement: call method defined in the fragment loaded
-                            actualFragment.getSignalStrength();
+                            Thread measurementThread = new Thread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    actualFragment.getSignalStrength();
+                                }
+                            });
+                            measurementThread.start();
+
+                            //new SignalStrengthTask(actualFragment).execute();
                         }
 
                     }
@@ -386,7 +395,7 @@ public class MainActivity extends AppCompatActivity implements
 
         // create the WorkRequest
         TimeUnit timeUnit;
-        if(freq == 15) {
+        if (freq == 15) {
             timeUnit = TimeUnit.MINUTES;
         } else {
             timeUnit = TimeUnit.HOURS;
@@ -417,6 +426,7 @@ public class MainActivity extends AppCompatActivity implements
 
     }
 
+
     /**
      * WorkManager for Background Measurements:
      * stop the existing WorkRequest
@@ -426,16 +436,14 @@ public class MainActivity extends AppCompatActivity implements
 
         String uniqueWorkName = "BackgroundMeasurements";
 
-        if(showToastInfo) {
+        if (showToastInfo) {
             Toast.makeText(getApplicationContext(), getString(R.string.workerStopped), Toast.LENGTH_SHORT).show();
 
         }
 
         // delete the old WorkRequest if exists
         WorkManager.getInstance(getApplicationContext()).cancelUniqueWork(uniqueWorkName);
-
     }
-
 
 
     public static Date getActualDateTime() {
@@ -538,8 +546,6 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
-
-
     @Override
     protected void onStart() {
         Log.d("START", "");
@@ -621,7 +627,6 @@ public class MainActivity extends AppCompatActivity implements
         map.setMinZoomPreference(3.0f);
         map.setOnMyLocationButtonClickListener(this);
 
-
         // Check if location-permission is already granted, otherwise permission must be requested to user
         Log.d("ONCREATE", "Check Localization Permission");
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -631,7 +636,6 @@ public class MainActivity extends AppCompatActivity implements
         else {
             startLocationUpdates();
             map.setMyLocationEnabled(true);
-
         }
     }
 
@@ -678,17 +682,12 @@ public class MainActivity extends AppCompatActivity implements
         return false;
     }
 
-    /**
-     * This method allows to update UI based on Location permission changes.
-     * It checks if location permission are enabled or not and sets the enabling of the localization
-     * (in case hiding the "My Location Btn")
-     */
+
     private void updateUiBasedOnPermission() {
         isMyLocationEnabled = checkLocationPermission();
         if (map != null)
             map.setMyLocationEnabled(isMyLocationEnabled);
     }
-
 
 
     /**
@@ -720,7 +719,6 @@ public class MainActivity extends AppCompatActivity implements
 
         // add n_val min to dateTime of the last measurement
         calendar1.add(Calendar.MINUTE, Integer.parseInt(n_val));
-
 
         if (calendar1.before(calendar2)) {
             return true;
@@ -775,7 +773,6 @@ public class MainActivity extends AppCompatActivity implements
                 // todo: color the grid
                 //text.setTextColor(color);
             }
-
         }
     }
 
