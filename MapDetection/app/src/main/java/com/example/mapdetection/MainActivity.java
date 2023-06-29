@@ -738,7 +738,7 @@ public class MainActivity extends AppCompatActivity implements
      * This method get a list of values of a specific signal and
      * split this values in range and match with a color
      * **/
-    public void splitDataInRange(List<? extends DbData> dataList, String signalName) {
+    public void splitDataListInRange(List<? extends DbData> dataList, String signalName) {
 
         for(DbData data : dataList) {
             int category = -1;
@@ -777,6 +777,47 @@ public class MainActivity extends AppCompatActivity implements
             }
 
         }
+    }
+
+    // return the color
+    public int splitDataInRange(int data, String signalName) {
+
+        int category = -1;
+        int color = 0;
+
+        // convert data from dB to rangeVal
+        switch (signalName) {
+            case "Wifi": {
+                category = WifiManager.calculateSignalLevel(data, 5); // levels: 0-4
+                category += 1; // levels: 1-5
+                break;
+            }
+            case "LTE": {
+                category = SensorRange.classifySignalVal(SensorRange.getLteRange(), data);
+                break;
+            }
+            case "Noise": {
+                category = SensorRange.classifySignalVal(SensorRange.getNoiseRange(), data);
+                break;
+            }
+        }
+
+        // match the rangeVal with color
+        if (category == -1) {
+            Log.e("CATEGORY", "Error while splitting signal data in range");
+        } else {
+            //Log.d("DATE TIME", String.valueOf(data.getDateTime()));
+            Log.d("CATEGORY", String.valueOf(category));
+            // match levels with colors
+            String colorName = signalName + "_" + category;
+            // id of the color
+            int resourceId = getResources().getIdentifier(colorName, "color", getApplicationContext().getPackageName());
+            // get the color by the id
+            color = getResources().getColor(resourceId);
+            // todo: color the grid
+            //text.setTextColor(color);
+        }
+        return color;
     }
 
 
