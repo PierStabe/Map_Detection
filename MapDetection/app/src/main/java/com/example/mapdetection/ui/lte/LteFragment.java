@@ -5,6 +5,8 @@ import android.content.Context;
 import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.telephony.CellInfo;
 import android.telephony.CellInfoLte;
 import android.telephony.CellSignalStrength;
@@ -25,6 +27,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
+import com.example.mapdetection.MeasurementListener;
 import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.SensorRange;
@@ -56,11 +59,20 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
 
-    private MGRSTileProvider tileProvider; // MGRS tile provider
     private Location userLocation;
-    private String mgrsCoord;
 
     private List<LteData> myLteData;
+    private MeasurementListener measurementListener;
+
+    /*
+    The PhoneStateListener object, used to capture the lte signal level, notifies every change of
+    the signal level constantly. This variable is a flag to capture the signal only the first time
+     */
+    private boolean isSignalCaptured = false;
+
+    // Getter and Setter for the flag (see onclick, new measurement method in Main Activity)
+    public boolean getSignalCapturedFlag() { return isSignalCaptured; }
+    public void setSignalCapturedFlag(boolean newVal) { isSignalCaptured = newVal; }
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -98,13 +110,12 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     }
 
 
-
-
     @Override
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
-        if (map != null)
-            applyMGRSTileOverlay();
+        if (map != null) {
+            //applyMGRSTileOverlay();
+        }
     }
 
 
@@ -114,97 +125,71 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
 
     /**
-     * Apply the MGRS grid to the map
+     * Set the Listener to notify UiThread when new measurement data are taken
      */
-    private void applyMGRSTileOverlay() {
-        tileProvider = MGRSTileProvider.create(requireContext());
-        map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
+    @Override
+    public void setMeasurementListener(MeasurementListener listener) {
+        measurementListener = listener;
     }
-
-
-    /**
-     * Allows to get tile id to managed it
-     */
-    public void manageUserCurrentTile() {
-        if (userLocation != null) {
-            double userLatitude = userLocation.getLatitude();
-            double userLongitude = userLocation.getLongitude();
-
-            LatLng latLng = new LatLng(userLatitude, userLongitude);
-            MGRS mgrs = tileProvider.getMGRS(latLng);
-            mgrsCoord = mgrs.coordinate() + "   Lat: " + userLatitude + "   Long: " + userLongitude;
-            Toast.makeText(LteFragment.super.getContext(), mgrsCoord, Toast.LENGTH_LONG).show();
-            Log.d("MGRS:", mgrsCoord);
-        }
-        else {
-            Toast.makeText(LteFragment.super.getContext(), "Position NULL", Toast.LENGTH_LONG).show();
-            Log.d("MGRS:", "Position NULL");
-        }
-    }
-
 
     /**
      * This method allows to obtain the average wifi signal strength value around the device
      */
     @Override
     @SuppressLint("MissingPermission")
-    public  void getSignalStrength() {
-        Location actualLocation = MainActivity.getActualLocation();
-        Log.d("ACTUAL LOCATION", String.valueOf(actualLocation));
-        Date date = MainActivity.getActualDateTime();
-        Log.d("ACTUAL DATETIME", String.valueOf(date));
-
+    public void getSignalStrength() {
+        if (isSignalCaptured) {
+            return; // Signal already captured
+        }
 
         TelephonyManager telephonyManager = (TelephonyManager) super.getContext().getSystemService(Context.TELEPHONY_SERVICE);
-        if (telephonyManager != null) {
 
-            manageUserCurrentTile(); // Get mgrs coordinates
+        // Creation of an HandlerThread to take a new measurement
+        HandlerThread handlerThread = new HandlerThread("NoiseMeasurementThread");
+        handlerThread.start();
 
-                    /*  TODO
-                    RICORDA CHE QUESTO COSTRUTTO IF-ELSE SEGUENTE CATTURA IL SEGNALE LTE COSTANTEMENTE
-                    QUESTO VA BENE SE L'OPERAZIONE E' SVOLTA IN BACKGROUND MA E' DA CAMBIARE SE E' L'UTENTE
-                    A VOLER EFFETTUARE UNA MISURAZIONE IN UN CERTO ISTANTE.
-                    QUINDI BISOGNA INSERIRE QUESTO PEZZO DI CODICE IN UN TIMER (es 10'') IN MODO CHE QUANDO L'UTENTE
-                    VUOLE MISURARE IL SEGNALE LTE E PREME IL PULSANTE, LA REGISTRAZIONE TERMINA AD ESAURIMENTO DEL TEMPO
-                    */
-            // Check if API version >= 31 (Android 12) because PhoneStateListener is deprecated
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                CellInfo cellInfo = telephonyManager.getAllCellInfo().get(0);
-                if (cellInfo instanceof CellInfoLte) {
-                    CellSignalStrength signalStrength = ((CellInfoLte) cellInfo).getCellSignalStrength();
-                    //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
-                    Log.d("LTE dBm", String.valueOf(signalStrength.getDbm())); // decibel-milli watt (dBm)
+        // Creation of an handler associated to HandlerThread
+        Handler handler = new Handler(handlerThread.getLooper());
 
-                    // SAVE THE NEW MEASUREMENT IN DB
-                    lteViewModel.insertLteData(new LteData((double) signalStrength.getDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date));
+        // Execution of the code in this other thread
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
 
+                Location actualLocation = MainActivity.getActualLocation();
+                Log.d("ACTUAL LOCATION", String.valueOf(actualLocation));
+                Date date = MainActivity.getActualDateTime();
+                Log.d("ACTUAL DATETIME", String.valueOf(date));
+
+                if (telephonyManager != null) {
+                    telephonyManager.listen(new PhoneStateListener() {
+                        @Override
+                        public void onSignalStrengthsChanged(SignalStrength signalStrength) {
+                            super.onSignalStrengthsChanged(signalStrength);
+                            if (!isSignalCaptured) {
+                                Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm()));
+
+                                // SAVE THE NEW MEASUREMENT IN DB (from a method in the main activity. We can't save data in db from a different thread but only in the UiThread)
+                                if (measurementListener != null) {
+                                    measurementListener.onLteMeasurement((double) signalStrength.getEvdoDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date);
+                                }
+
+                                isSignalCaptured = true; // change flag value, signal captured
+                                telephonyManager.listen(null, PhoneStateListener.LISTEN_NONE); // Deregister the listener to stop listening for signal changes
+                            }
+                        }
+                    }, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
                 }
             }
-            // Else if API version < 31
-            else {
-                telephonyManager.listen(new PhoneStateListener() { // listen() register a new obj PhoneStateListener
-                    @Override
-                    public void onSignalStrengthsChanged(SignalStrength signalStrength) {
-                        super.onSignalStrengthsChanged(signalStrength);
-                        //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
-                        Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm())); // decibel-milli watt (dBm)
-
-                        // SAVE THE NEW MEASUREMENT IN DB
-                        lteViewModel.insertLteData(new LteData((double) signalStrength.getEvdoDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date));
-
-                    }
-                    // signalStrength.getLevel() allows you to listen for changes in the LTE signal strength of your device thanks to the following constant
-                }, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
-            }
-
-            Toast.makeText(super.getContext(), getString(R.string.lteMeasurement), Toast.LENGTH_SHORT).show();
-        }
+        });
     }
+
 
     @Override
     public String getSignalName() {
         return "LTE";
     }
+
 
     @Override
     public DbData getLastData() {
@@ -213,6 +198,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         }
         return null;
     }
+
 
     @Override
     public void onDestroyView() {

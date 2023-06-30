@@ -9,4 +9,6 @@ public interface TakeSignalStrength {
     void getSignalStrength();
     String getSignalName();
     DbData getLastData();
+
+    void setMeasurementListener(MeasurementListener listener);
 }

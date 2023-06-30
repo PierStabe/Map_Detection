@@ -7,7 +7,6 @@ import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -21,13 +20,18 @@ import android.view.View;
 import android.view.Window;
 import android.widget.Toast;
 
+import com.example.mapdetection.model.MyDbProvider;
 import com.example.mapdetection.model.entities.DbData;
+import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.NoiseData;
+import com.example.mapdetection.model.entities.WifiData;
 import com.example.mapdetection.ui.lte.LteFragment;
+import com.example.mapdetection.ui.lte.LteViewModel;
 import com.example.mapdetection.ui.noise.NoiseFragment;
-import com.example.mapdetection.ui.settings.BackgroundMeasurementsFragment;
+import com.example.mapdetection.ui.noise.NoiseViewModel;
 import com.example.mapdetection.ui.settings.SettingsActivity;
-import com.example.mapdetection.ui.settings.SettingsFragment;
 import com.example.mapdetection.ui.wifi.WifiFragment;
+import com.example.mapdetection.ui.wifi.WifiViewModel;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
@@ -50,19 +54,17 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.NavigationUI;
 import androidx.preference.PreferenceManager;
 import androidx.work.ExistingPeriodicWorkPolicy;
-import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
-import androidx.work.WorkRequest;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
 
@@ -75,7 +77,8 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity implements
-        OnMapReadyListener, OnMapReadyCallback, GoogleMap.OnMyLocationButtonClickListener, MainActivityInterface {
+        OnMapReadyListener, OnMapReadyCallback, MeasurementListener,
+        GoogleMap.OnMyLocationButtonClickListener, MainActivityInterface {
 
     private ActivityMainBinding binding;
     private final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
@@ -104,6 +107,11 @@ public class MainActivity extends AppCompatActivity implements
     private LocationRequest locationRequest;
     private static Location actualLocation;
     private boolean isMyLocationEnabled; // Flag for location enablement
+
+    private NoiseViewModel noiseViewModel;
+    private WifiViewModel wifiViewModel;
+    private LteViewModel lteViewModel;
+    private MeasurementListener measurementListener;
 
     /**
      * Access point for data and functionality management of the map.
@@ -247,6 +255,13 @@ public class MainActivity extends AppCompatActivity implements
         createNotificationsChannel();
 
 
+        /* Initialize the listener and the instances of viewModels to handle data measured in the fragment and save these in db */
+        measurementListener = this;
+        noiseViewModel = new ViewModelProvider(this).get(NoiseViewModel.class);
+        wifiViewModel = new ViewModelProvider(this).get(WifiViewModel.class);
+        lteViewModel = new ViewModelProvider(this).get(LteViewModel.class);
+
+
         /* Set Locale Language */
         changeLocale();
 
@@ -297,7 +312,7 @@ public class MainActivity extends AppCompatActivity implements
                 Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
                 // get the actual Fragment from the navigationFragment
                 actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
-
+                actualFragment.setMeasurementListener((MeasurementListener) measurementListener);
 
                 // check dateTime of the last measurement
                 if( checkLastMeasurementDateTime(actualFragment) ) {
@@ -317,6 +332,9 @@ public class MainActivity extends AppCompatActivity implements
                             }
                         } else {
                             // take a new Measurement: call method defined in the fragment loaded
+                            if (actualFragment instanceof LteFragment) {
+                                ((LteFragment) actualFragment).setSignalCapturedFlag(false);
+                            }
                             actualFragment.getSignalStrength();
                         }
 
@@ -819,6 +837,29 @@ public class MainActivity extends AppCompatActivity implements
         }
         return color;
     }
+
+
+    /**
+     * The following three methods are for saving the data of a new measurement to the db
+     */
+    @Override
+    public void onNoiseMeasurement(double averageAmplitude, double latitude, double longitude, Date dateTime) {
+        noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
+        Toast.makeText(getApplicationContext(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onWifiMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
+        wifiViewModel.insertWifiData(new WifiData(signalStrength, latitude, longitude, dateTime));
+        Toast.makeText(getApplicationContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onLteMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
+        lteViewModel.insertLteData(new LteData(signalStrength, latitude, longitude, dateTime));
+        Toast.makeText(getApplicationContext(), getString(R.string.lteMeasurement), Toast.LENGTH_SHORT).show();
+    }
+
 
 
 }
