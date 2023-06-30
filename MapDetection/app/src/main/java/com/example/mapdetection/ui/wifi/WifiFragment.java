@@ -40,6 +40,7 @@ import com.google.android.gms.maps.model.GroundOverlayOptions;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Tile;
+import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
 import java.io.ByteArrayOutputStream;
@@ -56,8 +57,8 @@ public class WifiFragment extends Fragment implements
     private WifiViewModel wifiViewModel;
     private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
-
     private MyTileProvider tileProvider; // My Tile Provider
+    private TileOverlay tileOverlay; // Tile Overlay on the Map
     private Location userLocation;
     private String mgrsCoord;
 
@@ -91,8 +92,13 @@ public class WifiFragment extends Fragment implements
                 Log.d("WIFI LiveData", "Wifi LiveData Changed");
                 Log.d("WIFI Elements Num", String.valueOf(wifiData.size()));
 
-                // todo: to delete
+                // todo: to delete the textView
                 textView.setText(String.valueOf(wifiData.size()) + " wifi data in db");
+
+                if(tileProvider != null) {
+                    applyMyTileProvider();
+                }
+
 
                 // todo: get only the last n values of a specific area
 
@@ -120,20 +126,15 @@ public class WifiFragment extends Fragment implements
     }
 
     /**
-     * Apply the MGRS grid to the map
-     */
-    private void applyMGRSTileOverlay() {
-        MGRSTileProvider tileProvider = MGRSTileProvider.create(requireContext());
-        map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
-    }
-
-    /**
      * Apply MyTileProvider to the map: draw the grid
      */
     private void applyMyTileProvider() {
+        if(tileOverlay != null) {
+            tileOverlay.remove();
+        }
         tileProvider = new MyTileProvider(this.getContext(), myWifiData, getSignalName(), mainActivityInterface);
-        TileOverlayOptions tileOverlay = new TileOverlayOptions().tileProvider(tileProvider);
-        map.addTileOverlay(tileOverlay);
+        TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
+        tileOverlay = map.addTileOverlay(tileOverlayOptions);
     }
 
 

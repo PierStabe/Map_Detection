@@ -15,6 +15,9 @@ import com.google.android.gms.maps.model.Tile;
 import com.google.android.gms.maps.model.TileProvider;
 
 import java.io.ByteArrayOutputStream;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +50,9 @@ public class MyTileProvider implements TileProvider {
         this.tilesList = new HashMap<>();
         this.tileCache = new HashMap<>();
 
+        // Sort data in the dataList, so that the data are in descending order by dateTime val
+        Collections.sort(dataList, DbData.comparator);
+
         /* Scale factor based on density, with a 0.6 multiplier to increase tile generation
          * speed */
         scaleFactor = context.getResources().getDisplayMetrics().density * 0.6f;
@@ -59,6 +65,7 @@ public class MyTileProvider implements TileProvider {
                 borderPaint);
     }
 
+
     /**
      * for each sensor measurement, get the Tile correspondent
      * in tilesList: match every Tile with its measurements (sum of measurements val and number of measurements done)
@@ -66,6 +73,7 @@ public class MyTileProvider implements TileProvider {
     public void splitDataInRange(int zoom, int gridSize) {
 
         for(DbData data : dataList) {
+
             double dataRegistered = data.getVal();
             //Log.d("GET TILE", "Data: " + data.getLat() + ", " + data.getLng() + " Val: " + dataRegistered);
 
@@ -74,15 +82,21 @@ public class MyTileProvider implements TileProvider {
             double convertedLng = inMetersLngCoordinate(data.getLng());
 
             TileDataInfo tileFound = getSubTileByCoordinate(convertedLng, convertedLat, zoom, gridSize);
-            //Log.d("TILE FOUND", "Tile: " + tileFound.getTileX() + ", " + tileFound.getTileY() + ", " + tileFound.getTileZoom());
 
             if(tilesList.containsKey(tileFound)) {
+                /** check how many measurements are saved for this area:
+                 * use only the last X measurements of each area to Color the Map **/
+
                 Double[] tileData = tilesList.get(tileFound);
-                //Log.d("TILE IN LIST", String.valueOf(tileData));
-                tileData[indexSum] += dataRegistered;
-                tileData[indexCount] += 1;
-                tilesList.put(tileFound, tileData);
-                //Log.d("TILE IN LIST UPDATED", String.valueOf(tileData));
+                //Log.d("TILE", "(" + tileFound.getTileX() + ", " + tileFound.getTileY() + ") Zoom: " + tileFound.getTileZoom() + ", Val: " + tileData[indexCount]);
+                // todo: get max val from preferences
+                int maxVal = 2;
+                if(tileData[indexCount] < maxVal) {
+                    tileData[indexSum] += dataRegistered;
+                    tileData[indexCount] += 1;
+                    tilesList.put(tileFound, tileData);
+                }
+
             } else {
                 Double[] tileData = new Double[2];
                 tileData[indexSum] = dataRegistered;
@@ -93,45 +107,6 @@ public class MyTileProvider implements TileProvider {
 
         }
     }
-
-    /*
-    @Override
-    public Tile getTile(int x, int y, int zoom) {
-        Point tileCoordinate = new Point(x, y);
-
-        if (tileCache.containsKey(tileCoordinate)) {
-            Bitmap cachedTile = tileCache.get(tileCoordinate);
-            ByteArrayOutputStream stream = new ByteArrayOutputStream();
-            cachedTile.compress(Bitmap.CompressFormat.PNG, 0, stream);
-            byte[] bitmapData = stream.toByteArray();
-            return new Tile((int) (TILE_SIZE_DP * scaleFactor),
-                    (int) (TILE_SIZE_DP * scaleFactor), bitmapData);
-        } else {
-            Log.d("GET TILE", "draw the new tile");
-
-            splitDataInRange(zoom);
-
-            Bitmap coordTile;
-            int color = Color.TRANSPARENT;
-
-            TileDataInfo actualTile = new TileDataInfo(x, y, zoom);
-            if(tilesList.containsKey(actualTile)) {
-                Double[] dataVal = tilesList.get(actualTile);
-                double averageVal = dataVal[indexSum] / dataVal[indexCount];
-                // convert into color
-                color = mainActivityInterface.splitDataInRange((int) averageVal, signalName);
-            }
-
-            coordTile = drawTileCoordsColor(x, y, zoom, color);
-            tileCache.put(tileCoordinate, coordTile);
-
-            ByteArrayOutputStream stream = new ByteArrayOutputStream();
-            coordTile.compress(Bitmap.CompressFormat.PNG, 0, stream);
-            byte[] bitmapData = stream.toByteArray();
-            return new Tile((int) (TILE_SIZE_DP * scaleFactor),
-                    (int) (TILE_SIZE_DP * scaleFactor), bitmapData);
-        }
-    }*/
 
 
     @Override
@@ -163,7 +138,7 @@ public class MyTileProvider implements TileProvider {
     }
 
 
-
+    // todo: to delete drawTileColor
     public Bitmap drawTileColor(int x, int y, int zoom, int color) {
         // Synchronize copying the bitmap to avoid a race condition in some devices.
         Bitmap copy = null;
@@ -189,7 +164,7 @@ public class MyTileProvider implements TileProvider {
                 TILE_SIZE_DP * scaleFactor * 2 / 3, mTextPaint);
         return copy;
     }
-
+    // todo: to delete drawTileGrid
     public Bitmap drawTileGrid(int x, int y, int zoom, int gridSize, int color) {
         // Synchronize copying the bitmap to avoid a race condition in some devices.
         Bitmap copy = null;
@@ -265,6 +240,7 @@ public class MyTileProvider implements TileProvider {
                     //if the current Tile has measurements, calculate the Average Val of measurements and Get the relative Color
                     if(tilesList.containsKey(actualTile)) {
                         Double[] dataVal = tilesList.get(actualTile);
+                        Log.d("TILE", actualTile + " - num of vals: " + dataVal[indexCount] + " - sum: " + dataVal[indexSum]);
                         double averageVal = dataVal[indexSum] / dataVal[indexCount];
                         // convert into color
                         color = mainActivityInterface.splitDataInRange((int) averageVal, signalName);

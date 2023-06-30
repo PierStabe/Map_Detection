@@ -595,7 +595,7 @@ public class MainActivity extends AppCompatActivity implements
                         }
                         actualLocation = location;
                         notifyFragments();
-                        Log.d("Location", "UPDATING LOCATION INFO: " + location.getLatitude() + " - " + location.getLongitude());
+                        //Log.d("Location", "UPDATING LOCATION INFO: " + location.getLatitude() + " - " + location.getLongitude());
                     }
                 }
             }
@@ -761,6 +761,8 @@ public class MainActivity extends AppCompatActivity implements
 
         int category = -1;
         int color = 0;
+
+        Log.d("DATA", data + "");
 
         // convert data from dB to rangeVal
         switch (signalName) {
