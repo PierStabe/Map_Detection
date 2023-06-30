@@ -31,9 +31,14 @@ import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.WifiData;
+import com.google.android.gms.maps.CameraUpdate;
+import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.GroundOverlayOptions;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Tile;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
@@ -57,6 +62,7 @@ public class WifiFragment extends Fragment implements
     private String mgrsCoord;
 
     private List<WifiData> myWifiData;
+    private boolean isGridDrawn = false;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -102,9 +108,10 @@ public class WifiFragment extends Fragment implements
     @Override
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
-        if (map != null) {
+        if (map != null && !isGridDrawn) {
             applyMyTileProvider();
-            testColorTile();
+            this.isGridDrawn = true;
+
         }
 
     }
@@ -126,25 +133,11 @@ public class WifiFragment extends Fragment implements
      */
     private void applyMyTileProvider() {
         tileProvider = new MyTileProvider(this.getContext(), myWifiData, getSignalName(), mainActivityInterface);
-        map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
+        TileOverlayOptions tileOverlay = new TileOverlayOptions().tileProvider(tileProvider);
+        map.addTileOverlay(tileOverlay);
     }
 
-    private static final int TILE_SIZE_DP = 256;
 
-    public void testColorTile() {
-        Log.d("TEST", "color tile");
-        Tile tile = tileProvider.getTile(4, 2, 3);
-        Bitmap coordTile;
-        int color = Color.RED;
-        coordTile = tileProvider.drawTileCoordsColor(4, 2, 3, color);
-
-        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        coordTile.compress(Bitmap.CompressFormat.PNG, 0, stream);
-        byte[] bitmapData = stream.toByteArray();
-        Tile newTile = new Tile((int) (TILE_SIZE_DP * tileProvider.getScaleFactor()),
-                (int) (TILE_SIZE_DP * tileProvider.getScaleFactor()), bitmapData);
-
-    }
 
 
     /**

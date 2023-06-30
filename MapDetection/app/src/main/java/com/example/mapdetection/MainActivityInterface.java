@@ -7,6 +7,6 @@ import java.util.List;
 public interface MainActivityInterface {
 
     //void splitDataInRange(List<? extends DbData> dataList, String signalName);
-    public int splitDataInRange(int data, String signalName);
+    int splitDataInRange(int data, String signalName);
 
 }

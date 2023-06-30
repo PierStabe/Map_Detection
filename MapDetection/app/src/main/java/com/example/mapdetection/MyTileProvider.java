@@ -65,28 +65,28 @@ public class MyTileProvider implements TileProvider {
 
         for(DbData data : dataList) {
             double dataRegistered = data.getVal();
-            Log.d("GET TILE", "Data: " + data.getLat() + ", " + data.getLng() + " Val: " + dataRegistered);
+            //Log.d("GET TILE", "Data: " + data.getLat() + ", " + data.getLng() + " Val: " + dataRegistered);
 
             // convert geographic coordinates into meters and get (x,y) of the Tile
             double convertedLat = inMetersLatCoordinate(data.getLat());
             double convertedLng = inMetersLngCoordinate(data.getLng());
 
             TileDataInfo tileFound = getTileByCoordinate(convertedLng, convertedLat, zoom);
-            Log.d("TILE FOUND", "Tile: " + tileFound.getTileX() + ", " + tileFound.getTileY() + ", " + tileFound.getTileZoom());
+            //Log.d("TILE FOUND", "Tile: " + tileFound.getTileX() + ", " + tileFound.getTileY() + ", " + tileFound.getTileZoom());
 
             if(tilesList.containsKey(tileFound)) {
                 Double[] tileData = tilesList.get(tileFound);
-                Log.d("TILE IN LIST", String.valueOf(tileData));
+                //Log.d("TILE IN LIST", String.valueOf(tileData));
                 tileData[indexSum] += dataRegistered;
                 tileData[indexCount] += 1;
                 tilesList.put(tileFound, tileData);
-                Log.d("TILE IN LIST UPDATED", String.valueOf(tileData));
+                //Log.d("TILE IN LIST UPDATED", String.valueOf(tileData));
             } else {
                 Double[] tileData = new Double[2];
                 tileData[indexSum] = dataRegistered;
                 tileData[indexCount] = 1.0;
                 tilesList.put(tileFound, tileData);
-                Log.d("TILE", "added to list");
+                //Log.d("TILE", "added to list");
             }
 
         }
@@ -134,22 +134,24 @@ public class MyTileProvider implements TileProvider {
 
     @Override
     public Tile getTile(int x, int y, int zoom) {
-
-        splitDataInRange(zoom);
-
         Bitmap coordTile;
         int color = Color.TRANSPARENT;
 
-        TileDataInfo actualTile = new TileDataInfo(x, y, zoom);
+        // match data and color tiles only for zoom > 5
+        if(zoom > 5) {
+            splitDataInRange(zoom);
 
-        //if the current Tile has measurements, calculate the Average Val of measurements and Get the relative Color
+            TileDataInfo actualTile = new TileDataInfo(x, y, zoom);
 
-        if(tilesList.containsKey(actualTile)) {
-            Double[] dataVal = tilesList.get(actualTile);
-            double averageVal = dataVal[indexSum] / dataVal[indexCount];
-            // convert into color
-            color = mainActivityInterface.splitDataInRange((int) averageVal, signalName);
+            //if the current Tile has measurements, calculate the Average Val of measurements and Get the relative Color
+            if(tilesList.containsKey(actualTile)) {
+                Double[] dataVal = tilesList.get(actualTile);
+                double averageVal = dataVal[indexSum] / dataVal[indexCount];
+                // convert into color
+                color = mainActivityInterface.splitDataInRange((int) averageVal, signalName);
+            }
         }
+
         // draw the Tile
         coordTile = drawTileCoordsColor(x, y, zoom, color);
 
@@ -168,7 +170,7 @@ public class MyTileProvider implements TileProvider {
         synchronized (borderTile) {
             copy = borderTile.copy(android.graphics.Bitmap.Config.ARGB_8888, true);
         }
-        int alpha = 50; // transparency
+        int alpha = 120; // transparency
         Canvas canvas = new Canvas(copy);
         //canvas.drawColor(color);
         if(color != Color.TRANSPARENT) {
@@ -192,9 +194,6 @@ public class MyTileProvider implements TileProvider {
         return scaleFactor;
     }
 
-    public Bitmap getBorderTile() {
-        return borderTile;
-    }
 
     /**
      * Transform the y map meter in y coordinate
