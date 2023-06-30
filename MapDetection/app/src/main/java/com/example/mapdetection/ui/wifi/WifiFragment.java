@@ -96,7 +96,6 @@ public class WifiFragment extends Fragment implements
 
                 // todo: get only the last n values of a specific area
 
-                // todo: split data in range and match colors
 
             }
         });
