@@ -37,9 +37,13 @@ import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.maps.CameraUpdate;
+import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.CameraPosition;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import androidx.activity.result.ActivityResult;
@@ -107,6 +111,7 @@ public class MainActivity extends AppCompatActivity implements
     private LocationRequest locationRequest;
     private static Location actualLocation;
     private boolean isMyLocationEnabled; // Flag for location enablement
+    private boolean firstLocationUpdate = false;
 
     private NoiseViewModel noiseViewModel;
     private WifiViewModel wifiViewModel;
@@ -600,9 +605,14 @@ public class MainActivity extends AppCompatActivity implements
             public void onLocationResult(LocationResult locationResult) {
                 if (locationResult != null) {
                     for (Location location : locationResult.getLocations()) {
+                        if(actualLocation == null) {
+                            firstLocationUpdate = true;
+                        } else {
+                            firstLocationUpdate = false;
+                        }
                         actualLocation = location;
                         notifyFragments();
-                        Log.d("Location", "UPDATING LOCATION INFO: " + location.getLatitude() + " - " + location.getLongitude());
+                        //Log.d("Location", "UPDATING LOCATION INFO: " + location.getLatitude() + " - " + location.getLongitude());
                     }
                 }
             }
@@ -635,9 +645,8 @@ public class MainActivity extends AppCompatActivity implements
         map = googleMap;
         map.getUiSettings().setMyLocationButtonEnabled(true);
         map.setMaxZoomPreference(17.0f);
-        map.setMinZoomPreference(3.0f);
+        map.setMinZoomPreference(1.0f);
         map.setOnMyLocationButtonClickListener(this);
-
 
         // Check if location-permission is already granted, otherwise permission must be requested to user
         Log.d("ONCREATE", "Check Localization Permission");
@@ -648,7 +657,6 @@ public class MainActivity extends AppCompatActivity implements
         else {
             startLocationUpdates();
             map.setMyLocationEnabled(true);
-
         }
     }
 
@@ -658,6 +666,18 @@ public class MainActivity extends AppCompatActivity implements
      * The map must be initialized first in onCreated() and then passed a reference to fragments
      */
     private void notifyFragments() {
+        // if the app is just opened and i got the first update of user position, move the camera to the current user position with zoom=12
+        if(firstLocationUpdate) {
+            CameraPosition cameraPosition = new CameraPosition.Builder()
+                    .target(new LatLng(this.actualLocation.getLatitude(), this.actualLocation.getLongitude()))  // geo coordinates
+                    .zoom(12)  // zoom level
+                    .build();
+
+            CameraUpdate cameraUpdate = CameraUpdateFactory.newCameraPosition(cameraPosition);
+            // move the camera with animation
+            map.animateCamera(cameraUpdate, 2000, null);
+        }
+
         FragmentManager fragmentManager = getSupportFragmentManager();
         Fragment navHostFragment = fragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main);
         if (navHostFragment != null && navHostFragment.getChildFragmentManager() != null) {
@@ -748,59 +768,18 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
-    // TODO: SPLIT IN LEVELS, NOT BEFORE SAVING IN THE DB, BUT WHEN I HAVE TO DRAW THE GRID
-    // todo: questo metodo viene richiamato dai Fragment, per la suddivisione dei dati dei sensori in livelli e individuazione colore
-    // todo: adattare il metodo in modo che restituisca i valori / suddividere i valori in base a Lat Lng... in base alla griglia mgrs
+
     /**
-     * This method get a list of values of a specific signal and
-     * split this values in range and match with a color
+     * This method get a value of a measurement of a specific signal and
+     * split this values in range and match with a color,
+     * return the color
      * **/
-    public void splitDataListInRange(List<? extends DbData> dataList, String signalName) {
-
-        for(DbData data : dataList) {
-            int category = -1;
-
-            // convert data from dB to rangeVal
-            switch (signalName) {
-                case "Wifi": {
-                    category = WifiManager.calculateSignalLevel(data.getVal().intValue(), 5); // levels: 0-4
-                    category += 1; // levels: 1-5
-                    break;
-                }
-                case "LTE": {
-                    category = SensorRange.classifySignalVal(SensorRange.getLteRange(), data.getVal().intValue());
-                    break;
-                }
-                case "Noise": {
-                    category = SensorRange.classifySignalVal(SensorRange.getNoiseRange(), data.getVal().intValue());
-                    break;
-                }
-            }
-
-            // match the rangeVal with color
-            if (category == -1) {
-                Log.e("CATEGORY", "Error while splitting signal data in range");
-            } else {
-                Log.d("DATE TIME", String.valueOf(data.getDateTime()));
-                Log.d("CATEGORY", String.valueOf(category));
-                // match levels with colors
-                String colorName = signalName + "_" + category;
-                // id of the color
-                int resourceId = getResources().getIdentifier(colorName, "color", getApplicationContext().getPackageName());
-                // get the color by the id
-                int color = getResources().getColor(resourceId);
-                // todo: color the grid
-                //text.setTextColor(color);
-            }
-
-        }
-    }
-
-    // return the color
     public int splitDataInRange(int data, String signalName) {
 
         int category = -1;
         int color = 0;
+
+        Log.d("DATA", data + "");
 
         // convert data from dB to rangeVal
         switch (signalName) {
@@ -831,8 +810,6 @@ public class MainActivity extends AppCompatActivity implements
             int resourceId = getResources().getIdentifier(colorName, "color", getApplicationContext().getPackageName());
             // get the color by the id
             color = getResources().getColor(resourceId);
-            // todo: color the grid
-            //text.setTextColor(color);
         }
         return color;
     }

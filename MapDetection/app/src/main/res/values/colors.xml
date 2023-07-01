@@ -10,7 +10,7 @@
 
 
     <!-- Wifi Colors -->
-    <color name="Wifi_1">#FFCC01</color> <!-- Level 1 (the lower) -->
+    <color name="Wifi_1">#FFE57F</color> <!-- Level 1 (the lower) -->
     <color name="Wifi_2">#FEA314</color> <!-- Level 2 -->
     <color name="Wifi_3">#FF6F33</color> <!-- Level 3 -->
     <color name="Wifi_4">#F3393A</color> <!-- Level 4 -->

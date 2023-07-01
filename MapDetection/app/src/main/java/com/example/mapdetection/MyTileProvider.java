@@ -1,11 +1,13 @@
 package com.example.mapdetection;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Point;
+import android.graphics.Rect;
 import android.util.Log;
 
 import com.example.mapdetection.model.entities.DbData;
@@ -14,6 +16,9 @@ import com.google.android.gms.maps.model.Tile;
 import com.google.android.gms.maps.model.TileProvider;
 
 import java.io.ByteArrayOutputStream;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +41,8 @@ public class MyTileProvider implements TileProvider {
     Map<TileDataInfo, Double[]> tilesList;
     int indexSum = 0;
     int indexCount = 1;
+    final int zoomMin = 5;
+    String X_MEASUREMENTS_KEY = MainActivity.getX_MEASUREMENTS_KEY();
 
 
     public MyTileProvider(Context context, List<? extends DbData> dataList, String signalName, MainActivityInterface mainActivityInterface) {
@@ -44,6 +51,9 @@ public class MyTileProvider implements TileProvider {
         this.signalName = signalName;
         this.tilesList = new HashMap<>();
         this.tileCache = new HashMap<>();
+
+        // Sort data in the dataList, so that the data are in descending order by dateTime val
+        Collections.sort(dataList, DbData.comparator);
 
         /* Scale factor based on density, with a 0.6 multiplier to increase tile generation
          * speed */
@@ -57,101 +67,73 @@ public class MyTileProvider implements TileProvider {
                 borderPaint);
     }
 
+
     /**
      * for each sensor measurement, get the Tile correspondent
      * in tilesList: match every Tile with its measurements (sum of measurements val and number of measurements done)
      * */
-    public void splitDataInRange(int zoom) {
+    public void splitDataInRange(int zoom, int gridSize) {
 
         for(DbData data : dataList) {
+
             double dataRegistered = data.getVal();
-            Log.d("GET TILE", "Data: " + data.getLat() + ", " + data.getLng() + " Val: " + dataRegistered);
+            //Log.d("GET TILE", "Data: " + data.getLat() + ", " + data.getLng() + " Val: " + dataRegistered);
 
             // convert geographic coordinates into meters and get (x,y) of the Tile
             double convertedLat = inMetersLatCoordinate(data.getLat());
             double convertedLng = inMetersLngCoordinate(data.getLng());
 
-            TileDataInfo tileFound = getTileByCoordinate(convertedLng, convertedLat, zoom);
-            Log.d("TILE FOUND", "Tile: " + tileFound.getTileX() + ", " + tileFound.getTileY() + ", " + tileFound.getTileZoom());
+            TileDataInfo tileFound = getSubTileByCoordinate(convertedLng, convertedLat, zoom, gridSize);
 
             if(tilesList.containsKey(tileFound)) {
+                /** check how many measurements are saved for this area:
+                 * use only the last X measurements of each area to Color the Map **/
+
                 Double[] tileData = tilesList.get(tileFound);
-                Log.d("TILE IN LIST", String.valueOf(tileData));
-                tileData[indexSum] += dataRegistered;
-                tileData[indexCount] += 1;
-                tilesList.put(tileFound, tileData);
-                Log.d("TILE IN LIST UPDATED", String.valueOf(tileData));
+                //Log.d("TILE", "(" + tileFound.getTileX() + ", " + tileFound.getTileY() + ") Zoom: " + tileFound.getTileZoom() + ", Val: " + tileData[indexCount]);
+
+                // get max val from preferences
+                SharedPreferences sharedPreferences = MainActivity.getSharedPreferences();
+                int maxVal = Integer.parseInt((sharedPreferences.getString(X_MEASUREMENTS_KEY, "5")));
+                //Log.d("PREFERENCES - TILE PROVIDER", "X val: " + maxVal);
+                if(tileData[indexCount] < maxVal) {
+                    tileData[indexSum] += dataRegistered;
+                    tileData[indexCount] += 1;
+                    tilesList.put(tileFound, tileData);
+                }
+
             } else {
                 Double[] tileData = new Double[2];
                 tileData[indexSum] = dataRegistered;
                 tileData[indexCount] = 1.0;
                 tilesList.put(tileFound, tileData);
-                Log.d("TILE", "added to list");
+                Log.d("TILE added to list", tileFound.toString());
             }
 
         }
     }
 
-    /*
-    @Override
-    public Tile getTile(int x, int y, int zoom) {
-        Point tileCoordinate = new Point(x, y);
-
-        if (tileCache.containsKey(tileCoordinate)) {
-            Bitmap cachedTile = tileCache.get(tileCoordinate);
-            ByteArrayOutputStream stream = new ByteArrayOutputStream();
-            cachedTile.compress(Bitmap.CompressFormat.PNG, 0, stream);
-            byte[] bitmapData = stream.toByteArray();
-            return new Tile((int) (TILE_SIZE_DP * scaleFactor),
-                    (int) (TILE_SIZE_DP * scaleFactor), bitmapData);
-        } else {
-            Log.d("GET TILE", "draw the new tile");
-
-            splitDataInRange(zoom);
-
-            Bitmap coordTile;
-            int color = Color.TRANSPARENT;
-
-            TileDataInfo actualTile = new TileDataInfo(x, y, zoom);
-            if(tilesList.containsKey(actualTile)) {
-                Double[] dataVal = tilesList.get(actualTile);
-                double averageVal = dataVal[indexSum] / dataVal[indexCount];
-                // convert into color
-                color = mainActivityInterface.splitDataInRange((int) averageVal, signalName);
-            }
-
-            coordTile = drawTileCoordsColor(x, y, zoom, color);
-            tileCache.put(tileCoordinate, coordTile);
-
-            ByteArrayOutputStream stream = new ByteArrayOutputStream();
-            coordTile.compress(Bitmap.CompressFormat.PNG, 0, stream);
-            byte[] bitmapData = stream.toByteArray();
-            return new Tile((int) (TILE_SIZE_DP * scaleFactor),
-                    (int) (TILE_SIZE_DP * scaleFactor), bitmapData);
-        }
-    }*/
-
 
     @Override
     public Tile getTile(int x, int y, int zoom) {
-
-        splitDataInRange(zoom);
-
-        Bitmap coordTile;
+        Bitmap coordTile = null;
         int color = Color.TRANSPARENT;
+        int gridSize = 4;
 
-        TileDataInfo actualTile = new TileDataInfo(x, y, zoom);
-
-        //if the current Tile has measurements, calculate the Average Val of measurements and Get the relative Color
-
-        if(tilesList.containsKey(actualTile)) {
-            Double[] dataVal = tilesList.get(actualTile);
-            double averageVal = dataVal[indexSum] / dataVal[indexCount];
-            // convert into color
-            color = mainActivityInterface.splitDataInRange((int) averageVal, signalName);
+        // match data and color tiles only for zoom > 5
+        if(zoom > zoomMin) {
+            splitDataInRange(zoom, gridSize);
         }
+
+
         // draw the Tile
-        coordTile = drawTileCoordsColor(x, y, zoom, color);
+        /*if(zoom > 11) {
+            coordTile = drawTileGrid(x, y, zoom, 4, Color.TRANSPARENT);
+        } else {
+            coordTile = drawTileGrid(x, y, zoom, 2, Color.TRANSPARENT);
+        }*/
+        coordTile = drawTileGrid(x, y, zoom, gridSize);
+
 
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         coordTile.compress(Bitmap.CompressFormat.PNG, 0, stream);
@@ -161,14 +143,14 @@ public class MyTileProvider implements TileProvider {
     }
 
 
-
-    public Bitmap drawTileCoordsColor(int x, int y, int zoom, int color) {
+    // todo: to delete drawTileColor
+    public Bitmap drawTileColor(int x, int y, int zoom, int color) {
         // Synchronize copying the bitmap to avoid a race condition in some devices.
         Bitmap copy = null;
         synchronized (borderTile) {
             copy = borderTile.copy(android.graphics.Bitmap.Config.ARGB_8888, true);
         }
-        int alpha = 50; // transparency
+        int alpha = 120; // transparency
         Canvas canvas = new Canvas(copy);
         //canvas.drawColor(color);
         if(color != Color.TRANSPARENT) {
@@ -187,14 +169,120 @@ public class MyTileProvider implements TileProvider {
                 TILE_SIZE_DP * scaleFactor * 2 / 3, mTextPaint);
         return copy;
     }
+    // todo: to delete drawTileGrid
+    public Bitmap drawTileGrid(int x, int y, int zoom, int gridSize, int color) {
+        // Synchronize copying the bitmap to avoid a race condition in some devices.
+        Bitmap copy = null;
+        synchronized (borderTile) {
+            copy = borderTile.copy(Bitmap.Config.ARGB_8888, true);
+        }
+        int alpha = 120; // transparency
+        Canvas canvas = new Canvas(copy);
+        if (color != Color.TRANSPARENT) {
+            canvas.drawARGB(alpha, Color.red(color), Color.green(color), Color.blue(color));
+        }
 
-    public float getScaleFactor() {
-        return scaleFactor;
+        int tileSize = (int) (TILE_SIZE_DP * scaleFactor);
+        int cellSize = tileSize / gridSize;
+        Paint mTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        mTextPaint.setTextAlign(Paint.Align.CENTER);
+        mTextPaint.setTextSize(18 * scaleFactor);
+
+        String zoomLevel = "zoom = " + zoom;
+
+        for (int row = 0; row < gridSize; row++) {
+            for (int col = 0; col < gridSize; col++) {
+                int cellLeft = col * cellSize;
+                int cellTop = row * cellSize;
+                int cellRight = cellLeft + cellSize;
+                int cellBottom = cellTop + cellSize;
+
+                Rect cellRect = new Rect(cellLeft, cellTop, cellRight, cellBottom);
+
+                Paint cellPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                cellPaint.setStyle(Paint.Style.STROKE);
+                cellPaint.setStrokeWidth(1);
+                cellPaint.setColor(Color.BLACK);
+                canvas.drawRect(cellRect, cellPaint);
+
+                String cellCoords = "(" + (x * gridSize + col) + ", " + (y * gridSize + row) + ")";
+                canvas.drawText(cellCoords, cellLeft + cellSize / 2, cellTop + cellSize / 2, mTextPaint);
+                canvas.drawText(zoomLevel, cellLeft + cellSize / 2, cellTop + cellSize * 2 / 3, mTextPaint);
+
+            }
+        }
+        return copy;
     }
 
-    public Bitmap getBorderTile() {
-        return borderTile;
+
+    public Bitmap drawTileGrid(int x, int y, int zoom, int gridSize) {
+        // Synchronize copying the bitmap to avoid a race condition in some devices.
+        Bitmap copy = null;
+        synchronized (borderTile) {
+            copy = borderTile.copy(Bitmap.Config.ARGB_8888, true);
+        }
+        int alpha = 120; // transparency
+        Canvas canvas = new Canvas(copy);
+        int color;
+
+        int tileSize = (int) (TILE_SIZE_DP * scaleFactor);
+        int cellSize = tileSize / gridSize;
+        Paint mTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        mTextPaint.setTextAlign(Paint.Align.CENTER);
+        mTextPaint.setTextSize(18 * scaleFactor);
+
+        // in every Tile, create a Grid [gridSize:gridSize]
+        if(zoom > zoomMin) {
+            for (int row = 0; row < gridSize; row++) {
+                for (int col = 0; col < gridSize; col++) {
+
+                    // (x, y) of the subCell
+                    int xSubCell = x * gridSize + col;
+                    int ySubCell = y * gridSize + row;
+
+                    TileDataInfo actualTile = new TileDataInfo(xSubCell, ySubCell, zoom);
+
+                    //if the current Tile has measurements, calculate the Average Val of measurements and Get the relative Color
+                    if(tilesList.containsKey(actualTile)) {
+                        Double[] dataVal = tilesList.get(actualTile);
+                        Log.d("TILE", actualTile + " - num of vals: " + dataVal[indexCount] + " - sum: " + dataVal[indexSum]);
+                        double averageVal = dataVal[indexSum] / dataVal[indexCount];
+                        // convert into color
+                        color = mainActivityInterface.splitDataInRange((int) averageVal, signalName);
+                    } else {
+                        color = Color.TRANSPARENT;
+                    }
+
+                    // draw the Sub-Rectangle
+                    int cellLeft = col * cellSize;
+                    int cellTop = row * cellSize;
+                    int cellRight = cellLeft + cellSize;
+                    int cellBottom = cellTop + cellSize;
+                    Rect cellRect = new Rect(cellLeft, cellTop, cellRight, cellBottom);
+
+                    Paint cellPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    if(color == Color.TRANSPARENT) {
+                        cellPaint.setStyle(Paint.Style.STROKE);
+                        cellPaint.setColor(Color.GRAY);
+                    } else {
+                        cellPaint.setStyle(Paint.Style.FILL);
+                        cellPaint.setARGB(alpha, Color.red(color), Color.green(color), Color.blue(color));
+                    }
+                    cellPaint.setStrokeWidth(0.5F);
+                    canvas.drawRect(cellRect, cellPaint);
+
+                    String cellCoords = "(" + (x * gridSize + col) + ", " + (y * gridSize + row) + ")";
+                    //canvas.drawText(cellCoords, cellLeft + cellSize / 2, cellTop + cellSize / 2, mTextPaint);
+                    //canvas.drawText(zoomLevel, cellLeft + cellSize / 2, cellTop + cellSize * 2 / 3, mTextPaint);
+
+                }
+            }
+        }
+
+        return copy;
     }
+
+
 
     /**
      * Transform the y map meter in y coordinate
@@ -234,6 +322,18 @@ public class MyTileProvider implements TileProvider {
 
         return new TileDataInfo(tileX, tileY, zoomLevel);
     }
+    public static TileDataInfo getSubTileByCoordinate(double pointX, double pointY, int zoomLevel, int gridSize) {
+        double tileDim = MAP_SIZE / Math.pow(2d, zoomLevel);
+        tileDim = tileDim / gridSize;
+
+        int tileX = (int) ((pointX - TILES_ORIGIN[0]) / tileDim);
+        int tileY = (int) ((TILES_ORIGIN[1] - pointY) / tileDim);
+        //tileX = tileX * gridSize;
+        //tileY = tileY * gridSize;
+
+
+        return new TileDataInfo(tileX, tileY, zoomLevel);
+    }
 
     /**
      * Class that represent a Tile
@@ -260,6 +360,15 @@ public class MyTileProvider implements TileProvider {
 
         public int getTileZoom() {
             return tileZoom;
+        }
+
+        @Override
+        public String toString() {
+            return "TileDataInfo{" +
+                    "tileX=" + tileX +
+                    ", tileY=" + tileY +
+                    ", tileZoom=" + tileZoom +
+                    '}';
         }
 
         @Override

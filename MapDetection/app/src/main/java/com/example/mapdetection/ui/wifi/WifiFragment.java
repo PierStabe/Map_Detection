@@ -34,10 +34,16 @@ import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.WifiData;
+import com.google.android.gms.maps.CameraUpdate;
+import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.GroundOverlayOptions;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Tile;
+import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
 import java.io.ByteArrayOutputStream;
@@ -54,12 +60,12 @@ public class WifiFragment extends Fragment implements
     private WifiViewModel wifiViewModel;
     private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
-
     private MyTileProvider tileProvider; // My Tile Provider
+    private TileOverlay tileOverlay; // Tile Overlay on the Map
     private Location userLocation;
 
     private List<WifiData> myWifiData;
-    private MeasurementListener measurementListener;
+    private boolean isGridDrawn = false;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -88,12 +94,16 @@ public class WifiFragment extends Fragment implements
                 Log.d("WIFI LiveData", "Wifi LiveData Changed");
                 Log.d("WIFI Elements Num", String.valueOf(wifiData.size()));
 
-                // todo: to delete
+                // todo: to delete the textView
                 textView.setText(String.valueOf(wifiData.size()) + " wifi data in db");
+
+                if(tileProvider != null) {
+                    applyMyTileProvider();
+                }
+
 
                 // todo: get only the last n values of a specific area
 
-                // todo: split data in range and match colors
 
             }
         });
@@ -105,8 +115,10 @@ public class WifiFragment extends Fragment implements
     @Override
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
-        if (map != null) {
+        if (map != null && !isGridDrawn) {
             applyMyTileProvider();
+            this.isGridDrawn = true;
+
         }
 
     }
@@ -115,16 +127,19 @@ public class WifiFragment extends Fragment implements
         this.userLocation = location;
     }
 
-
     /**
      * Apply MyTileProvider to the map: draw the grid
      */
     private void applyMyTileProvider() {
+        if(tileOverlay != null) {
+            tileOverlay.remove();
+        }
         tileProvider = new MyTileProvider(this.getContext(), myWifiData, getSignalName(), mainActivityInterface);
-        map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
+        TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
+        tileOverlay = map.addTileOverlay(tileOverlayOptions);
     }
 
-    private static final int TILE_SIZE_DP = 256;
+
 
 
     /**
