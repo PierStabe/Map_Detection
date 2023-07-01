@@ -48,10 +48,10 @@ public class WifiFragment extends Fragment implements
     private GoogleMap map;
     private MyTileProvider tileProvider; // My Tile Provider
     private TileOverlay tileOverlay; // Tile Overlay on the Map
+    private boolean isGridDrawn = false;
     private Location userLocation;
 
     private List<WifiData> myWifiData;
-    private boolean isGridDrawn = false;
     private MeasurementListener measurementListener;
 
     @Override
@@ -78,19 +78,13 @@ public class WifiFragment extends Fragment implements
             @Override
             public void onChanged(List<WifiData> wifiData) {
                 myWifiData = wifiData;
-                Log.d("WIFI LiveData", "Wifi LiveData Changed");
-                Log.d("WIFI Elements Num", String.valueOf(wifiData.size()));
 
-                // todo: to delete the textView
                 textView.setText(String.valueOf(wifiData.size()) + " wifi data in db");
 
+                // when a new Measurement is done, update the Tile Provider Overlay
                 if(tileProvider != null) {
                     applyMyTileProvider();
                 }
-
-
-                // todo: get only the last n values of a specific area
-
 
             }
         });
@@ -233,6 +227,9 @@ public class WifiFragment extends Fragment implements
 
     @Override
     public void onDestroyView() {
+        if(tileOverlay != null) {
+            tileOverlay.remove();
+        }
         super.onDestroyView();
         binding = null;
     }

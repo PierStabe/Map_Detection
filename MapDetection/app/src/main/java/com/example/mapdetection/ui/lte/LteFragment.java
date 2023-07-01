@@ -23,12 +23,15 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.MeasurementListener;
+import com.example.mapdetection.MyTileProvider;
 import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
 import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.TileOverlay;
+import com.google.android.gms.maps.model.TileOverlayOptions;
 
 import java.util.Date;
 import java.util.List;
@@ -39,7 +42,9 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     private LteViewModel lteViewModel;
     private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
-
+    private MyTileProvider tileProvider; // My Tile Provider
+    private TileOverlay tileOverlay; // Tile Overlay on the Map
+    private boolean isGridDrawn = false;
     private Location userLocation;
 
     private List<LteData> myLteData;
@@ -80,12 +85,15 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             @Override
             public void onChanged(List<LteData> lteData) {
                 myLteData = lteData;
-                Log.d("LTE LiveData", "Lte LiveData Changed");
-                Log.d("LTE Elements Num", String.valueOf(lteData.size()));
+
                 textView.setText(String.valueOf(lteData.size()) + " lte data in db");
-                for(LteData data : lteData) {
-                    Log.d("LTE Element", "lat: " + data.getLat() + " long: " + data.getLng());
+
+                // when a new Measurement is done, update the Tile Provider Overlay
+                if(tileProvider != null) {
+                    applyMyTileProvider();
                 }
+
+
             }
         });
 
@@ -96,8 +104,9 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     @Override
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
-        if (map != null) {
-
+        if (map != null && !isGridDrawn) {
+            applyMyTileProvider();
+            this.isGridDrawn = true;
         }
     }
 
@@ -106,6 +115,17 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         this.userLocation = location;
     }
 
+    /**
+     * Apply MyTileProvider to the map: draw the grid
+     */
+    private void applyMyTileProvider() {
+        if(tileOverlay != null) {
+            tileOverlay.remove();
+        }
+        tileProvider = new MyTileProvider(this.getContext(), myLteData, getSignalName(), mainActivityInterface);
+        TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
+        tileOverlay = map.addTileOverlay(tileOverlayOptions);
+    }
 
     /**
      * Set the Listener to notify UiThread when new measurement data are taken
@@ -129,7 +149,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         TelephonyManager telephonyManager = (TelephonyManager) super.getContext().getSystemService(Context.TELEPHONY_SERVICE);
 
         // Creation of an HandlerThread to take a new measurement
-        HandlerThread handlerThread = new HandlerThread("NoiseMeasurementThread");
+        HandlerThread handlerThread = new HandlerThread("LteMeasurementThread");
         handlerThread.start();
 
         // Creation of an handler associated to HandlerThread
@@ -186,6 +206,9 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
     @Override
     public void onDestroyView() {
+        if(tileOverlay != null) {
+            tileOverlay.remove();
+        }
         super.onDestroyView();
         binding = null;
     }
