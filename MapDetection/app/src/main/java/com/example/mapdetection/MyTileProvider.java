@@ -1,6 +1,7 @@
 package com.example.mapdetection;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -41,6 +42,7 @@ public class MyTileProvider implements TileProvider {
     int indexSum = 0;
     int indexCount = 1;
     final int zoomMin = 5;
+    String X_MEASUREMENTS_KEY = MainActivity.getX_MEASUREMENTS_KEY();
 
 
     public MyTileProvider(Context context, List<? extends DbData> dataList, String signalName, MainActivityInterface mainActivityInterface) {
@@ -89,8 +91,11 @@ public class MyTileProvider implements TileProvider {
 
                 Double[] tileData = tilesList.get(tileFound);
                 //Log.d("TILE", "(" + tileFound.getTileX() + ", " + tileFound.getTileY() + ") Zoom: " + tileFound.getTileZoom() + ", Val: " + tileData[indexCount]);
-                // todo: get max val from preferences
-                int maxVal = 2;
+
+                // get max val from preferences
+                SharedPreferences sharedPreferences = MainActivity.getSharedPreferences();
+                int maxVal = Integer.parseInt((sharedPreferences.getString(X_MEASUREMENTS_KEY, "5")));
+                //Log.d("PREFERENCES - TILE PROVIDER", "X val: " + maxVal);
                 if(tileData[indexCount] < maxVal) {
                     tileData[indexSum] += dataRegistered;
                     tileData[indexCount] += 1;
