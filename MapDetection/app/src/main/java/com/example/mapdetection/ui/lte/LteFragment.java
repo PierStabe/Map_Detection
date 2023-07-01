@@ -6,8 +6,9 @@ import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.telephony.PhoneStateListener;
-import android.telephony.SignalStrength;
+import android.telephony.CellInfo;
+import android.telephony.CellInfoLte;
+import android.telephony.CellSignalStrength;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -44,17 +45,6 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
     private List<LteData> myLteData;
     private MeasurementListener measurementListener;
-
-    /*
-    The PhoneStateListener object, used to capture the lte signal level, notifies every change of
-    the signal level constantly. This variable is a flag to capture the signal only the first time
-     */
-    private boolean isSignalCaptured = false;
-
-
-    // Getter and Setter for the flag (see onclick, new measurement method in Main Activity)
-    public boolean getSignalCapturedFlag() { return isSignalCaptured; }
-    public void setSignalCapturedFlag(boolean newVal) { isSignalCaptured = newVal; }
 
 
     @Override
@@ -122,9 +112,6 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     @Override
     @SuppressLint("MissingPermission")
     public void getSignalStrength() {
-        if (isSignalCaptured) {
-            return; // Signal already captured
-        }
 
         TelephonyManager telephonyManager = (TelephonyManager) super.getContext().getSystemService(Context.TELEPHONY_SERVICE);
 
@@ -146,23 +133,19 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                 Log.d("ACTUAL DATETIME", String.valueOf(date));
 
                 if (telephonyManager != null) {
-                    telephonyManager.listen(new PhoneStateListener() {
-                        @Override
-                        public void onSignalStrengthsChanged(SignalStrength signalStrength) {
-                            super.onSignalStrengthsChanged(signalStrength);
-                            if (!isSignalCaptured) {
-                                Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm()));
+                    List<CellInfo> cellInfoList = telephonyManager.getAllCellInfo();
+                    if (cellInfoList != null && !cellInfoList.isEmpty()) {
+                        CellInfo cellInfo = cellInfoList.get(0);
+                        if (cellInfo instanceof CellInfoLte) {
+                            CellSignalStrength signalStrength = ((CellInfoLte) cellInfo).getCellSignalStrength();
+                            Log.d("LTE dBm", String.valueOf(signalStrength.getDbm())); // decibel-milli watt (dBm)
 
-                                // SAVE THE NEW MEASUREMENT IN DB (from a method in the main activity. We can't save data in db from a different thread but only in the UiThread)
-                                if (measurementListener != null) {
-                                    measurementListener.onLteMeasurement((double) signalStrength.getEvdoDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date);
-                                }
-
-                                isSignalCaptured = true; // change flag value, signal captured
-                                telephonyManager.listen(null, PhoneStateListener.LISTEN_NONE); // Deregister the listener to stop listening for signal changes
+                            // SAVE THE NEW MEASUREMENT IN DB (from a method in the main activity. We can't save data in db from a different thread but only in the UiThread)
+                            if (measurementListener != null) {
+                                measurementListener.onLteMeasurement((double) signalStrength.getDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date);
                             }
                         }
-                    }, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
+                    }
                 }
             }
         });
