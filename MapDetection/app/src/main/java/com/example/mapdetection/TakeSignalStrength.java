@@ -1,6 +1,10 @@
 package com.example.mapdetection;
 
+import android.location.Location;
+
 import com.example.mapdetection.model.entities.DbData;
+
+import java.util.Date;
 
 /**
  * Interface implemented by the Fragments: WifiFragment, LteFragment, NoiseFragment
@@ -8,7 +12,7 @@ import com.example.mapdetection.model.entities.DbData;
 public interface TakeSignalStrength {
     void getSignalStrength();
     String getSignalName();
-    DbData getLastData();
+    Date getLastDate(Location currentLocation);
 
     void setMeasurementListener(MeasurementListener listener);
 }

@@ -318,13 +318,14 @@ public class MainActivity extends AppCompatActivity implements
                 actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
                 actualFragment.setMeasurementListener((MeasurementListener) measurementListener);
 
-                // check dateTime of the last measurement
-                if( checkLastMeasurementDateTime(actualFragment) ) {
-                    btnMeasurementClicked = true;
-                    // Check if location-permission is already granted, otherwise permission must be requested to user
-                    if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                        requestAccessFineLocationPermission();
-                    } else {
+                // Check if location-permission is already granted, otherwise permission must be requested to user
+                if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    requestAccessFineLocationPermission();
+                } else {
+                    // check dateTime of the last measurement
+                    if( checkLastMeasurementDateTime(actualFragment) ) {
+                        btnMeasurementClicked = true;
+
                         // check if it is the Noise Fragment, if yes check also Audio Permission
                         if (actualFragment.getSignalName().equals(getString(R.string.title_noise))) {
                             // Check if audio-permission is already granted
@@ -341,6 +342,7 @@ public class MainActivity extends AppCompatActivity implements
 
                     }
                 }
+
             }
         });
 
@@ -748,10 +750,11 @@ public class MainActivity extends AppCompatActivity implements
      * Check if the user can take a new measurement, check the INTERVAL of time passed from the last measurement
      * of this signal in that area
      * **/
-    // TODO: add check on the area
     public boolean checkLastMeasurementDateTime(TakeSignalStrength actualFragment) {
+        //Log.d("CHECK LAST MEASUREMENT", "ACTUAL LOCATION: " + actualLocation);
+
         // check if there are not other measurements
-        if(actualFragment.getLastData() == null) {
+        if(actualFragment.getLastDate(actualLocation) == null) {
             return true;
         }
 
@@ -759,14 +762,14 @@ public class MainActivity extends AppCompatActivity implements
         String n_val = sharedPreferences.getString(N_INTERVAL_KEY, "5");
         Log.d("N INTERVAL", n_val);
 
-        DbData lastData = actualFragment.getLastData();
-        Log.d("LAST DATA DATETIME", String.valueOf(lastData.getDateTime()));
+        Date lastDate = actualFragment.getLastDate(actualLocation);
+        Log.d("LAST DATA DATETIME", String.valueOf(lastDate));
 
         Date actualDateTime = getActualDateTime();
 
         // check dates differs of at least n_val Minutes
         Calendar calendar1 = Calendar.getInstance();
-        calendar1.setTime(lastData.getDateTime());
+        calendar1.setTime(lastDate);
 
         Calendar calendar2 = Calendar.getInstance();
         calendar2.setTime(actualDateTime);

@@ -33,7 +33,7 @@
     <string name="measurementsIntervalDescr">Each measurement in the same area will be taken at least N minutes after the previous one</string>
     <string name="messageMeasurementsInterval">Interval setted: </string>
     <string name="newMeasurement">Take a measurement</string>
-    <string name="newMeasurementMess">The location permission is required to take a new measurement.\nDo you want to grant location permission?</string>
+    <string name="newMeasurementMess">The location permission is required to take a new measurement. Do you want to grant location permission?</string>
 
     <string name="wifiDisabled">Wifi is disabled.\nTurn on the Wifi in system settings to take a new measurement</string>
     <string name="wifiNotAvailable">Wifi signal is not available. Try later</string>
@@ -57,7 +57,7 @@
     <string name="permissionGranted">Now you can take new measurements!</string>
     <string name="permissionDenied">App permission denied. Go to settings</string>
 
-    <string name="waitingInterval">Measurements must be taken at least N minutes apart.\nCheck the settings</string>
+    <string name="waitingInterval">Measurements must be taken at least N minutes apart. Check the settings</string>
 
     <string name="backgroundMeasurement">Background measurements</string>
     <string name="backgroundMeasurementDescr">Set automatic measurements and choose their frequency</string>

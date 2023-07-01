@@ -226,9 +226,13 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
 
     @Override
-    public DbData getLastData() {
-        if(myNoiseData.size() > 0) {
-            return myNoiseData.get(0);
+    public Date getLastDate(Location currentLocation) {
+        if(myNoiseData.size() > 0 && currentLocation != null){
+
+            // find the last WifiData of the area of currentLocation
+            Date lastData = MyTileProvider.getLastDateOfTile(currentLocation, (int) map.getCameraPosition().zoom);
+
+            return lastData;
         }
         return null;
     }

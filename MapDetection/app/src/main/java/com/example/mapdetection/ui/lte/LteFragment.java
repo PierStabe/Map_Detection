@@ -180,9 +180,13 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
 
     @Override
-    public DbData getLastData() {
-        if(myLteData.size() > 0 ) {
-            return myLteData.get(0);
+    public Date getLastDate(Location currentLocation) {
+        if(myLteData.size() > 0 && currentLocation != null){
+
+            // find the last WifiData of the area of currentLocation
+            Date lastData = MyTileProvider.getLastDateOfTile(currentLocation, (int) map.getCameraPosition().zoom);
+
+            return lastData;
         }
         return null;
     }
