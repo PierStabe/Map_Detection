@@ -22,12 +22,15 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.MeasurementListener;
+import com.example.mapdetection.MyTileProvider;
 import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentNoiseBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.TileOverlay;
+import com.google.android.gms.maps.model.TileOverlayOptions;
 
 import java.util.Date;
 import java.util.List;
@@ -43,11 +46,14 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private double averageAmplitude = 0;
     private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
-
+    private MyTileProvider tileProvider; // My Tile Provider
+    private TileOverlay tileOverlay; // Tile Overlay on the Map
+    private boolean isGridDrawn = false;
     private Location userLocation;
 
     private List<NoiseData> myNoiseData;
     private MeasurementListener measurementListener;
+    boolean isXChanged = false;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -72,11 +78,12 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             @Override
             public void onChanged(List<NoiseData> noiseData) {
                 myNoiseData = noiseData;
-                Log.d("NOISE LiveData", "Noise LiveData Changed");
-                Log.d("NOISE Elements Num", String.valueOf(noiseData.size()));
+
                 textView.setText(String.valueOf(noiseData.size()) + " noise data in db");
-                for(NoiseData data : noiseData) {
-                    Log.d("NOISE Element", "lat: " + data.getLat() + " long: " + data.getLng());
+
+                // when a new Measurement is done, update the Tile Provider Overlay
+                if(tileProvider != null) {
+                    applyMyTileProvider();
                 }
             }
         });
@@ -88,8 +95,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     @Override
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
-        if (map != null) {
-
+        if (map != null && !isGridDrawn) {
+            applyMyTileProvider();
+            this.isGridDrawn = true;
         }
     }
 
@@ -98,6 +106,18 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         this.userLocation = location;
     }
 
+
+    /**
+     * Apply MyTileProvider to the map: draw the grid
+     */
+    private void applyMyTileProvider() {
+        if(tileOverlay != null) {
+            tileOverlay.remove();
+        }
+        tileProvider = new MyTileProvider(this.getContext(), myNoiseData, getSignalName(), mainActivityInterface);
+        TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
+        tileOverlay = map.addTileOverlay(tileOverlayOptions);
+    }
 
     /**
      * Set the Listener to notify UiThread when new measurement data are taken
@@ -216,7 +236,24 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     @Override
     public void onDestroyView() {
+        if(tileOverlay != null) {
+            tileOverlay.remove();
+        }
         super.onDestroyView();
         binding = null;
+    }
+
+    @Override
+    public void onResume() {
+        if(isXChanged) {
+            Log.d("ON RESUME", "recreate grid");
+            isXChanged = false;
+            applyMyTileProvider();
+        }
+        super.onResume();
+    }
+
+    public void isXChanged(boolean b) {
+        this.isXChanged = b;
     }
 }

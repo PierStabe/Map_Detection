@@ -189,6 +189,13 @@ public class MainActivity extends AppCompatActivity implements
                                 recreate();
                             }
 
+                            if (result.getData().getExtras().getString("Xval") != null) {
+                                // a new X val has been set
+                                Log.d("EXTRAS", "X val changed");
+                                // recreate grid on fragments
+                                notifyFragmentsNewXVal();
+                            }
+
                             if (result.getData().getExtras().getString("location") != null) {
                                 // location permission is changed
                                 Log.d("EXTRAS", "location permission is changed");
@@ -675,6 +682,26 @@ public class MainActivity extends AppCompatActivity implements
                     if (fragment instanceof WifiFragment) { ((WifiFragment) fragment).setUserLocation(actualLocation); }
                     else if (fragment instanceof NoiseFragment) { ((NoiseFragment) fragment).setUserLocation(actualLocation); }
                     else { ((LteFragment) fragment).setUserLocation(actualLocation); }
+                }
+            }
+        }
+    }
+
+    /**
+     * Notify Fragments if the User changed the X val in Settings,
+     * so the fragments recreate the grid and use the last X val for every area
+     */
+    private void notifyFragmentsNewXVal() {
+        // if the user change the val of the parameter X, draw a new grid in the fragments
+
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        Fragment navHostFragment = fragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main);
+        if (navHostFragment != null && navHostFragment.getChildFragmentManager() != null) {
+            for (Fragment fragment : navHostFragment.getChildFragmentManager().getFragments()) {
+                if (fragment instanceof OnMapReadyListener) {
+                    if (fragment instanceof WifiFragment) { ((WifiFragment) fragment).isXChanged(true); }
+                    else if (fragment instanceof NoiseFragment) { ((NoiseFragment) fragment).isXChanged(true); }
+                    else { ((LteFragment) fragment).isXChanged(true); }
                 }
             }
         }
