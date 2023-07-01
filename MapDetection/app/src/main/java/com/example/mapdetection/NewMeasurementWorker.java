@@ -564,6 +564,8 @@ public class NewMeasurementWorker extends Worker {
         else {
             Log.d("WORKER", "APP IN BACKGROUND, new noise measurement");
 
+            newNoiseMeasurementTaken = true;
+
             if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
                 Log.d("WORKER", "FOREGROUND_SERVICE Permission granted");
 

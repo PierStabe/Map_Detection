@@ -184,7 +184,7 @@ public class MyForegroundService extends Service {
                 .setContentText(getString(R.string.automaticNoiseRelevament))
                 .setContentIntent(pendingIntent)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(false);
+                .setAutoCancel(true);
 
         Log.d("SERVICE", "Notification build");
 

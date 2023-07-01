@@ -73,9 +73,13 @@ public abstract class MyRoomDb extends RoomDatabase {
                 String formattedDate = dateFormat.format(date);
                 String formattedTime = timeFormat.format(date);
 
-                WifiData test = new WifiData(3.0, 44.7649351, 10.6812772, date);
+                WifiData test1 = new WifiData(-100.0, 44.698993, 10.629686, date);
+                WifiData test2 = new WifiData(-80.0, 44.7631, 10.5971, date);
+                WifiData test3 = new WifiData(-90.0, 44.7639, 10.6744, date);
                 // testing an insert of WifiData
-                wifiDao.insertWifiData(test);
+                wifiDao.insertWifiData(test1);
+                wifiDao.insertWifiData(test2);
+                wifiDao.insertWifiData(test3);
             });
         }
     };

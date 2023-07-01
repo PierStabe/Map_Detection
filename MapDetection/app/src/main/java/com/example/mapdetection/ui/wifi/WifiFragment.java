@@ -3,6 +3,8 @@ package com.example.mapdetection.ui.wifi;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.location.Location;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
@@ -22,17 +24,26 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
+import com.example.mapdetection.MyTileProvider;
 import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.WifiData;
+import com.google.android.gms.maps.CameraUpdate;
+import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.GroundOverlayOptions;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
+import com.google.android.gms.maps.model.Tile;
+import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
+import java.io.ByteArrayOutputStream;
 import java.util.Date;
 import java.util.List;
 
@@ -46,12 +57,13 @@ public class WifiFragment extends Fragment implements
     private WifiViewModel wifiViewModel;
     private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
-
-    private MGRSTileProvider tileProvider; // MGRS tile provider
+    private MyTileProvider tileProvider; // My Tile Provider
+    private TileOverlay tileOverlay; // Tile Overlay on the Map
     private Location userLocation;
     private String mgrsCoord;
 
     private List<WifiData> myWifiData;
+    private boolean isGridDrawn = false;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -80,13 +92,16 @@ public class WifiFragment extends Fragment implements
                 Log.d("WIFI LiveData", "Wifi LiveData Changed");
                 Log.d("WIFI Elements Num", String.valueOf(wifiData.size()));
 
-                // todo: to delete
+                // todo: to delete the textView
                 textView.setText(String.valueOf(wifiData.size()) + " wifi data in db");
+
+                if(tileProvider != null) {
+                    applyMyTileProvider();
+                }
+
 
                 // todo: get only the last n values of a specific area
 
-                // todo: split data in range and match colors
-                mainActivityInterface.splitDataInRange(wifiData, getSignalName());
 
             }
         });
@@ -98,23 +113,31 @@ public class WifiFragment extends Fragment implements
     @Override
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
-        if (map != null)
-            applyMGRSTileOverlay();
-    }
+        if (map != null && !isGridDrawn) {
+            applyMyTileProvider();
+            this.isGridDrawn = true;
 
+        }
+
+    }
 
     public void setUserLocation(Location location) {
         this.userLocation = location;
     }
 
-
     /**
-     * Apply the MGRS grid to the map
+     * Apply MyTileProvider to the map: draw the grid
      */
-    private void applyMGRSTileOverlay() {
-        tileProvider = MGRSTileProvider.create(requireContext());
-        map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
+    private void applyMyTileProvider() {
+        if(tileOverlay != null) {
+            tileOverlay.remove();
+        }
+        tileProvider = new MyTileProvider(this.getContext(), myWifiData, getSignalName(), mainActivityInterface);
+        TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
+        tileOverlay = map.addTileOverlay(tileOverlayOptions);
     }
+
+
 
 
     /**
@@ -125,11 +148,15 @@ public class WifiFragment extends Fragment implements
             double userLatitude = userLocation.getLatitude();
             double userLongitude = userLocation.getLongitude();
 
+            /*
+
             LatLng latLng = new LatLng(userLatitude, userLongitude);
             MGRS mgrs = tileProvider.getMGRS(latLng);
             mgrsCoord = mgrs.coordinate() + "   Lat: " + userLatitude + "   Long: " + userLongitude;
             Toast.makeText(WifiFragment.super.getContext(), mgrsCoord, Toast.LENGTH_LONG).show();
             Log.d("MGRS:", mgrsCoord);
+
+             */
         }
         else {
             Toast.makeText(WifiFragment.super.getContext(), "Position NULL", Toast.LENGTH_LONG).show();
@@ -153,7 +180,7 @@ public class WifiFragment extends Fragment implements
         if (wifiManager != null) {
             if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a Toast message invites the user to activate it
 
-                manageUserCurrentTile(); // Get mgrs coordinates
+                //manageUserCurrentTile(); // Get mgrs coordinates
 
                 List<ScanResult> wifiResultsList = wifiManager.getScanResults();
                 double max = 1;
