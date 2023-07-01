@@ -113,20 +113,21 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         });
 
 
-        /**
+
         // Associate Listener to Measurements Num Preference
         getPreferenceManager().findPreference(X_MEASUREMENTS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             // if the Measurements Num is changed
             @Override
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
 
-                // Toast Alert with the new settings
-                //Toast.makeText(SettingsFragment.super.getContext(), SettingsFragment.super.getContext().getString(R.string.messageMeasurementsNum) + newValue.toString(), Toast.LENGTH_LONG).show();
+                // set Extra Data in the Intent Result
+                SettingsFragment.super.getActivity().getIntent().putExtra("Xval", newValue.toString());
 
                 return true;
             }
         });
 
+        /**
         // associate Listener to Measurements Interval Preference
         getPreferenceManager().findPreference(N_INTERVAL_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             // if the Measurements Num is changed

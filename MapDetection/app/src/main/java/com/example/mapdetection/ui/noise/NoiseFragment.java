@@ -53,6 +53,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     private List<NoiseData> myNoiseData;
     private MeasurementListener measurementListener;
+    boolean isXChanged = false;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -240,5 +241,19 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         }
         super.onDestroyView();
         binding = null;
+    }
+
+    @Override
+    public void onResume() {
+        if(isXChanged) {
+            Log.d("ON RESUME", "recreate grid");
+            isXChanged = false;
+            applyMyTileProvider();
+        }
+        super.onResume();
+    }
+
+    public void isXChanged(boolean b) {
+        this.isXChanged = b;
     }
 }

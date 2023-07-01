@@ -54,6 +54,8 @@ public class WifiFragment extends Fragment implements
     private List<WifiData> myWifiData;
     private MeasurementListener measurementListener;
 
+    boolean isXChanged = false;
+
     @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
@@ -224,6 +226,15 @@ public class WifiFragment extends Fragment implements
         return null;
     }
 
+    @Override
+    public void onResume() {
+        if(isXChanged) {
+            Log.d("ON RESUME", "recreate grid");
+            isXChanged = false;
+            applyMyTileProvider();
+        }
+        super.onResume();
+    }
 
     @Override
     public void onDestroyView() {
@@ -232,5 +243,9 @@ public class WifiFragment extends Fragment implements
         }
         super.onDestroyView();
         binding = null;
+    }
+
+    public void isXChanged(boolean b) {
+        this.isXChanged = b;
     }
 }

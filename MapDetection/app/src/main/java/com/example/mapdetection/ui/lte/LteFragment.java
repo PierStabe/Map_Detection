@@ -49,6 +49,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
     private List<LteData> myLteData;
     private MeasurementListener measurementListener;
+    boolean isXChanged = false;
 
     /*
     The PhoneStateListener object, used to capture the lte signal level, notifies every change of
@@ -211,5 +212,19 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         }
         super.onDestroyView();
         binding = null;
+    }
+
+    @Override
+    public void onResume() {
+        if(isXChanged) {
+            Log.d("ON RESUME", "recreate grid");
+            isXChanged = false;
+            applyMyTileProvider();
+        }
+        super.onResume();
+    }
+
+    public void isXChanged(boolean b) {
+        this.isXChanged = b;
     }
 }
