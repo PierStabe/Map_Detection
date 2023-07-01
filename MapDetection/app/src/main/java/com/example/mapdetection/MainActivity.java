@@ -329,9 +329,6 @@ public class MainActivity extends AppCompatActivity implements
                             }
                         } else {
                             // take a new Measurement: call method defined in the fragment loaded
-                            if (actualFragment instanceof LteFragment) {
-                                ((LteFragment) actualFragment).setSignalCapturedFlag(false);
-                            }
                             actualFragment.getSignalStrength();
                         }
 
