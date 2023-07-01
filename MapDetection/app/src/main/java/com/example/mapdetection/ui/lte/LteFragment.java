@@ -3,13 +3,9 @@ package com.example.mapdetection.ui.lte;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.location.Location;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.telephony.CellInfo;
-import android.telephony.CellInfoLte;
-import android.telephony.CellSignalStrength;
 import android.telephony.PhoneStateListener;
 import android.telephony.SignalStrength;
 import android.telephony.TelephonyManager;
@@ -18,7 +14,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -29,28 +24,14 @@ import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.MeasurementListener;
 import com.example.mapdetection.OnMapReadyListener;
-import com.example.mapdetection.R;
-import com.example.mapdetection.SensorRange;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
-import com.example.mapdetection.model.entities.NoiseData;
-import com.example.mapdetection.model.entities.WifiData;
+import com.google.android.gms.maps.GoogleMap;
 
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
-
-import com.example.mapdetection.ui.noise.NoiseFragment;
-import com.example.mapdetection.ui.wifi.WifiFragment;
-import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.TileOverlayOptions;
-
-import mil.nga.mgrs.MGRS;
-import mil.nga.mgrs.tile.MGRSTileProvider;
 
 public class LteFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
 
@@ -70,9 +51,11 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
      */
     private boolean isSignalCaptured = false;
 
+
     // Getter and Setter for the flag (see onclick, new measurement method in Main Activity)
     public boolean getSignalCapturedFlag() { return isSignalCaptured; }
     public void setSignalCapturedFlag(boolean newVal) { isSignalCaptured = newVal; }
+
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -114,7 +97,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
         if (map != null) {
-            //applyMGRSTileOverlay();
+
         }
     }
 
@@ -131,6 +114,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     public void setMeasurementListener(MeasurementListener listener) {
         measurementListener = listener;
     }
+
 
     /**
      * This method allows to obtain the average wifi signal strength value around the device

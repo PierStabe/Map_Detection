@@ -11,14 +11,11 @@ import android.graphics.Rect;
 import android.util.Log;
 
 import com.example.mapdetection.model.entities.DbData;
-import com.example.mapdetection.model.entities.WifiData;
 import com.google.android.gms.maps.model.Tile;
 import com.google.android.gms.maps.model.TileProvider;
 
 import java.io.ByteArrayOutputStream;
 import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -109,7 +106,6 @@ public class MyTileProvider implements TileProvider {
                 tilesList.put(tileFound, tileData);
                 Log.d("TILE added to list", tileFound.toString());
             }
-
         }
     }
 
@@ -283,7 +279,6 @@ public class MyTileProvider implements TileProvider {
     }
 
 
-
     /**
      * Transform the y map meter in y coordinate
      *
@@ -296,6 +291,8 @@ public class MyTileProvider implements TileProvider {
         }
         return (Math.log(Math.tan((90d + latitude) * Math.PI / 360d)) / (Math.PI / 180d)) * ORIGIN_SHIFT / 180d;
     }
+
+
     /**
      * Transform the x map meter in x cordinate
      *
@@ -305,6 +302,7 @@ public class MyTileProvider implements TileProvider {
     public static double inMetersLngCoordinate(double longitude) {
         return longitude * ORIGIN_SHIFT / 180.0;
     }
+
 
     /**
      * Get the Tile from x and y coordinates
@@ -322,6 +320,8 @@ public class MyTileProvider implements TileProvider {
 
         return new TileDataInfo(tileX, tileY, zoomLevel);
     }
+
+
     public static TileDataInfo getSubTileByCoordinate(double pointX, double pointY, int zoomLevel, int gridSize) {
         double tileDim = MAP_SIZE / Math.pow(2d, zoomLevel);
         tileDim = tileDim / gridSize;
@@ -334,6 +334,7 @@ public class MyTileProvider implements TileProvider {
 
         return new TileDataInfo(tileX, tileY, zoomLevel);
     }
+
 
     /**
      * Class that represent a Tile
@@ -362,6 +363,7 @@ public class MyTileProvider implements TileProvider {
             return tileZoom;
         }
 
+
         @Override
         public String toString() {
             return "TileDataInfo{" +
@@ -371,6 +373,7 @@ public class MyTileProvider implements TileProvider {
                     '}';
         }
 
+
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
@@ -378,6 +381,7 @@ public class MyTileProvider implements TileProvider {
             TileDataInfo that = (TileDataInfo) o;
             return tileX == that.tileX && tileY == that.tileY && tileZoom == that.tileZoom;
         }
+
 
         @Override
         public int hashCode() {

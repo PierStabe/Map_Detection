@@ -13,7 +13,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -24,22 +23,14 @@ import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.MeasurementListener;
 import com.example.mapdetection.OnMapReadyListener;
-import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentNoiseBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.NoiseData;
+import com.google.android.gms.maps.GoogleMap;
 
 import java.util.Date;
 import java.util.List;
-
-import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.TileOverlay;
-import com.google.android.gms.maps.model.TileOverlayOptions;
-
-import mil.nga.mgrs.MGRS;
-import mil.nga.mgrs.tile.MGRSTileProvider;
 
 public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
 
@@ -98,7 +89,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
         if (map != null) {
-            //applyMGRSTileOverlay();
+
         }
     }
 
@@ -228,5 +219,4 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         super.onDestroyView();
         binding = null;
     }
-
 }

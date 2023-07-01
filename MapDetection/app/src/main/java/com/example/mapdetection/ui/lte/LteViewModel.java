@@ -7,7 +7,6 @@ import androidx.lifecycle.LiveData;
 
 import com.example.mapdetection.model.MyDbProvider;
 import com.example.mapdetection.model.entities.LteData;
-import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.List;
 

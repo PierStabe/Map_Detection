@@ -20,32 +20,6 @@ import android.view.View;
 import android.view.Window;
 import android.widget.Toast;
 
-import com.example.mapdetection.model.MyDbProvider;
-import com.example.mapdetection.model.entities.DbData;
-import com.example.mapdetection.model.entities.LteData;
-import com.example.mapdetection.model.entities.NoiseData;
-import com.example.mapdetection.model.entities.WifiData;
-import com.example.mapdetection.ui.lte.LteFragment;
-import com.example.mapdetection.ui.lte.LteViewModel;
-import com.example.mapdetection.ui.noise.NoiseFragment;
-import com.example.mapdetection.ui.noise.NoiseViewModel;
-import com.example.mapdetection.ui.settings.SettingsActivity;
-import com.example.mapdetection.ui.wifi.WifiFragment;
-import com.example.mapdetection.ui.wifi.WifiViewModel;
-import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationCallback;
-import com.google.android.gms.location.LocationRequest;
-import com.google.android.gms.location.LocationResult;
-import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.maps.CameraUpdate;
-import com.google.android.gms.maps.CameraUpdateFactory;
-import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.OnMapReadyCallback;
-import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.CameraPosition;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
-
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -71,12 +45,34 @@ import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
-
+import com.example.mapdetection.model.entities.DbData;
+import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.NoiseData;
+import com.example.mapdetection.model.entities.WifiData;
+import com.example.mapdetection.ui.lte.LteFragment;
+import com.example.mapdetection.ui.lte.LteViewModel;
+import com.example.mapdetection.ui.noise.NoiseFragment;
+import com.example.mapdetection.ui.noise.NoiseViewModel;
+import com.example.mapdetection.ui.settings.SettingsActivity;
+import com.example.mapdetection.ui.wifi.WifiFragment;
+import com.example.mapdetection.ui.wifi.WifiViewModel;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.maps.CameraUpdate;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.CameraPosition;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
@@ -164,7 +160,6 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
-
     public static GoogleMap getMap() { return map; }
 
     public static Location getActualLocation() {
@@ -202,7 +197,6 @@ public class MainActivity extends AppCompatActivity implements
                                     Log.d("EXTRAS", "Background Location Permission Removed");
                                     stopWorkRequest(true);
                                 }
-
                             }
 
                             if (result.getData().getExtras().getString("back_freq") != null) {
@@ -236,8 +230,6 @@ public class MainActivity extends AppCompatActivity implements
                                     createNewWorkRequest(Integer.parseInt((sharedPreferences.getString(BACK_FREQUENCY_KEY, "1"))));
                                 }
                             }
-
-
                         }
                     } else {
                         Log.d("onActivityResult", "!! RESULT NOT OK !!");
@@ -376,6 +368,7 @@ public class MainActivity extends AppCompatActivity implements
         getResources().updateConfiguration(config, getResources().getDisplayMetrics());
     }
 
+
     /**
      * create Notification Channel, if not exists
      */
@@ -439,6 +432,7 @@ public class MainActivity extends AppCompatActivity implements
                 });
     }
 
+
     /**
      * WorkManager for Background Measurements:
      * stop the existing WorkRequest
@@ -457,7 +451,6 @@ public class MainActivity extends AppCompatActivity implements
         WorkManager.getInstance(getApplicationContext()).cancelUniqueWork(uniqueWorkName);
 
     }
-
 
 
     public static Date getActualDateTime() {
@@ -558,8 +551,6 @@ public class MainActivity extends AppCompatActivity implements
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, RECORD_AUDIO_PERMISSION_CODE);
         }
     }
-
-
 
 
     @Override
@@ -699,6 +690,7 @@ public class MainActivity extends AppCompatActivity implements
                 || (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED) ;
     }
 
+
     private boolean checkBackgroundLocationPermission() {
         return (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
@@ -715,6 +707,7 @@ public class MainActivity extends AppCompatActivity implements
         return false;
     }
 
+
     /**
      * This method allows to update UI based on Location permission changes.
      * It checks if location permission are enabled or not and sets the enabling of the localization
@@ -725,7 +718,6 @@ public class MainActivity extends AppCompatActivity implements
         if (map != null)
             map.setMyLocationEnabled(isMyLocationEnabled);
     }
-
 
 
     /**
@@ -766,7 +758,6 @@ public class MainActivity extends AppCompatActivity implements
             return false;
         }
     }
-
 
 
     /**
@@ -824,18 +815,18 @@ public class MainActivity extends AppCompatActivity implements
         Toast.makeText(getApplicationContext(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
     }
 
+
     @Override
     public void onWifiMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
         wifiViewModel.insertWifiData(new WifiData(signalStrength, latitude, longitude, dateTime));
         Toast.makeText(getApplicationContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
     }
 
+
     @Override
     public void onLteMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
         lteViewModel.insertLteData(new LteData(signalStrength, latitude, longitude, dateTime));
         Toast.makeText(getApplicationContext(), getString(R.string.lteMeasurement), Toast.LENGTH_SHORT).show();
     }
-
-
 
 }

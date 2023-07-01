@@ -1,12 +1,8 @@
 package com.example.mapdetection;
 
-import android.net.wifi.WifiManager;
 import android.util.Log;
 
-import com.example.mapdetection.model.entities.DbData;
-
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**

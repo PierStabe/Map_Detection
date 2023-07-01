@@ -3,8 +3,6 @@ package com.example.mapdetection.ui.wifi;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.location.Location;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
@@ -16,7 +14,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -34,24 +31,13 @@ import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentWifiBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.WifiData;
-import com.google.android.gms.maps.CameraUpdate;
-import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
-import com.google.android.gms.maps.model.BitmapDescriptorFactory;
-import com.google.android.gms.maps.model.GroundOverlayOptions;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.LatLngBounds;
-import com.google.android.gms.maps.model.Tile;
 import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
-import java.io.ByteArrayOutputStream;
 import java.util.Date;
 import java.util.List;
-
-import mil.nga.mgrs.MGRS;
-import mil.nga.mgrs.tile.MGRSTileProvider;
 
 public class WifiFragment extends Fragment implements
         TakeSignalStrength, OnMapReadyListener, OnMapReadyCallback {
@@ -66,6 +52,7 @@ public class WifiFragment extends Fragment implements
 
     private List<WifiData> myWifiData;
     private boolean isGridDrawn = false;
+    private MeasurementListener measurementListener;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -118,9 +105,7 @@ public class WifiFragment extends Fragment implements
         if (map != null && !isGridDrawn) {
             applyMyTileProvider();
             this.isGridDrawn = true;
-
         }
-
     }
 
     public void setUserLocation(Location location) {
@@ -140,8 +125,6 @@ public class WifiFragment extends Fragment implements
     }
 
 
-
-
     /**
      * Set the Listener to notify UiThread when new measurement data are taken
      */
@@ -149,6 +132,7 @@ public class WifiFragment extends Fragment implements
     public void setMeasurementListener(MeasurementListener listener) {
         measurementListener = listener;
     }
+
 
     /**
      * This method allows to obtain the average wifi signal strength value around the device
@@ -216,7 +200,6 @@ public class WifiFragment extends Fragment implements
         AlertDialog.Builder builder = new AlertDialog.Builder(super.getContext());
         builder.setTitle(title);
         builder.setMessage(message).setCancelable(false);
-
 
         // Cancel Btn
         builder.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {

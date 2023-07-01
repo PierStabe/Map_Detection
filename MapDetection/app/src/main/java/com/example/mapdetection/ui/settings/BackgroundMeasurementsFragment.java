@@ -12,9 +12,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
@@ -167,6 +165,7 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
         return (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
 
+
     private boolean checkAudioPermission() {
         return (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
     }
@@ -183,6 +182,7 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
         Toast.makeText(super.getContext(), getString(R.string.locationPermissionToast), Toast.LENGTH_SHORT).show();
     }
 
+
     private void openSystemSettingsForNoise() {
         Intent settingsIntent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         Uri uri = Uri.fromParts("package", "com.example.mapdetection", null);
@@ -190,8 +190,6 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
         startActivityForResult(settingsIntent, MainActivity.getRECORD_AUDIO_PERMISSION_CODE());
         Toast.makeText(super.getContext(), getString(R.string.locationAndAudioPermissionToast), Toast.LENGTH_SHORT).show();
     }
-
-
 
 
     /**
@@ -217,8 +215,5 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
 
         }
     }
-
-
-
 
 }

@@ -18,7 +18,6 @@ import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
 
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -49,8 +48,6 @@ public abstract class MyRoomDb extends RoomDatabase {
     static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(nTHREADS);
 
 
-
-
     // callback executed when db is created the first time
     private static Callback myRoomDbCallback = new Callback() {
 
@@ -73,6 +70,7 @@ public abstract class MyRoomDb extends RoomDatabase {
                 String formattedDate = dateFormat.format(date);
                 String formattedTime = timeFormat.format(date);
 
+                /*
                 WifiData test1 = new WifiData(-100.0, 44.698993, 10.629686, date);
                 WifiData test2 = new WifiData(-80.0, 44.7631, 10.5971, date);
                 WifiData test3 = new WifiData(-90.0, 44.7639, 10.6744, date);
@@ -80,10 +78,10 @@ public abstract class MyRoomDb extends RoomDatabase {
                 wifiDao.insertWifiData(test1);
                 wifiDao.insertWifiData(test2);
                 wifiDao.insertWifiData(test3);
+                 */
             });
         }
     };
-
 
 
     // executed every time it is taken the db istance, so every time the app starts
@@ -99,7 +97,6 @@ public abstract class MyRoomDb extends RoomDatabase {
         }
         return INSTANCE;
     }
-
 
 }
 

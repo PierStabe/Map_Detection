@@ -1,6 +1,5 @@
 package com.example.mapdetection.ui.settings;
 
-
 import static android.app.Activity.RESULT_OK;
 
 import android.Manifest;
@@ -177,7 +176,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
         });
 
-
     }
 
 
@@ -281,7 +279,5 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             ActivityCompat.requestPermissions(super.getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, MainActivity.getPOST_NOTIFICATIONS_PERMISSION_CODE());
         }
     }
-
-
 
 }

@@ -146,7 +146,6 @@ public class MyForegroundService extends Service {
     }
 
 
-
     private Notification createNotification() {
 
         // Create the notification channel
@@ -192,6 +191,5 @@ public class MyForegroundService extends Service {
             Log.d("SERVICE", "mediaRecorder released");
         }
     }
-
 
 }
