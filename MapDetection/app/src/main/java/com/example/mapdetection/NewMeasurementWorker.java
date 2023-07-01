@@ -19,6 +19,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
 import android.telephony.CellInfo;
 import android.telephony.CellInfoLte;
@@ -85,12 +86,20 @@ public class NewMeasurementWorker extends Worker {
     private Location currentLocation = null;
     private Date currentDate = null;
 
+    /*
+    The PhoneStateListener object, used to capture the lte signal level, notifies every change of
+    the signal level constantly. This variable is a flag to capture the signal only the first time. See constructor
+     */
+    private boolean isSignalCaptured;
+
+
     public NewMeasurementWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
         myLifecycleHandler = (MyLifecycleHandler) context.getApplicationContext();
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
         Application application = (Application) context.getApplicationContext();
         myDbProvider = new MyDbProvider(application);
+        isSignalCaptured = false;
     }
 
     @SuppressLint("MissingPermission")
@@ -132,12 +141,14 @@ public class NewMeasurementWorker extends Worker {
             } else {
                 newWifiMeasurementTaken = true;
             }
+            /*
             if(isLteEnabled) {
                 Log.d("WORKER", "LTE SETTINGS ENABLED");
                 lteMeasurement(isAppInForeground, notifications);
             } else {
                 newLteMeasurementTaken = true;
             }
+             */
             if(isNoiseEnabled) {
                 Log.d("WORKER", "NOISE SETTINGS ENABLED");
                 if(audio) {
@@ -177,8 +188,7 @@ public class NewMeasurementWorker extends Worker {
             currentDate = null;
 
         }
-        else
-        {
+        else {
             Log.d("WORKER", "LOCATION DISABLED, I can't take a new Measurement");
 
             if(notifications) {
@@ -193,10 +203,6 @@ public class NewMeasurementWorker extends Worker {
                 }
             }
         }
-
-
-
-
         return Result.success();
     }
 
@@ -205,14 +211,15 @@ public class NewMeasurementWorker extends Worker {
         return (ActivityCompat.checkSelfPermission(super.getApplicationContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
 
+
     private boolean checkAudioPermission() {
         return (ActivityCompat.checkSelfPermission(super.getApplicationContext(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
     }
 
+
     @SuppressLint("MissingPermission")
     public void getCurrentLocation() {
         Log.d("WORKER", "GET LOCATION...");
-
 
         try {
             Task<Location> locationTask = fusedLocationClient.getLastLocation();
@@ -267,6 +274,7 @@ public class NewMeasurementWorker extends Worker {
 
     }
 
+
     public void getActualDateTime() {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
         SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
@@ -275,6 +283,7 @@ public class NewMeasurementWorker extends Worker {
         String formattedTime = timeFormat.format(date);
         currentDate = date;
     }
+
 
     public void sendNotificationInForeground(String notificationTitle, String notificationText) {
         // send the notification with a Intent
@@ -288,6 +297,7 @@ public class NewMeasurementWorker extends Worker {
         sendNotification.putExtras(extras);
         getApplicationContext().startService(sendNotification);
     }
+
 
     @SuppressLint("MissingPermission")
     public void buildAndSendNotification( String title, String text ) {
@@ -306,17 +316,15 @@ public class NewMeasurementWorker extends Worker {
     }
 
 
-
     /**
      * Take a new Wifi Measurement
      * **/
     @SuppressLint("MissingPermission")
     public void wifiMeasurement(boolean isAppInForeground, boolean notifications) {
         WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-        if (wifiManager != null) {
+        if (wifiManager != null) { // Checks if wifi signal is available
 
-            if (wifiManager.isWifiEnabled())
-            {
+            if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a notification invites the user to activate it
 
                 wifiManager.startScan();
                 List<ScanResult> wifiResultsList = wifiManager.getScanResults();
@@ -333,38 +341,35 @@ public class NewMeasurementWorker extends Worker {
                         scanResult.level: negative val (near 0, higher strength)
                          */
 
-                    if(scanResult.level > max || max == 1) {
+                    if (scanResult.level > max || max == 1) {
                         max = scanResult.level;
                     }
                 }
-                if(max == 1) {
+                if (max == 1) {
                     Log.e("WIFI Error", "No result from WifiManager");
                 } else {
                     Log.d("WIFI Max Signal", String.valueOf(max));
                 }
 
 
-                while(currentLocation==null || currentDate==null) {
+                while (currentLocation == null || currentDate == null) {
                     //Log.d("WORKER", "waiting fot location updates...");
                 }
 
                 try {
                     myDbProvider.insertWifiData(new WifiData(max, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
                     Log.d("WORKER", "Wifi Measurement saved");
-                }
-                catch (Exception e){
+                } catch (Exception e) {
                     Log.e("WORKER", "Wifi Measurement NOT saved");
                 }
 
                 newWifiMeasurementTaken = true;
-            }
-            else
-            {
+            } else { // Wifi is not enabled on the device, notification
                 error = true;
                 newWifiMeasurementTaken = true;
-                if(notifications) {
+                if (notifications) {
                     Log.d("WORKER", "Notifications Enabled!");
-                    if(isAppInForeground) {
+                    if (isAppInForeground) {
                         Log.d("WORKER", "App in foreground!");
                         String notificationTitle = this.getApplicationContext().getString(R.string.notificationTitle);
                         String notificationText = this.getApplicationContext().getString(R.string.wifiDisabled);
@@ -375,13 +380,13 @@ public class NewMeasurementWorker extends Worker {
                     }
                 }
             }
-        } else
-        {
+
+        } else { // Wifi signal not available, notification
             error = true;
             newWifiMeasurementTaken = true;
-            if(notifications) {
+            if (notifications) {
                 Log.d("WORKER", "Notifications Enabled!");
-                if(isAppInForeground) {
+                if (isAppInForeground) {
                     Log.d("WORKER", "App in foreground!");
                     String notificationTitle = this.getApplicationContext().getString(R.string.notificationTitle);
                     String notificationText = this.getApplicationContext().getString(R.string.wifiNotAvailable);
@@ -394,49 +399,28 @@ public class NewMeasurementWorker extends Worker {
         }
     }
 
+
     /**
      * Take a new Lte Measurement
      * **/
     @SuppressLint("MissingPermission")
     public void lteMeasurement(boolean isAppInForeground, boolean notifications) {
+
+        if (isSignalCaptured) {
+            return; // Signal already captured
+        }
+
         TelephonyManager telephonyManager = (TelephonyManager) super.getApplicationContext().getSystemService(Context.TELEPHONY_SERVICE);
         if (telephonyManager != null) {
-
-            // Check if API version >= 31 (Android 12) because PhoneStateListener is deprecated
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                CellInfo cellInfo = telephonyManager.getAllCellInfo().get(0);
-                if (cellInfo instanceof CellInfoLte) {
-                    CellSignalStrength signalStrength = ((CellInfoLte) cellInfo).getCellSignalStrength();
-                    //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
-                    Log.d("LTE dBm", String.valueOf(signalStrength.getDbm())); // decibel-milli watt (dBm)
-
-                    // SAVE THE NEW MEASUREMENT IN DB
-                    while(currentLocation==null || currentDate==null) {
-                        //Log.d("WORKER", "waiting fot location updates...");
-                    }
-
-                    try {
-                        myDbProvider.insertLteData(new LteData((double) signalStrength.getDbm(), currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
-                        Log.d("WORKER", "Measurement saved");
-                    }
-                    catch (Exception e){
-                        Log.e("WORKER", "Measurement NOT saved");
-                    }
-
-                    newLteMeasurementTaken = true;
-                }
-            }
-            // Else if API version < 31
-            else {
-                telephonyManager.listen(new PhoneStateListener() { // listen() register a new obj PhoneStateListener
-                    @Override
-                    public void onSignalStrengthsChanged(SignalStrength signalStrength) {
-                        super.onSignalStrengthsChanged(signalStrength);
-                        //Log.d("LTE", String.valueOf(signalStrength.getLevel()));
-                        Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm())); // decibel-milli watt (dBm)
+            telephonyManager.listen(new PhoneStateListener() {
+                @Override
+                public void onSignalStrengthsChanged(SignalStrength signalStrength) {
+                    super.onSignalStrengthsChanged(signalStrength);
+                    if (!isSignalCaptured) {
+                        Log.d("LTE dBm", String.valueOf(signalStrength.getEvdoDbm()));
 
                         // SAVE THE NEW MEASUREMENT IN DB
-                        while(currentLocation==null || currentDate==null) {
+                        while (currentLocation == null || currentDate == null) {
                             //Log.d("WORKER", "waiting fot location updates...");
                         }
 
@@ -449,13 +433,14 @@ public class NewMeasurementWorker extends Worker {
                         }
 
                         newLteMeasurementTaken = true;
-
+                        isSignalCaptured = true; // change flag value, signal captured
+                        telephonyManager.listen(null, PhoneStateListener.LISTEN_NONE); // Deregister the listener to stop listening for signal changes
                     }
-                    // signalStrength.getLevel() allows you to listen for changes in the LTE signal strength of your device thanks to the following constant
-                }, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
-            }
+                }
+            }, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
+        }
 
-        } else {
+        else {
             error = true;
             newLteMeasurementTaken = true;
             if(notifications) {
@@ -480,7 +465,7 @@ public class NewMeasurementWorker extends Worker {
     @SuppressLint("MissingPermission")
     public void noiseMeasurement(boolean isAppInForeground, boolean notifications) {
 
-        if(isAppInForeground) {
+        if (isAppInForeground) { // Else we need a ForegroundService
             Log.d("WORKER", "APP IN FOREGROUND, new noise measurement");
             mediaRecorder = new MediaRecorder();
             mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
@@ -502,13 +487,12 @@ public class NewMeasurementWorker extends Worker {
                 Log.d("WORKER", "mediaRecorder NOT started");
             }
 
-            // Every half a second execute a noise registration to get noise average in the duration of the registration
             /**
-             * i worker di Android non sono eseguiti sul thread principale dell'applicazione e non hanno un ciclo di loop associato come quello presente nel thread principale (che avvia automaticamente il looper).
-             *
-             * Per risolvere questo problema, puoi utilizzare un'altra classe di timer che non richiede l'uso di un Looper, ad esempio Handler con il metodo postDelayed().
-             * **/
-
+             * Android workers aren't executed in the main thread and they have not a loop cycle associated
+             * To solve this problem, we use another Timer class which doesn't need a Looper,
+             * We use Handler and its postDelayed() method
+             */
+            // Every half a second execute a noise registration to get noise average in the duration of the registration
             handler = new Handler(Looper.getMainLooper());
             runnable = new Runnable() {
                 @Override
@@ -522,7 +506,7 @@ public class NewMeasurementWorker extends Worker {
                     }
                     Log.d("WORKER", "NOISE: " + String.valueOf(amplitudeDb));
 
-                    // Controlla se il tempo è scaduto
+                    // Checks if time is ended
                     if (timeLeftInMillisecond <= 0) {
                         // Calculate the noise average level
                         averageAmplitude /= RegCount;
@@ -541,7 +525,6 @@ public class NewMeasurementWorker extends Worker {
                         }
 
                         newNoiseMeasurementTaken = true;
-
 
                         // Reset values
                         mediaRecorder.stop();
@@ -579,13 +562,6 @@ public class NewMeasurementWorker extends Worker {
             } else {
                 Log.d("WORKER", "FOREGROUND_SERVICE Permission Not granted");
             }
-
-
         }
-
-
     }
-
-
-
 }

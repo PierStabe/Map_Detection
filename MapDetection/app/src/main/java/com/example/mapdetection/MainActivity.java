@@ -409,12 +409,12 @@ public class MainActivity extends AppCompatActivity implements
         } else {
             timeUnit = TimeUnit.HOURS;
         }
+
         // PeriodicWorkRequest: schedule work, every n-freq timeUnit, with 10-minutes tolerance
         PeriodicWorkRequest measurementsWorkRequest = new PeriodicWorkRequest.Builder(NewMeasurementWorker.class,
                 freq, timeUnit,
                 10, TimeUnit.MINUTES)
                 .build();
-
 
         // enqueue the WorkRequest to the WorkManager
         WorkManager.getInstance(getApplicationContext()).enqueueUniquePeriodicWork(uniqueWorkName, ExistingPeriodicWorkPolicy.KEEP, measurementsWorkRequest);
@@ -432,7 +432,6 @@ public class MainActivity extends AppCompatActivity implements
                         }
                     }
                 });
-
     }
 
     /**
