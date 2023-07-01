@@ -6,6 +6,8 @@ import android.location.Location;
 import android.media.MediaRecorder;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,6 +22,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
+import com.example.mapdetection.MeasurementListener;
 import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
@@ -50,11 +53,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private MainActivityInterface mainActivityInterface;
     private GoogleMap map;
 
-    private MGRSTileProvider tileProvider; // MGRS tile provider
     private Location userLocation;
-    private String mgrsCoord;
 
     private List<NoiseData> myNoiseData;
+    private MeasurementListener measurementListener;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -95,8 +97,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     @Override
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
-        if (map != null)
-            applyMGRSTileOverlay();
+        if (map != null) {
+            //applyMGRSTileOverlay();
+        }
     }
 
 
@@ -106,32 +109,11 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
 
     /**
-     * Apply the MGRS grid to the map
+     * Set the Listener to notify UiThread when new measurement data are taken
      */
-    private void applyMGRSTileOverlay() {
-        tileProvider = MGRSTileProvider.create(requireContext());
-        TileOverlay tileOverlay = map.addTileOverlay(new TileOverlayOptions().tileProvider(tileProvider));
-    }
-
-
-    /**
-     * Allows to get tile id to managed it
-     */
-    public void manageUserCurrentTile() {
-        if (userLocation != null) {
-            double userLatitude = userLocation.getLatitude();
-            double userLongitude = userLocation.getLongitude();
-
-            LatLng latLng = new LatLng(userLatitude, userLongitude);
-            MGRS mgrs = tileProvider.getMGRS(latLng);
-            mgrsCoord = mgrs.coordinate() + "   Lat: " + userLatitude + "   Long: " + userLongitude;
-            Toast.makeText(NoiseFragment.super.getContext(), mgrsCoord, Toast.LENGTH_LONG).show();
-            Log.d("MGRS:", mgrsCoord);
-        }
-        else {
-            Toast.makeText(NoiseFragment.super.getContext(), "Position NULL", Toast.LENGTH_LONG).show();
-            Log.d("MGRS:", "Position NULL");
-        }
+    @Override
+    public void setMeasurementListener(MeasurementListener listener) {
+        measurementListener = listener;
     }
 
 
@@ -149,66 +131,79 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
         if (mediaRecorder == null) {
 
-            manageUserCurrentTile(); // Get mgrs coordinates
+            // Creation of an HandlerThread to take a new measurement
+            HandlerThread handlerThread = new HandlerThread("NoiseMeasurementThread");
+            handlerThread.start();
 
-            mediaRecorder = new MediaRecorder();
-            mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
-            mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
-            mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
+            // Creation of an handler associated to HandlerThread
+            Handler handler = new Handler(handlerThread.getLooper());
 
-            // getExternalCacheDir() returns the path of the external cache directory of this app. In this directory are stored temporary files
-            String fileName = getActivity().getExternalCacheDir().getAbsolutePath() + "/testAudio.3gp";
-            mediaRecorder.setOutputFile(fileName);
-
-            try {
-                mediaRecorder.prepare();
-                mediaRecorder.start();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-
-            // Every half a second execute a noise registration to get noise average in the duration of the registration
-            CountDownTimer timer = new CountDownTimer(timeLeftInMillisecond, 500) {
+            // Execution of the code in this other thread
+            handler.post(new Runnable() {
                 @Override
-                public void onTick(long millisUntilFinished) {
-                    timeLeftInMillisecond = millisUntilFinished;
+                public void run() {
 
-                    int amplitude = mediaRecorder.getMaxAmplitude();
-                    double amplitudeDb = 20 * Math.log10((double) Math.abs(amplitude));
-                                /*
-                                getMaxAmplitude() returns a value between +-32768
-                                20 * Math.log10((double) Math.abs(amplitude)) is the formula for the SPL = Sound Pressure Level
-                                Note that mobile phone mics are not so good and these can measure the maximum of 90dB
-                                So this algorithm will not produce actual dB(SPL) but only an approximation
-                                 */
+                    mediaRecorder = new MediaRecorder();
+                    mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+                    mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
+                    mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
 
-                    if (amplitude != 0) { // getMaxAmplitude() returns 0 the first time
-                        averageAmplitude += amplitudeDb;
-                        RegCount++;
+                    // getExternalCacheDir() returns the path of the external cache directory of this app. In this directory are stored temporary files
+                    String fileName = getActivity().getExternalCacheDir().getAbsolutePath() + "/testAudio.3gp";
+                    mediaRecorder.setOutputFile(fileName);
+
+                    try {
+                        mediaRecorder.prepare();
+                        mediaRecorder.start();
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
-                    Log.d("NOISE", String.valueOf(amplitudeDb));
+
+
+                    // Every half a second execute a noise registration to get noise average in the duration of the registration
+                    CountDownTimer timer = new CountDownTimer(timeLeftInMillisecond, 500) {
+                        @Override
+                        public void onTick(long millisUntilFinished) {
+                            timeLeftInMillisecond = millisUntilFinished;
+
+                            int amplitude = mediaRecorder.getMaxAmplitude();
+                            double amplitudeDb = 20 * Math.log10((double) Math.abs(amplitude));
+                            /*
+                             getMaxAmplitude() returns a value between +-32768
+                             20 * Math.log10((double) Math.abs(amplitude)) is the formula for the SPL = Sound Pressure Level
+                             Note that mobile phone mics are not so good and these can measure the maximum of 90dB
+                             So this algorithm will not produce actual dB(SPL) but only an approximation
+                            */
+
+                            if (amplitude != 0) { // getMaxAmplitude() returns 0 the first time
+                                averageAmplitude += amplitudeDb;
+                                RegCount++;
+                            }
+                            Log.d("NOISE", String.valueOf(amplitudeDb));
+                        }
+
+                        @Override
+                        public void onFinish() {
+                            // Calculate the noise average level
+                            averageAmplitude /= RegCount;
+                            Log.d("NOISE", "Avarage: " + Math.round(averageAmplitude));
+
+                            // SAVE THE NEW MEASUREMENT IN DB (from a method in the main activity. We can't save data in db from a different thread but only in the UiThread)
+                            if (measurementListener != null) {
+                                measurementListener.onNoiseMeasurement(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date);
+                            }
+
+                            // Reset values for a new future registration
+                            mediaRecorder.stop();
+                            mediaRecorder.release();
+                            mediaRecorder = null;
+                            averageAmplitude = 0;
+                            RegCount = 0;
+                            timeLeftInMillisecond = 4000;
+                        }
+                    }.start();
                 }
-
-                @Override
-                public void onFinish() {
-                    // Calculate the noise average level
-                    averageAmplitude /= RegCount;
-                    Log.d("NOISE", "Avarage: " + Math.round(averageAmplitude));
-
-                    // SAVE THE NEW MEASUREMENT IN DB
-                    noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date));
-
-                    // Reset values for a new future registration
-                    mediaRecorder.stop();
-                    mediaRecorder.release();
-                    mediaRecorder = null;
-                    averageAmplitude = 0;
-                    RegCount = 0;
-                    timeLeftInMillisecond = 4000;
-                }
-            }.start();
-
-            Toast.makeText(super.getContext(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
+            });
         }
     }
 
@@ -218,6 +213,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         return "Noise";
     }
 
+
     @Override
     public DbData getLastData() {
         if(myNoiseData.size() > 0) {
@@ -226,11 +222,11 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         return null;
     }
 
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
     }
-
 
 }

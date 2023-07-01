@@ -9,6 +9,8 @@ import android.location.Location;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,6 +26,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
+import com.example.mapdetection.MeasurementListener;
 import com.example.mapdetection.MyTileProvider;
 import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.R;
@@ -60,7 +63,6 @@ public class WifiFragment extends Fragment implements
     private MyTileProvider tileProvider; // My Tile Provider
     private TileOverlay tileOverlay; // Tile Overlay on the Map
     private Location userLocation;
-    private String mgrsCoord;
 
     private List<WifiData> myWifiData;
     private boolean isGridDrawn = false;
@@ -141,29 +143,12 @@ public class WifiFragment extends Fragment implements
 
 
     /**
-     * Allows to get tile id to managed it
+     * Set the Listener to notify UiThread when new measurement data are taken
      */
-    public void manageUserCurrentTile() {
-        if (userLocation != null) {
-            double userLatitude = userLocation.getLatitude();
-            double userLongitude = userLocation.getLongitude();
-
-            /*
-
-            LatLng latLng = new LatLng(userLatitude, userLongitude);
-            MGRS mgrs = tileProvider.getMGRS(latLng);
-            mgrsCoord = mgrs.coordinate() + "   Lat: " + userLatitude + "   Long: " + userLongitude;
-            Toast.makeText(WifiFragment.super.getContext(), mgrsCoord, Toast.LENGTH_LONG).show();
-            Log.d("MGRS:", mgrsCoord);
-
-             */
-        }
-        else {
-            Toast.makeText(WifiFragment.super.getContext(), "Position NULL", Toast.LENGTH_LONG).show();
-            Log.d("MGRS:", "Position NULL");
-        }
+    @Override
+    public void setMeasurementListener(MeasurementListener listener) {
+        measurementListener = listener;
     }
-
 
     /**
      * This method allows to obtain the average wifi signal strength value around the device
@@ -177,34 +162,46 @@ public class WifiFragment extends Fragment implements
         Log.d("ACTUAL DATETIME", String.valueOf(date));
 
         WifiManager wifiManager = (WifiManager) super.getContext().getSystemService(Context.WIFI_SERVICE);
-        if (wifiManager != null) {
+        if (wifiManager != null) { // Checks if wifi signal is available
             if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a Toast message invites the user to activate it
 
-                //manageUserCurrentTile(); // Get mgrs coordinates
+                // Creation of an HandlerThread to take a new measurement
+                HandlerThread handlerThread = new HandlerThread("WifiMeasurementThread");
+                handlerThread.start();
 
-                List<ScanResult> wifiResultsList = wifiManager.getScanResults();
-                double max = 1;
+                // Creation of an handler associated to HandlerThread
+                Handler handler = new Handler(handlerThread.getLooper());
 
-                //SSID wifi identifier, the name
-                for (ScanResult scanResult : wifiResultsList) {
-                    Log.d("WIFI", String.valueOf(scanResult));
-                        /*
-                        For each router wifi detected
-                        Return the power of the signal measured in RSSI
-                        RSSI = Receive Signal Strength Indicator = wifi signal strength in dB
-                        scanResult.level: negative val (near 0, higher strength)
-                         */
+                // Execution of the code in this other thread
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
 
-                    if(scanResult.level > max || max == 1) {
-                        max = scanResult.level;
+                        List<ScanResult> wifiResultsList = wifiManager.getScanResults();
+                        double max = 1;
+
+                        //SSID wifi identifier, the name
+                        for (ScanResult scanResult : wifiResultsList) {
+                            Log.d("WIFI", String.valueOf(scanResult));
+                            /*
+                            For each router wifi detected
+                            Return the power of the signal measured in RSSI
+                            RSSI = Receive Signal Strength Indicator = wifi signal strength in dB
+                            scanResult.level: negative val (near 0, higher strength)
+                            */
+
+                            if (scanResult.level > max || max == 1) {
+                                max = scanResult.level;
+                            }
+                        }
+                        Log.d("WIFI Max Signal", String.valueOf(max));
+
+                        // SAVE THE NEW MEASUREMENT IN DB (from a method in the main activity. We can't save data in db from a different thread but only in the UiThread)
+                        if (measurementListener != null) {
+                            measurementListener.onWifiMeasurement(max, actualLocation.getLatitude(), actualLocation.getLongitude(), date);
+                        }
                     }
-                }
-                Log.d("WIFI Max Signal", String.valueOf(max));
-
-                // SAVE THE NEW MEASUREMENT IN DB
-                wifiViewModel.insertWifiData(new WifiData(max, actualLocation.getLatitude(), actualLocation.getLongitude(), date));
-
-                Toast.makeText(super.getContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
+                });
 
             } else {
                 showAlertMessage(getString(R.string.attention), getString(R.string.wifiDisabled));
