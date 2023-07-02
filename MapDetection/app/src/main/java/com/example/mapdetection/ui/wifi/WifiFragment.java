@@ -219,9 +219,13 @@ public class WifiFragment extends Fragment implements
 
 
     @Override
-    public DbData getLastData() {
-        if(myWifiData.size() > 0){
-            return myWifiData.get(0);
+    public Date getLastDate(Location currentLocation) {
+        if(myWifiData.size() > 0 && currentLocation != null){
+
+            // find the last WifiData of the area of currentLocation
+            Date lastData = MyTileProvider.getLastDateOfTile(currentLocation, (int) map.getCameraPosition().zoom);
+
+            return lastData;
         }
         return null;
     }

@@ -8,7 +8,10 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Point;
 import android.graphics.Rect;
+import android.location.Location;
 import android.util.Log;
+
+import androidx.work.Data;
 
 import com.example.mapdetection.model.entities.DbData;
 import com.google.android.gms.maps.model.Tile;
@@ -16,6 +19,7 @@ import com.google.android.gms.maps.model.TileProvider;
 
 import java.io.ByteArrayOutputStream;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,12 +39,13 @@ public class MyTileProvider implements TileProvider {
     List<? extends DbData> dataList;
     String signalName;
     private Map<Point, Bitmap> tileCache;
-    Map<TileDataInfo, Double[]> tilesList;
-    int indexSum = 0;
-    int indexCount = 1;
-    final int zoomMin = 5;
-    boolean dataInRange = false;
-    int actualZoom = 12; // zoom when app is opened
+    static Map<TileDataInfo, Double[]> tilesList;
+    private int indexSum = 0;
+    private int indexCount = 1;
+    private final int zoomMin = 5;
+    private boolean dataInRange = false;
+    private int actualZoom = 12; // zoom when app is opened
+    private static int gridSize = 4;
     String X_MEASUREMENTS_KEY = MainActivity.getX_MEASUREMENTS_KEY();
 
 
@@ -71,7 +76,7 @@ public class MyTileProvider implements TileProvider {
      * for each sensor measurement, get the Tile correspondent
      * in tilesList: match every Tile with its measurements (sum of measurements val and number of measurements done)
      * */
-    public void splitDataInRange(int zoom, int gridSize) {
+    public void splitDataInRange(int zoom) {
 
         Log.d("DATA IN LIST", "" + dataList.size());
         for(DbData data : dataList) {
@@ -81,7 +86,9 @@ public class MyTileProvider implements TileProvider {
             double convertedLat = inMetersLatCoordinate(data.getLat());
             double convertedLng = inMetersLngCoordinate(data.getLng());
 
-            TileDataInfo tileFound = getSubTileByCoordinate(convertedLng, convertedLat, zoom, gridSize);
+            /** data in dataList are ordered by DateTime,
+             * so in tilesList there is the Tile with dateTime of the last measurement **/
+            TileDataInfo tileFound = getSubTileByCoordinate(convertedLng, convertedLat, zoom, data.getDateTime());
 
             if(tilesList.containsKey(tileFound)) {
                 Log.d("TILE already in list", tileFound.toString() + " - VAL: " + dataRegistered);
@@ -119,7 +126,6 @@ public class MyTileProvider implements TileProvider {
     public Tile getTile(int x, int y, int zoom) {
         Bitmap coordTile = null;
         int color = Color.TRANSPARENT;
-        int gridSize = 4;
 
         if(actualZoom != zoom && zoom > zoomMin) {
             dataInRange = false;
@@ -129,7 +135,7 @@ public class MyTileProvider implements TileProvider {
         // splitDataInRange() is called only one time X zoom level, not for every tile
         if(zoom > zoomMin && !dataInRange) {
             dataInRange = true;
-            splitDataInRange(zoom, gridSize);
+            splitDataInRange(zoom);
         }
 
 
@@ -139,7 +145,7 @@ public class MyTileProvider implements TileProvider {
         } else {
             coordTile = drawTileGrid(x, y, zoom, 2, Color.TRANSPARENT);
         }*/
-        coordTile = drawTileGrid(x, y, zoom, gridSize);
+        coordTile = drawTileGrid(x, y, zoom);
 
 
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
@@ -150,7 +156,7 @@ public class MyTileProvider implements TileProvider {
     }
 
 
-    public Bitmap drawTileGrid(int x, int y, int zoom, int gridSize) {
+    public Bitmap drawTileGrid(int x, int y, int zoom) {
         // Synchronize copying the bitmap to avoid a race condition in some devices.
         Bitmap copy = null;
         synchronized (borderTile) {
@@ -175,7 +181,7 @@ public class MyTileProvider implements TileProvider {
                     int xSubCell = x * gridSize + col;
                     int ySubCell = y * gridSize + row;
 
-                    TileDataInfo actualTile = new TileDataInfo(xSubCell, ySubCell, zoom);
+                    TileDataInfo actualTile = new TileDataInfo(xSubCell, ySubCell, zoom, null);
 
                     //if the current Tile has measurements, calculate the Average Val of measurements and Get the relative Color
                     if(tilesList.containsKey(actualTile)) {
@@ -219,6 +225,28 @@ public class MyTileProvider implements TileProvider {
 
 
     /**
+     * Get the DateTime of the Last Measurements taken in the Tile of the currentLocation
+     * **/
+    public static Date getLastDateOfTile(Location currentLocation, int zoom) {
+        // convert geographic coordinates into meters and get (x,y) of the Tile
+        double convertedLat = inMetersLatCoordinate(currentLocation.getLatitude());
+        double convertedLng = inMetersLngCoordinate(currentLocation.getLongitude());
+
+        TileDataInfo tileFound = MyTileProvider.getSubTileByCoordinate(convertedLng, convertedLat, zoom, null);
+        Log.d("TILE FOUND", tileFound.toString());
+
+        // search this tile in TileList
+        for(TileDataInfo tile : tilesList.keySet()) {
+            if(tile.equals(tileFound)) {
+                //Log.d("LAST DATE TIME", String.valueOf(tile.getLastDateTime()));
+                return tile.getLastDateTime();
+            }
+        }
+        return null;
+
+    }
+
+    /**
      * Transform the y map meter in y coordinate
      *
      * @param latitude the latitude of map
@@ -251,27 +279,15 @@ public class MyTileProvider implements TileProvider {
      * @param zoomLevel zoom of Tile
      * @return the relative TileDataInfo
      */
-    public static TileDataInfo getTileByCoordinate(double pointX, double pointY, int zoomLevel) {
-        final double tileDim = MAP_SIZE / Math.pow(2d, zoomLevel);
-
-        final int tileX = (int) ((pointX - TILES_ORIGIN[0]) / tileDim);
-        final int tileY = (int) ((TILES_ORIGIN[1] - pointY) / tileDim);
-
-        return new TileDataInfo(tileX, tileY, zoomLevel);
-    }
-
-
-    public static TileDataInfo getSubTileByCoordinate(double pointX, double pointY, int zoomLevel, int gridSize) {
+    public static TileDataInfo getSubTileByCoordinate(double pointX, double pointY, int zoomLevel, Date date) {
         double tileDim = MAP_SIZE / Math.pow(2d, zoomLevel);
         tileDim = tileDim / gridSize;
 
         int tileX = (int) ((pointX - TILES_ORIGIN[0]) / tileDim);
         int tileY = (int) ((TILES_ORIGIN[1] - pointY) / tileDim);
-        //tileX = tileX * gridSize;
-        //tileY = tileY * gridSize;
 
 
-        return new TileDataInfo(tileX, tileY, zoomLevel);
+        return new TileDataInfo(tileX, tileY, zoomLevel, date);
     }
 
 
@@ -283,11 +299,13 @@ public class MyTileProvider implements TileProvider {
         int tileX;
         int tileY;
         int tileZoom;
+        Date lastDateTime;
 
-        public TileDataInfo(int tileX, int tileY, int tileZoom) {
+        public TileDataInfo(int tileX, int tileY, int tileZoom, Date lastDateTime) {
             this.tileX = tileX;
             this.tileY = tileY;
             this.tileZoom = tileZoom;
+            this.lastDateTime = lastDateTime;
         }
 
         public int getTileX() {
@@ -302,6 +320,9 @@ public class MyTileProvider implements TileProvider {
             return tileZoom;
         }
 
+        public Date getLastDateTime() {
+            return lastDateTime;
+        }
 
         @Override
         public String toString() {
