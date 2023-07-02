@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" android:key="settings_screen">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:key="settings_screen" >
 
     <PreferenceCategory>
 
@@ -11,6 +12,7 @@
             android:entryValues="@array/x_measurements"
             android:entries="@array/x_measurements"
             android:icon="@drawable/ic_area_chart"
+            android:textColor="@android:color/black"
             />
         <ListPreference
             android:key="measurementsInterval"
@@ -20,6 +22,7 @@
             android:entryValues="@array/n_interval_id"
             android:entries="@array/n_interval"
             android:icon="@drawable/ic_time"
+            android:textColor="@android:color/black"
             />
     </PreferenceCategory>
 
@@ -30,7 +33,9 @@
         <PreferenceScreen
             android:title="@string/backgroundMeasurement"
             android:summary="@string/backgroundMeasurementDescr"
-            android:key="backgroundMeasurements" />
+            android:key="backgroundMeasurements"
+            android:textColor="@android:color/black"
+            />
 
     </PreferenceCategory>
 
@@ -46,6 +51,7 @@
             android:entryValues="@array/languages_id"
             android:entries="@array/languages"
             android:icon="@drawable/ic_language"
+            android:textColor="@android:color/black"
             />
         <SwitchPreferenceCompat
             android:key="notifications"
@@ -54,6 +60,7 @@
             android:summaryOn="@string/notificationsOn"
             android:summaryOff="@string/notificationsOff"
             android:icon="@drawable/ic_notifications"
+            android:textColor="@android:color/black"
             />
         <SwitchPreferenceCompat
             android:key="location"
@@ -62,6 +69,7 @@
             android:summaryOn="@string/locationOn"
             android:summaryOff="@string/locationOff"
             android:icon="@drawable/ic_location"
+            android:textColor="@android:color/black"
             />
 
     </PreferenceCategory>

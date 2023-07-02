@@ -889,7 +889,7 @@ public class MainActivity extends AppCompatActivity implements
         int screenHeight = displayMetrics.heightPixels;
 
         // Popup size based on activity size
-        int popupWidth = (int) (screenWidth * 0.8);
+        int popupWidth = (int) (screenWidth * 0.6);
         int popupHeight = (int) (screenHeight * 0.3);
         popupWindow.setWidth(popupWidth);
         popupWindow.setHeight(popupHeight);
@@ -917,11 +917,18 @@ public class MainActivity extends AppCompatActivity implements
         String fragmentType = actualFragment.getSignalName();
         popupFragmentTitle.setText(fragmentType);
 
+        // Get and then Set Images and TextView
         ImageView color1 = popupView.findViewById(R.id.color1);
         ImageView color2 = popupView.findViewById(R.id.color2);
         ImageView color3 = popupView.findViewById(R.id.color3);
         ImageView color4 = popupView.findViewById(R.id.color4);
         ImageView color5 = popupView.findViewById(R.id.color5);
+
+        TextView label1 = popupView.findViewById(R.id.colorLabel1);
+        TextView label2 = popupView.findViewById(R.id.colorLabel2);
+        TextView label3 = popupView.findViewById(R.id.colorLabel3);
+        TextView label4 = popupView.findViewById(R.id.colorLabel4);
+        TextView label5 = popupView.findViewById(R.id.colorLabel5);
 
         if (fragmentType.equals("Wifi")) {
             color1.setBackgroundColor(getResources().getColor(R.color.Wifi_5));
@@ -929,6 +936,13 @@ public class MainActivity extends AppCompatActivity implements
             color3.setBackgroundColor(getResources().getColor(R.color.Wifi_3));
             color4.setBackgroundColor(getResources().getColor(R.color.Wifi_2));
             color5.setBackgroundColor(getResources().getColor(R.color.Wifi_1));
+
+            label1.setText(getString(R.string.higherMeasurementSignalValue));
+            label2.setText(getString(R.string.medHigMeasurementSignalValue));
+            label3.setText(getString(R.string.mediumMeasurementSignalValue));
+            label4.setText(getString(R.string.lowMedMeasurementSignalValue));
+            label5.setText(getString(R.string.lowerMeasurementSignalValue));
+
         }
         else if (fragmentType.equals("LTE")) {
             color1.setBackgroundColor(getResources().getColor(R.color.LTE_5));
@@ -936,6 +950,12 @@ public class MainActivity extends AppCompatActivity implements
             color3.setBackgroundColor(getResources().getColor(R.color.LTE_3));
             color4.setBackgroundColor(getResources().getColor(R.color.LTE_2));
             color5.setBackgroundColor(getResources().getColor(R.color.LTE_1));
+
+            label1.setText(getString(R.string.higherMeasurementSignalValue));
+            label2.setText(getString(R.string.medHigMeasurementSignalValue));
+            label3.setText(getString(R.string.mediumMeasurementSignalValue));
+            label4.setText(getString(R.string.lowMedMeasurementSignalValue));
+            label5.setText(getString(R.string.lowerMeasurementSignalValue));
         }
         else {
             color1.setBackgroundColor(getResources().getColor(R.color.Noise_5));
@@ -943,6 +963,12 @@ public class MainActivity extends AppCompatActivity implements
             color3.setBackgroundColor(getResources().getColor(R.color.Noise_3));
             color4.setBackgroundColor(getResources().getColor(R.color.Noise_2));
             color5.setBackgroundColor(getResources().getColor(R.color.Noise_1));
+
+            label1.setText(getString(R.string.higherMeasurementNoiseValue));
+            label2.setText(getString(R.string.medHigMeasurementNoiseValue));
+            label3.setText(getString(R.string.mediumMeasurementNoiseValue));
+            label4.setText(getString(R.string.lowMedMeasurementNoiseValue));
+            label5.setText(getString(R.string.lowerMeasurementNoiseValue));
         }
 
         // Show popup
