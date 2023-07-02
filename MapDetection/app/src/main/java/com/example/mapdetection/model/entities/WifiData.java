@@ -44,6 +44,7 @@ public class WifiData implements DbData {
         this.lng = lng;
         this.dateTime = dateTime;
     }
+    public WifiData() {}
 
     public Integer getId() {
         return id;

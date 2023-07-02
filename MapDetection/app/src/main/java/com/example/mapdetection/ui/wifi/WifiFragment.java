@@ -52,6 +52,7 @@ public class WifiFragment extends Fragment implements
     private Location userLocation;
 
     private List<WifiData> myWifiData;
+    private List<WifiData> remoteWifiData;
     private MeasurementListener measurementListener;
 
     boolean isXChanged = false;
@@ -87,6 +88,17 @@ public class WifiFragment extends Fragment implements
                 if(tileProvider != null) {
                     applyMyTileProvider();
                 }
+
+            }
+        });
+
+        // observe remote wifiData
+        wifiViewModel.getRemoteWifiData().observe(this, new Observer<List<WifiData>>() {
+            @Override
+            public void onChanged(List<WifiData> wifiData) {
+                remoteWifiData = wifiData;
+
+                Log.d("REMOTE WIFI DATA", "observed, get " + remoteWifiData.size() + " data");
 
             }
         });
