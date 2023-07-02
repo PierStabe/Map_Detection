@@ -32,6 +32,7 @@
     <string name="measurementsIntervalDescr">Ogni misurazione nella stessa area verrà effettuata almeno N minuti dopo la precedente</string>
     <string name="messageMeasurementsInterval">Intervallo impostato: </string>
     <string name="newMeasurement">Effettua una misurazione</string>
+    <string name="colorLegend">Legenda dei colori delle misurazioni</string>
     <string name="newMeasurementMess">Per effettuare una nuova misurazione è necessario il permesso alla localizzazione.\nVuoi attivare la localizzazione?</string>
 
     <string name="wifiDisabled">Wifi disabilitato.\nAttiva il Wifi nelle impostazioni di sistema per poter effettuare una nuova misurazione</string>
@@ -75,5 +76,13 @@
     <string name="locationAndAudioPermissionToast">Accesso alla posizione in background e all\'audio necessario</string>
 
     <string name="automaticNoiseRelevament">MapDetection sta acquisendo dati dal microfono</string>
+
+    <string name="closePopup">Chiudi</string>
+
+    <string name="higherMeasurementValue">Segnale Forte / Rumore Assordante</string>
+    <string name="medHigMeasurementValue">Segnale Buono / Rumore Elevato</string>
+    <string name="mediumMeasurementValue">Segnale Medio / Rumore Medio</string>
+    <string name="lowMedMeasurementValue">Segnale Debole / Rumore Moderato</string>
+    <string name="lowerMeasurementValue">Segnale Pessimo / Rumore Soffuso</string>
 
 </resources>

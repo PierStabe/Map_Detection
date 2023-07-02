@@ -2,9 +2,11 @@ package com.example.mapdetection;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -15,9 +17,16 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
+import android.util.DisplayMetrics;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.ImageView;
+import android.widget.PopupWindow;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
@@ -290,6 +299,13 @@ public class MainActivity extends AppCompatActivity implements
         // with the onMapReady() method of the OnMapReadyCallback interface
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.map);
         mapFragment.getMapAsync(this);
+
+
+        // Legend Color Button
+        ActionMenuItemView btnColorLegend = findViewById(R.id.legendColorBtn);
+        btnColorLegend.setOnClickListener(v -> {
+            createColorLegendPopup(v);
+        });
 
 
         // Settings Button
@@ -854,6 +870,83 @@ public class MainActivity extends AppCompatActivity implements
     public void onLteMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
         lteViewModel.insertLteData(new LteData(signalStrength, latitude, longitude, dateTime));
         Toast.makeText(getApplicationContext(), getString(R.string.lteMeasurement), Toast.LENGTH_SHORT).show();
+    }
+
+
+    /**
+     * Allows to create Color Legend Popup
+     */
+    private void createColorLegendPopup(View v) {
+        // Creation of the popup and popupWindow
+        LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+        View popupView = inflater.inflate(R.layout.custom_popup_layout, null);
+        PopupWindow popupWindow = new PopupWindow(popupView, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        // Obtain activity size
+        DisplayMetrics displayMetrics = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
+        int screenWidth = displayMetrics.widthPixels;
+        int screenHeight = displayMetrics.heightPixels;
+
+        // Popup size based on activity size
+        int popupWidth = (int) (screenWidth * 0.8);
+        int popupHeight = (int) (screenHeight * 0.3);
+        popupWindow.setWidth(popupWidth);
+        popupWindow.setHeight(popupHeight);
+
+        // Add close icon
+        ImageView closeButton = popupView.findViewById(R.id.closeButton);
+        closeButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                popupWindow.dismiss();
+            }
+        });
+
+
+        /*
+         * Add data to the legend depending on which fragment the user is in
+         */
+        // get the navigationFragment
+        Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
+        // get the actual Fragment from the navigationFragment
+        actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
+        actualFragment.setPopupWindow((PopupWindow) popupWindow);
+
+        TextView popupFragmentTitle = popupView.findViewById(R.id.fragmentName);
+        String fragmentType = actualFragment.getSignalName();
+        popupFragmentTitle.setText(fragmentType);
+
+        ImageView color1 = popupView.findViewById(R.id.color1);
+        ImageView color2 = popupView.findViewById(R.id.color2);
+        ImageView color3 = popupView.findViewById(R.id.color3);
+        ImageView color4 = popupView.findViewById(R.id.color4);
+        ImageView color5 = popupView.findViewById(R.id.color5);
+
+        if (fragmentType.equals("Wifi")) {
+            color1.setBackgroundColor(getResources().getColor(R.color.Wifi_5));
+            color2.setBackgroundColor(getResources().getColor(R.color.Wifi_4));
+            color3.setBackgroundColor(getResources().getColor(R.color.Wifi_3));
+            color4.setBackgroundColor(getResources().getColor(R.color.Wifi_2));
+            color5.setBackgroundColor(getResources().getColor(R.color.Wifi_1));
+        }
+        else if (fragmentType.equals("LTE")) {
+            color1.setBackgroundColor(getResources().getColor(R.color.LTE_5));
+            color2.setBackgroundColor(getResources().getColor(R.color.LTE_4));
+            color3.setBackgroundColor(getResources().getColor(R.color.LTE_3));
+            color4.setBackgroundColor(getResources().getColor(R.color.LTE_2));
+            color5.setBackgroundColor(getResources().getColor(R.color.LTE_1));
+        }
+        else {
+            color1.setBackgroundColor(getResources().getColor(R.color.Noise_5));
+            color2.setBackgroundColor(getResources().getColor(R.color.Noise_4));
+            color3.setBackgroundColor(getResources().getColor(R.color.Noise_3));
+            color4.setBackgroundColor(getResources().getColor(R.color.Noise_2));
+            color5.setBackgroundColor(getResources().getColor(R.color.Noise_1));
+        }
+
+        // Show popup
+        popupWindow.showAtLocation(v, Gravity.CENTER, 0, 0);
     }
 
 }
