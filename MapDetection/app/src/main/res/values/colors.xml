@@ -8,6 +8,13 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
+    <!-- Ui Colors -->
+    <color name="mainUiColor">#1B10CD</color>
+    <color name="navViewIcons">#FFFFFFFF</color>
+    <color name="textIconsColor">#FFFFFFFF</color>
+    <color name="secondaryColor">#FFFFFFFF</color>
+    <color name="ic_launcher_background">#1B10CD</color>
+
 
     <!-- Wifi Colors -->
     <color name="Wifi_1">#FFE57F</color> <!-- Level 1 (the lower) -->
