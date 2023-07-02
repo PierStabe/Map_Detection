@@ -81,11 +81,16 @@
 
     <string name="closePopup">Close</string>
 
-    <string name="higherMeasurementValue">Strong Signal / Deafening Noise</string>
-    <string name="medHigMeasurementValue">Good Signal / High Noise</string>
-    <string name="mediumMeasurementValue">Medium Signal / Medium Noise</string>
-    <string name="lowMedMeasurementValue">Weak Signal / Low Noise</string>
-    <string name="lowerMeasurementValue">Bad Signal / Soft Noise</string>
+    <string name="higherMeasurementSignalValue">Strong Signal</string>
+    <string name="medHigMeasurementSignalValue">Good Signal</string>
+    <string name="mediumMeasurementSignalValue">Medium Signal</string>
+    <string name="lowMedMeasurementSignalValue">Weak Signal</string>
+    <string name="lowerMeasurementSignalValue">Bad Signal</string>
 
+    <string name="higherMeasurementNoiseValue">Deafening Noise</string>
+    <string name="medHigMeasurementNoiseValue">High Noise</string>
+    <string name="mediumMeasurementNoiseValue">Medium Noise</string>
+    <string name="lowMedMeasurementNoiseValue">Low Noise</string>
+    <string name="lowerMeasurementNoiseValue">Soft Noise</string>
 
 </resources>

@@ -3,6 +3,6 @@
     <solid android:color="@android:color/white" />
     <stroke android:color="@color/mainUiColor"
         android:width="2dp" />
-    <corners android:radius="10dp" />
+    <corners android:radius="80dp" />
 </shape>
 

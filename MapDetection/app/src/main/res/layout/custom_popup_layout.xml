@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
     android:gravity="center"
     android:background="@drawable/rounded_popup_border">
 
     <LinearLayout
-        android:layout_width="225dp"
-        android:layout_height="176dp"
+        android:layout_width="150dp"
+        android:layout_height="160dp"
         android:orientation="vertical">
 
         <LinearLayout
@@ -24,9 +24,9 @@
                 android:src="@drawable/ic_close" />
 
             <Space
-                android:layout_width="112dp"
+                android:layout_width="20dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1" />
+                 />
 
             <TextView
                 android:id="@+id/fragmentName"
@@ -64,7 +64,6 @@
                 android:id="@+id/colorLabel1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/higherMeasurementValue"
                 android:textColor="#000000"
                 android:textStyle="italic" />
 
@@ -72,7 +71,7 @@
 
         <Space
             android:layout_width="match_parent"
-            android:layout_height="10dp" />
+            android:layout_height="5dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -93,7 +92,6 @@
                 android:id="@+id/colorLabel2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/medHigMeasurementValue"
                 android:textColor="#000000"
                 android:textStyle="italic" />
 
@@ -101,7 +99,7 @@
 
         <Space
             android:layout_width="match_parent"
-            android:layout_height="10dp" />
+            android:layout_height="5dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -122,7 +120,6 @@
                 android:id="@+id/colorLabel3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/mediumMeasurementValue"
                 android:textColor="#000000"
                 android:textStyle="italic" />
 
@@ -130,7 +127,7 @@
 
         <Space
             android:layout_width="match_parent"
-            android:layout_height="10dp" />
+            android:layout_height="5dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -151,7 +148,6 @@
                 android:id="@+id/colorLabel4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/lowMedMeasurementValue"
                 android:textColor="#000000"
                 android:textStyle="italic" />
 
@@ -159,7 +155,7 @@
 
         <Space
             android:layout_width="match_parent"
-            android:layout_height="10dp" />
+            android:layout_height="5dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -180,7 +176,6 @@
                 android:id="@+id/colorLabel5"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/lowerMeasurementValue"
                 android:textColor="#000000"
                 android:textStyle="italic" />
 

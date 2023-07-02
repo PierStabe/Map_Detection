@@ -79,10 +79,16 @@
 
     <string name="closePopup">Chiudi</string>
 
-    <string name="higherMeasurementValue">Segnale Forte / Rumore Assordante</string>
-    <string name="medHigMeasurementValue">Segnale Buono / Rumore Elevato</string>
-    <string name="mediumMeasurementValue">Segnale Medio / Rumore Medio</string>
-    <string name="lowMedMeasurementValue">Segnale Debole / Rumore Moderato</string>
-    <string name="lowerMeasurementValue">Segnale Pessimo / Rumore Soffuso</string>
+    <string name="higherMeasurementSignalValue">Segnale Forte</string>
+    <string name="medHigMeasurementSignalValue">Segnale Buono</string>
+    <string name="mediumMeasurementSignalValue">Segnale Medio</string>
+    <string name="lowMedMeasurementSignalValue">Segnale Debole</string>
+    <string name="lowerMeasurementSignalValue">Segnale Pessimo</string>
+
+    <string name="higherMeasurementNoiseValue">Rumore Assordante</string>
+    <string name="medHigMeasurementNoiseValue">Rumore Elevato</string>
+    <string name="mediumMeasurementNoiseValue">Rumore Medio</string>
+    <string name="lowMedMeasurementNoiseValue">Rumore Moderato</string>
+    <string name="lowerMeasurementNoiseValue">Rumore Soffuso</string>
 
 </resources>
