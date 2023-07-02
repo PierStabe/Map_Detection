@@ -1,20 +1,27 @@
 package com.example.mapdetection;
 
+import android.Manifest;
 import android.app.Application;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.media.MediaRecorder;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 
 import com.example.mapdetection.model.MyDbProvider;
@@ -54,10 +61,34 @@ public class MyForegroundService extends Service {
         Application application = (Application) getApplicationContext();
         myDbProvider = new MyDbProvider(application);
 
-        currentLocation = MainActivity.getActualLocation();
-        Log.d("SERVICE", "current location obtained from MainActivity: " + currentLocation);
-        currentDate = MainActivity.getActualDateTime();
 
+        // Get location
+        if (checkBackgroundLocationPermission()) {
+            LocationManager locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            LocationListener locationListener = new LocationListener() {
+                @Override
+                public void onLocationChanged(Location location) {
+                    // Updating location
+                    currentLocation = location;
+                    Log.d("SERVICE", "current location obtained: " + currentLocation);
+                }
+                @Override
+                public void onStatusChanged(String provider, int status, Bundle extras) {}
+                @Override
+                public void onProviderEnabled(String provider) {}
+                @Override
+                public void onProviderDisabled(String provider) {}
+            };
+
+            // Location update required
+            locationManager.requestSingleUpdate(LocationManager.GPS_PROVIDER, locationListener, null);
+
+            currentLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+            Log.d("SERVICE", "current location obtained: " + currentLocation);
+        }
+
+        currentDate = MainActivity.getActualDateTime();
+        Log.d("SERVICE", "date time obtained from MainActivity: " + currentDate);
 
         // get Noise Measurements
         mediaRecorder = new MediaRecorder();
@@ -75,8 +106,6 @@ public class MyForegroundService extends Service {
             Log.d("SERVICE", "mediaRecorder started");
         }
         catch (Exception e) {
-            //error = true;
-            //newNoiseMeasurementTaken = true;
             e.printStackTrace();
             Log.d("SERVICE", "mediaRecorder NOT started");
         }
@@ -102,19 +131,17 @@ public class MyForegroundService extends Service {
                     averageAmplitude /= RegCount;
                     Log.d("SERVICE", "NOISE Avarage: " + Math.round(averageAmplitude));
 
-                    // SAVE THE NEW MEASUREMENT IN DB
                     while (currentLocation == null || currentDate == null) {
                         //Log.d("SERVICE", "waiting fot location updates...");
                     }
 
+                    // SAVE THE NEW MEASUREMENT IN DB
                     try {
                         myDbProvider.insertNoiseData(new NoiseData(averageAmplitude, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
                         Log.d("SERVICE", "Noise Measurement saved");
                     } catch (Exception e) {
                         Log.e("SERVICE", "Noise Measurement NOT saved");
                     }
-
-                    //newNoiseMeasurementTaken = true;
 
 
                     // Reset values
@@ -142,7 +169,11 @@ public class MyForegroundService extends Service {
 
         // start the timer
         handler.postDelayed(runnable, timeLeftInMillisecond);
+    }
 
+
+    private boolean checkBackgroundLocationPermission() {
+        return (ActivityCompat.checkSelfPermission(super.getApplicationContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
 
 

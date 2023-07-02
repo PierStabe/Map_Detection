@@ -18,8 +18,6 @@ import android.os.Looper;
 import android.telephony.CellInfo;
 import android.telephony.CellInfoLte;
 import android.telephony.CellSignalStrength;
-import android.telephony.PhoneStateListener;
-import android.telephony.SignalStrength;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
@@ -106,8 +104,8 @@ public class NewMeasurementWorker extends Worker {
         boolean audio = checkAudioPermission();
 
 
-        if(location)
-        {
+        if(location) {
+
             Log.d("WORKER", "LOCATION ENABLED, Take a new Measurement");
             // get current location
             getCurrentLocation();
@@ -135,7 +133,6 @@ public class NewMeasurementWorker extends Worker {
                 newLteMeasurementTaken = true;
             }
 
-            /*
             // take NOISE MEASUREMENT
             if(isNoiseEnabled) {
                 Log.d("WORKER", "NOISE SETTINGS ENABLED");
@@ -147,7 +144,6 @@ public class NewMeasurementWorker extends Worker {
             } else {
                 newNoiseMeasurementTaken = true;
             }
-             */
 
             // wait that every measurements has been completed
             while(!newWifiMeasurementTaken || !newLteMeasurementTaken || !newNoiseMeasurementTaken){
@@ -235,31 +231,6 @@ public class NewMeasurementWorker extends Worker {
             // Errore durante l'esecuzione del lavoro
             Log.e("WORKER", "EXCEPTION WHILE GETTING LOCATION");
         }
-
-        /*
-        LocationManager locationManager = (LocationManager) getApplicationContext().getSystemService(Context.LOCATION_SERVICE);
-        try {
-            // check if providers are enabled
-            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) || locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                Log.d("WORKER", "Providers Enabled..");
-
-                // get location
-                Location location = fusedLocationClient.getLastLocation().getResult();
-
-                if (location != null) {
-                    // get position coordinates
-                    double latitude = location.getLatitude();
-                    double longitude = location.getLongitude();
-
-                    Log.d("WORKER", "CURRENT LOCATION: " + latitude + " - " + longitude);
-                }
-            } else {
-                Log.d("WORKER", "Providers Disabled..");
-            }
-        } catch (SecurityException e) {
-            Log.e("WORKER", e.toString());
-            e.printStackTrace();
-        }*/
 
     }
 
@@ -352,7 +323,8 @@ public class NewMeasurementWorker extends Worker {
                 }
 
                 newWifiMeasurementTaken = true;
-            } else { // Wifi is not enabled on the device, notification
+            }
+            else { // Wifi is not enabled on the device, notification
                 error = true;
                 newWifiMeasurementTaken = true;
                 if (notifications) {
@@ -514,6 +486,7 @@ public class NewMeasurementWorker extends Worker {
                         averageAmplitude = 0;
                         RegCount = 0;
                         timeLeftInMillisecond = 4000;
+                        Log.d("WORKER", "Noise Measurement terminated");
                     } else {
                         handler.postDelayed(this, 500);
                         timeLeftInMillisecond -= 500;
