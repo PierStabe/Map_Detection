@@ -62,6 +62,7 @@ import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
+import com.example.mapdetection.ui.CircleView;
 import com.example.mapdetection.ui.lte.LteFragment;
 import com.example.mapdetection.ui.lte.LteViewModel;
 import com.example.mapdetection.ui.noise.NoiseFragment;
@@ -89,7 +90,6 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
-import de.hdodenhof.circleimageview.CircleImageView;
 
 public class MainActivity extends AppCompatActivity implements
         OnMapReadyListener, OnMapReadyCallback, MeasurementListener,
@@ -315,7 +315,7 @@ public class MainActivity extends AppCompatActivity implements
 
 
         /* set data to show on map Preference */
-        setDataToShowOnMap();
+        setDataToShowOnMapPreference();
 
         // Legend Color Button
         ActionMenuItemView btnColorLegend = findViewById(R.id.legendColorBtn);
@@ -915,7 +915,7 @@ public class MainActivity extends AppCompatActivity implements
 
 
 
-    public void setDataToShowOnMap() {
+    public void setDataToShowOnMapPreference() {
         if (!sharedPreferences.contains(DATA_TO_SHOW_KEY)) {
             SharedPreferences.Editor editor = sharedPreferences.edit();
             editor.putString(DATA_TO_SHOW_KEY, "LOCAL");
@@ -968,11 +968,11 @@ public class MainActivity extends AppCompatActivity implements
         popupFragmentTitle.setText(fragmentType);
 
         // Get and then Set Images and TextView
-        CircleImageView color1 = popupView.findViewById(R.id.color1);
-        CircleImageView color2 = popupView.findViewById(R.id.color2);
-        CircleImageView color3 = popupView.findViewById(R.id.color3);
-        CircleImageView color4 = popupView.findViewById(R.id.color4);
-        CircleImageView color5 = popupView.findViewById(R.id.color5);
+        CircleView color1 = popupView.findViewById(R.id.color1);
+        CircleView color2 = popupView.findViewById(R.id.color2);
+        CircleView color3 = popupView.findViewById(R.id.color3);
+        CircleView color4 = popupView.findViewById(R.id.color4);
+        CircleView color5 = popupView.findViewById(R.id.color5);
 
         TextView label1 = popupView.findViewById(R.id.colorLabel1);
         TextView label2 = popupView.findViewById(R.id.colorLabel2);

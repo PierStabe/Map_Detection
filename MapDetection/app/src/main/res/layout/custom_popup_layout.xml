@@ -51,7 +51,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <de.hdodenhof.circleimageview.CircleImageView
+            <com.example.mapdetection.ui.CircleView
                 android:id="@+id/color1"
                 android:layout_width="20dp"
                 android:layout_height="20dp" />
@@ -79,7 +79,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <de.hdodenhof.circleimageview.CircleImageView
+            <com.example.mapdetection.ui.CircleView
                 android:id="@+id/color2"
                 android:layout_width="20dp"
                 android:layout_height="20dp" />
@@ -107,7 +107,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <de.hdodenhof.circleimageview.CircleImageView
+            <com.example.mapdetection.ui.CircleView
                 android:id="@+id/color3"
                 android:layout_width="20dp"
                 android:layout_height="20dp" />
@@ -135,7 +135,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal" >
 
-            <de.hdodenhof.circleimageview.CircleImageView
+            <com.example.mapdetection.ui.CircleView
                 android:id="@+id/color4"
                 android:layout_width="20dp"
                 android:layout_height="20dp" />
@@ -163,7 +163,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <de.hdodenhof.circleimageview.CircleImageView
+            <com.example.mapdetection.ui.CircleView
                 android:id="@+id/color5"
                 android:layout_width="20dp"
                 android:layout_height="20dp" />
