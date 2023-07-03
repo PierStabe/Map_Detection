@@ -930,19 +930,9 @@ public class MainActivity extends AppCompatActivity implements
         // Creation of the popup and popupWindow
         LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         View popupView = inflater.inflate(R.layout.custom_popup_layout, null);
+        popupView.setPadding(80, 50, 80, 50);
         PopupWindow popupWindow = new PopupWindow(popupView, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
-        // Obtain activity size
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        int screenWidth = displayMetrics.widthPixels;
-        int screenHeight = displayMetrics.heightPixels;
-
-        // Popup size based on activity size
-        int popupWidth = (int) (screenWidth * 0.7);
-        int popupHeight = (int) (screenHeight * 0.3);
-        popupWindow.setWidth(popupWidth);
-        popupWindow.setHeight(popupHeight);
 
         // Add close icon
         ImageView closeButton = popupView.findViewById(R.id.closeButton);
@@ -1033,19 +1023,8 @@ public class MainActivity extends AppCompatActivity implements
         // Creation of the popup and popupWindow
         LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         View popupView = inflater.inflate(R.layout.choose_data_popup, null);
+        popupView.setPadding(80, 50, 80, 50);
         PopupWindow popupWindow = new PopupWindow(popupView, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-
-        // Obtain activity size
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        int screenWidth = displayMetrics.widthPixels;
-        int screenHeight = displayMetrics.heightPixels;
-
-        // Popup size based on activity size
-        int popupWidth = (int) (screenWidth * 0.7);
-        int popupHeight = (int) (screenHeight * 0.3);
-        popupWindow.setWidth(popupWidth);
-        popupWindow.setHeight(popupHeight);
 
         /* get the sharedPreference val about Data to Show */
         String selectedOpt = sharedPreferences.getString(DATA_TO_SHOW_KEY, "LOCAL");
