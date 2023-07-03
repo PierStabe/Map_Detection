@@ -78,4 +78,8 @@
 
     <string name="automaticNoiseRelevament">MapDetection is taking data from microphone</string>
 
+    <string name="sharingTitle">Data sharing</string>
+    <string name="sharingOn">Data sharing with other users enabled</string>
+    <string name="sharingOff">Data sharing with other users disabled</string>
+
 </resources>

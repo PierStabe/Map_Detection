@@ -66,7 +66,8 @@ public class MyDbProvider {
         MyRoomDb.databaseWriteExecutor.execute(() -> {
             myWifiDao.insertWifiData(newWifiData);
         });
-
+    }
+    public void insertRemoteWifiData(WifiData newWifiData) {
         // save data in Firebase db
         String dataKey = remoteWifiData.push().getKey();
         remoteWifiData.child(dataKey).setValue(newWifiData);
@@ -86,6 +87,16 @@ public class MyDbProvider {
         });
     }
 
+    public void insertRemoteLteData(LteData newLteData) {
+        // save data in Firebase db
+        String dataKey = remoteLteData.push().getKey();
+        remoteLteData.child(dataKey).setValue(newLteData);
+    }
+
+    public DatabaseReference getRemoteLteData() {
+        return remoteLteData;
+    }
+
     public LiveData<List<NoiseData>> getNoiseData() {
         return noiseData;
     }
@@ -94,6 +105,15 @@ public class MyDbProvider {
         MyRoomDb.databaseWriteExecutor.execute(() -> {
             myNoiseDao.insertNoiseData(newNoiseData);
         });
+    }
+    public void insertRemoteNoiseData(NoiseData newNoiseData) {
+        // save data in Firebase db
+        String dataKey = remoteNoiseData.push().getKey();
+        remoteNoiseData.child(dataKey).setValue(newNoiseData);
+    }
+
+    public DatabaseReference getRemoteNoiseData() {
+        return remoteNoiseData;
     }
 
 }

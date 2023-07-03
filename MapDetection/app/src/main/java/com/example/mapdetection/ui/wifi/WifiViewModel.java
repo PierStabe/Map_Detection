@@ -21,7 +21,6 @@ public class WifiViewModel extends AndroidViewModel {
 
     private MyDbProvider myDbProvider;
     private final LiveData<List<WifiData>> wifiData;
-
     private MutableLiveData<List<WifiData>> remoteWifiData = new MutableLiveData<>();
 
 
@@ -34,6 +33,7 @@ public class WifiViewModel extends AndroidViewModel {
         myDbProvider.getRemoteWifiData().addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                /** when data change, convert data from DataSnapshot to WifiData **/
                 Log.d("WIFI VIEW MODEL", "Observe Firebase Data");
                 List<WifiData> data = new ArrayList<>();
                 for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
@@ -45,8 +45,7 @@ public class WifiViewModel extends AndroidViewModel {
 
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
-                // Gestisci eventuali errori qui
-                Log.e("WIFI VIEW MODEL", "ERROR");
+                Log.e("WIFI VIEW MODEL", "ERROR " + databaseError);
             }
         });
     }
@@ -61,6 +60,10 @@ public class WifiViewModel extends AndroidViewModel {
 
     public void insertWifiData(WifiData newWifiData) {
         myDbProvider.insertWifiData(newWifiData);
+    }
+
+    public void insertRemoteWifiData(WifiData newWifiData) {
+        myDbProvider.insertRemoteWifiData(newWifiData);
     }
 
 }

@@ -86,11 +86,14 @@ public class MainActivity extends AppCompatActivity implements
     private final static String X_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
     private final static String N_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
     private final static String LOCATION_KEY = "location"; // Key of the App Location Preference
-    private final static String BACKGROUND_MEASUREMENTS_KEY = "backgroundMeasurements"; // Key of the App Background Measurements
-    private final static String WIFI_BACK_KEY = "wifiAutomaticMeasurements"; // Key of Wifi Background Measurements
-    private final static String LTE_BACK_KEY = "lteAutomaticMeasurements"; // Key of Lte Background Measurements
-    private final static String NOISE_BACK_KEY = "noiseAutomaticMeasurements"; // Key of Noise Background Measurements
-    private final static String BACK_FREQUENCY_KEY = "backgroundFrequency"; // Key of Frequency Background Measurements
+    private final static String BACKGROUND_MEASUREMENTS_KEY = "backgroundMeasurements"; // Key of the App Background Measurements Preference
+    private final static String WIFI_BACK_KEY = "wifiAutomaticMeasurements"; // Key of Wifi Background Measurements Preference
+    private final static String LTE_BACK_KEY = "lteAutomaticMeasurements"; // Key of Lte Background Measurements Preference
+    private final static String NOISE_BACK_KEY = "noiseAutomaticMeasurements"; // Key of Noise Background Measurements Preference
+    private final static String BACK_FREQUENCY_KEY = "backgroundFrequency"; // Key of Frequency Background Measurements Preference
+
+    private final static String SHARING_KEY = "sharingData"; // Key of Sharing Data Preference
+
     private TakeSignalStrength actualFragment;
     static SharedPreferences sharedPreferences;
 
@@ -157,6 +160,9 @@ public class MainActivity extends AppCompatActivity implements
     }
     public static String getBACK_FREQUENCY_KEY() {
         return BACK_FREQUENCY_KEY;
+    }
+    public static String getSHARING_KEY() {
+        return SHARING_KEY;
     }
 
 
@@ -837,23 +843,36 @@ public class MainActivity extends AppCompatActivity implements
      * The following three methods are for saving the data of a new measurement to the db
      */
     @Override
-    public void onNoiseMeasurement(double averageAmplitude, double latitude, double longitude, Date dateTime) {
-        noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
-        Toast.makeText(getApplicationContext(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
-    }
-
-
-    @Override
     public void onWifiMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
         wifiViewModel.insertWifiData(new WifiData(signalStrength, latitude, longitude, dateTime));
+        if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
+            // save data also in remote db
+            Log.d("WIFI DATA", "TO SAVE ALSO IN REMOTE DB");
+            wifiViewModel.insertRemoteWifiData(new WifiData(signalStrength, latitude, longitude, dateTime));
+        }
         Toast.makeText(getApplicationContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
     }
-
 
     @Override
     public void onLteMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
         lteViewModel.insertLteData(new LteData(signalStrength, latitude, longitude, dateTime));
+        if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
+            // save data also in remote db
+            Log.d("LTE DATA", "TO SAVE ALSO IN REMOTE DB");
+            lteViewModel.insertRemoteLteData(new LteData(signalStrength, latitude, longitude, dateTime));
+        }
         Toast.makeText(getApplicationContext(), getString(R.string.lteMeasurement), Toast.LENGTH_SHORT).show();
     }
+    @Override
+    public void onNoiseMeasurement(double averageAmplitude, double latitude, double longitude, Date dateTime) {
+        noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
+        if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
+            // save data also in remote db
+            Log.d("NOISE DATA", "TO SAVE ALSO IN REMOTE DB");
+            noiseViewModel.insertRemoteNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
+        }
+        Toast.makeText(getApplicationContext(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
+    }
+
 
 }

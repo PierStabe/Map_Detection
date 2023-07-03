@@ -30,6 +30,7 @@ import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.WifiData;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
@@ -49,6 +50,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     private Location userLocation;
 
     private List<LteData> myLteData;
+    private List<LteData> remoteLteData;
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
 
@@ -71,7 +73,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         final TextView textView = binding.textDashboard;
         //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
 
-        // observe LiveData: wifiData
+        // observe LiveData: lteData
         lteViewModel.getLteData().observe(this, new Observer<List<LteData>>() {
             @Override
             public void onChanged(List<LteData> lteData) {
@@ -84,6 +86,17 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                     applyMyTileProvider();
                 }
 
+
+            }
+        });
+
+        // observe remote lteData
+        lteViewModel.getRemoteLteData().observe(this, new Observer<List<LteData>>() {
+            @Override
+            public void onChanged(List<LteData> lteData) {
+                remoteLteData = lteData;
+
+                Log.d("REMOTE LTE DATA", "observed, get " + remoteLteData.size() + " data");
 
             }
         });

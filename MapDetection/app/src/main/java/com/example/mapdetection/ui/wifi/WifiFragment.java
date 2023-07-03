@@ -82,8 +82,6 @@ public class WifiFragment extends Fragment implements
             public void onChanged(List<WifiData> wifiData) {
                 myWifiData = wifiData;
 
-                textView.setText(String.valueOf(wifiData.size()) + " wifi data in db");
-
                 // when a new Measurement is done, update the Tile Provider Overlay
                 if(tileProvider != null) {
                     applyMyTileProvider();
@@ -99,6 +97,7 @@ public class WifiFragment extends Fragment implements
                 remoteWifiData = wifiData;
 
                 Log.d("REMOTE WIFI DATA", "observed, get " + remoteWifiData.size() + " data");
+                textView.setText(String.valueOf(remoteWifiData.size()) + " remote wifi data");
 
             }
         });
