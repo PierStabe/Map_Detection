@@ -27,7 +27,7 @@
     <string name="cancel">Cancel</string>
     <string name="attention">Attention</string>
     <string name="measurementsNum">Measurements number</string>
-    <string name="measurementsNumDescr">The map will be colored according to the average of the last X measurements</string>
+    <string name="measurementsNumDescr">The map will be colored according to the average of the last X measurements of each area</string>
     <string name="messageMeasurementsNum">Number setted: </string>
     <string name="measurementsInterval">Measurements interval</string>
     <string name="measurementsIntervalDescr">Each measurement in the same area will be taken at least N minutes after the previous one</string>
@@ -96,5 +96,11 @@
     <string name="mediumMeasurementNoiseValue">Medium Noise</string>
     <string name="lowMedMeasurementNoiseValue">Low Noise</string>
     <string name="lowerMeasurementNoiseValue">Soft Noise</string>
+
+    <string name="chooseData">Data to show on map</string>
+    <string name="chooseDataLocal">Your data</string>
+    <string name="chooseDataRemote">Data shared by users</string>
+
+    <string name="noiseAlert">Noise measurements will be taken only if the app is in foreground</string>
 
 </resources>

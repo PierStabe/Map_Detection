@@ -10,7 +10,6 @@
             android:title="@string/title_wifi"
             android:summaryOn="@string/wifiAutomaticOn"
             android:summaryOff="@string/wifiAutomaticOff"
-            android:icon="@drawable/ic_wifi"
             />
 
         <SwitchPreferenceCompat
@@ -19,7 +18,6 @@
             android:title="@string/title_lte"
             android:summaryOn="@string/lteAutomaticOn"
             android:summaryOff="@string/lteAutomaticOff"
-            android:icon="@drawable/ic_lte"
             />
 
         <SwitchPreferenceCompat
@@ -28,7 +26,6 @@
             android:title="@string/title_noise"
             android:summaryOn="@string/noiseAutomaticOn"
             android:summaryOff="@string/noiseAutomaticOff"
-            android:icon="@drawable/ic_noise"
             />
 
     </PreferenceCategory>
@@ -42,7 +39,6 @@
             android:defaultValue="1"
             android:entryValues="@array/frequency_id"
             android:entries="@array/frequency"
-            android:icon="@drawable/ic_time"
             />
 
     </PreferenceCategory>

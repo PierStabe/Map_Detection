@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -24,8 +25,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.CheckBox;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.PopupWindow;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -47,7 +52,9 @@ import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.NavigationUI;
+import androidx.preference.ListPreference;
 import androidx.preference.PreferenceManager;
+import androidx.preference.PreferenceScreen;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
@@ -58,6 +65,7 @@ import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
+import com.example.mapdetection.ui.CircleView;
 import com.example.mapdetection.ui.lte.LteFragment;
 import com.example.mapdetection.ui.lte.LteViewModel;
 import com.example.mapdetection.ui.noise.NoiseFragment;
@@ -85,7 +93,6 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
-import de.hdodenhof.circleimageview.CircleImageView;
 
 public class MainActivity extends AppCompatActivity implements
         OnMapReadyListener, OnMapReadyCallback, MeasurementListener,
@@ -102,8 +109,8 @@ public class MainActivity extends AppCompatActivity implements
     private final static String LTE_BACK_KEY = "lteAutomaticMeasurements"; // Key of Lte Background Measurements Preference
     private final static String NOISE_BACK_KEY = "noiseAutomaticMeasurements"; // Key of Noise Background Measurements Preference
     private final static String BACK_FREQUENCY_KEY = "backgroundFrequency"; // Key of Frequency Background Measurements Preference
-
     private final static String SHARING_KEY = "sharingData"; // Key of Sharing Data Preference
+    private final static String DATA_TO_SHOW_KEY = "dataToShow"; // Key of Data to Show Preference
 
     private TakeSignalStrength actualFragment;
     static SharedPreferences sharedPreferences;
@@ -139,6 +146,8 @@ public class MainActivity extends AppCompatActivity implements
     public static int getACCESS_BACKGROUND_LOCATION_PERMISSION_CODE() {return ACCESS_BACKGROUND_LOCATION_PERMISSION_CODE;}
     public static int getRECORD_AUDIO_PERMISSION_CODE() {return RECORD_AUDIO_PERMISSION_CODE;}
     public static int getFOREGROUND_SERVICE_PERMISSION_CODE() {return FOREGROUND_SERVICE_PERMISSION_CODE;}
+
+    public static String getDATA_TO_SHOW_KEY() {return DATA_TO_SHOW_KEY;}
 
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
@@ -271,7 +280,6 @@ public class MainActivity extends AppCompatActivity implements
         /* Init Shared Preferences */
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
 
-
         /* Create the Notification Channel (if not exists) */
         createNotificationsChannel();
 
@@ -308,6 +316,9 @@ public class MainActivity extends AppCompatActivity implements
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.map);
         mapFragment.getMapAsync(this);
 
+
+        /* set data to show on map Preference */
+        setDataToShowOnMapPreference();
 
         // Legend Color Button
         ActionMenuItemView btnColorLegend = findViewById(R.id.legendColorBtn);
@@ -369,6 +380,20 @@ public class MainActivity extends AppCompatActivity implements
 
             }
         });
+
+
+
+        // Choose Data to Show on Map Btn
+        binding.chooseDataBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openChooseDataToShowPopup(v);
+            }
+        });
+
+
+
+
 
         // todo: to delete ?!
         // check the FOREGROUND_SERVICE permission
@@ -734,6 +759,7 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
+
     private boolean checkLocationPermission() {
         return (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
                 || (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
@@ -751,7 +777,7 @@ public class MainActivity extends AppCompatActivity implements
      */
     @Override
     public boolean onMyLocationButtonClick() {
-        Toast.makeText(this, "Getting your location", Toast.LENGTH_SHORT).show();
+        //Toast.makeText(this, "Getting your location", Toast.LENGTH_SHORT).show();
         // Return false so that we don't consume the event and the default behavior still occurs
         // (the camera animates to the user's current position).
         return false;
@@ -894,6 +920,14 @@ public class MainActivity extends AppCompatActivity implements
 
 
 
+    public void setDataToShowOnMapPreference() {
+        if (!sharedPreferences.contains(DATA_TO_SHOW_KEY)) {
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.putString(DATA_TO_SHOW_KEY, "LOCAL");
+            editor.apply();
+        }
+    }
+
     /**
      * Allows to create Color Legend Popup
      */
@@ -901,19 +935,9 @@ public class MainActivity extends AppCompatActivity implements
         // Creation of the popup and popupWindow
         LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         View popupView = inflater.inflate(R.layout.custom_popup_layout, null);
+        popupView.setPadding(80, 50, 80, 50);
         PopupWindow popupWindow = new PopupWindow(popupView, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
-        // Obtain activity size
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        int screenWidth = displayMetrics.widthPixels;
-        int screenHeight = displayMetrics.heightPixels;
-
-        // Popup size based on activity size
-        int popupWidth = (int) (screenWidth * 0.7);
-        int popupHeight = (int) (screenHeight * 0.3);
-        popupWindow.setWidth(popupWidth);
-        popupWindow.setHeight(popupHeight);
 
         // Add close icon
         ImageView closeButton = popupView.findViewById(R.id.closeButton);
@@ -939,11 +963,11 @@ public class MainActivity extends AppCompatActivity implements
         popupFragmentTitle.setText(fragmentType);
 
         // Get and then Set Images and TextView
-        CircleImageView color1 = popupView.findViewById(R.id.color1);
-        CircleImageView color2 = popupView.findViewById(R.id.color2);
-        CircleImageView color3 = popupView.findViewById(R.id.color3);
-        CircleImageView color4 = popupView.findViewById(R.id.color4);
-        CircleImageView color5 = popupView.findViewById(R.id.color5);
+        CircleView color1 = popupView.findViewById(R.id.color1);
+        CircleView color2 = popupView.findViewById(R.id.color2);
+        CircleView color3 = popupView.findViewById(R.id.color3);
+        CircleView color4 = popupView.findViewById(R.id.color4);
+        CircleView color5 = popupView.findViewById(R.id.color5);
 
         TextView label1 = popupView.findViewById(R.id.colorLabel1);
         TextView label2 = popupView.findViewById(R.id.colorLabel2);
@@ -993,6 +1017,97 @@ public class MainActivity extends AppCompatActivity implements
 
         // Show popup
         popupWindow.showAtLocation(v, Gravity.CENTER, 0, 0);
+    }
+
+    /**
+     * Create Popup to choose what Data to show on Map, choose between:
+     * - local data
+     * - shared data
+     */
+    private void openChooseDataToShowPopup(View v) {
+        // Creation of the popup and popupWindow
+        LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+        View popupView = inflater.inflate(R.layout.choose_data_popup, null);
+        popupView.setPadding(80, 50, 80, 50);
+        PopupWindow popupWindow = new PopupWindow(popupView, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        /* get the sharedPreference val about Data to Show */
+        String selectedOpt = sharedPreferences.getString(DATA_TO_SHOW_KEY, "LOCAL");
+        Log.d("DATA_TO_SHOW_KEY", selectedOpt);
+
+        /*
+         * Add data to the legend depending on which fragment the user is in
+         */
+        // get the navigationFragment
+        Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
+        // get the actual Fragment from the navigationFragment
+        actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
+        actualFragment.setPopupWindow((PopupWindow) popupWindow);
+
+
+        RadioGroup radioGroup = popupView.findViewById(R.id.chooseDataGroup);
+        System.out.println("1. " + radioGroup);
+        RadioButton localBtn = popupView.findViewById(R.id.localDataBtn);
+        RadioButton remoteBtn = popupView.findViewById(R.id.remoteDataBtn);
+
+        if(selectedOpt.equals("LOCAL")) {
+            localBtn.setChecked(true);
+            remoteBtn.setChecked(false);
+        }
+        if(selectedOpt.equals("REMOTE")) {
+            localBtn.setChecked(false);
+            remoteBtn.setChecked(true);
+        }
+
+
+        // Add close icon
+        ImageView closeButton = popupView.findViewById(R.id.closeBtn);
+        closeButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // update SharedPreferences
+                SharedPreferences.Editor editor = sharedPreferences.edit();
+                if(localBtn.isChecked()) {
+                    editor.putString(DATA_TO_SHOW_KEY, "LOCAL");
+                    Log.d("CHOOSE DATA TO SHOW", "user selected LOCAL");
+                }
+                if(remoteBtn.isChecked()) {
+                    editor.putString(DATA_TO_SHOW_KEY, "REMOTE");
+                    Log.d("CHOOSE DATA TO SHOW", "user selected REMOTE");
+                }
+                editor.apply();
+
+                notifyFragmentsDataToShow();
+
+                popupWindow.dismiss();
+            }
+        });
+
+
+
+        // Show popup
+        popupWindow.showAtLocation(v, Gravity.CENTER, 0, 0);
+    }
+
+    /**
+     * If the user change the Preference about Data to Show on Map (Local data / Remote data),
+     * recreate the Tile Overlay on the Map
+     */
+    private void notifyFragmentsDataToShow() {
+        // if the user change the preference about Data to Show,
+        // recreate the Tile Overlay
+
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        Fragment navHostFragment = fragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main);
+        if (navHostFragment != null && navHostFragment.getChildFragmentManager() != null) {
+            for (Fragment fragment : navHostFragment.getChildFragmentManager().getFragments()) {
+                if (fragment instanceof OnMapReadyListener) {
+                    if (fragment instanceof WifiFragment) { ((WifiFragment) fragment).applyMyTileProvider(); }
+                    else if (fragment instanceof NoiseFragment) { ((NoiseFragment) fragment).applyMyTileProvider(); }
+                    else { ((LteFragment) fragment).applyMyTileProvider(); }
+                }
+            }
+        }
     }
 
 }

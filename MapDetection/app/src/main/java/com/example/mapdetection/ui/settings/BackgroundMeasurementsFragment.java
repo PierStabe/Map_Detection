@@ -1,10 +1,13 @@
 package com.example.mapdetection.ui.settings;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
@@ -13,11 +16,14 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.example.mapdetection.MainActivity;
+import com.example.mapdetection.MyForegroundService;
 import com.example.mapdetection.R;
 
 public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
@@ -33,6 +39,8 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
         setPreferencesFromResource(R.xml.background_measurements_settings, rootKey);
+
+        setIcons();
 
         WIFI_BACK_KEY = MainActivity.getWIFI_BACK_KEY();
         LTE_BACK_KEY = MainActivity.getLTE_BACK_KEY();
@@ -51,7 +59,12 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
         } else {
             isAudioEnabled = checkAudioPermission();
             switchPreference = findPreference(NOISE_BACK_KEY);
-            switchPreference.setChecked(isAudioEnabled);
+            if(MainActivity.getSharedPreferences().getBoolean(NOISE_BACK_KEY, false) && isAudioEnabled) {
+                switchPreference.setChecked(true);
+            } else {
+                switchPreference.setChecked(false);
+            }
+
         }
 
         // associate listener to BACK_FREQUENCY_KEY Preference
@@ -72,12 +85,6 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
         getPreferenceManager().findPreference(WIFI_BACK_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             @Override
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
-
-                // todo: decide if this permission is required
-                /*if ( (newValue.equals(true)) && (ContextCompat.checkSelfPermission(BackgroundMeasurementsFragment.super.getContext(), Manifest.permission.CHANGE_WIFI_STATE) != PackageManager.PERMISSION_GRANTED)) {
-                    Log.d("PREFERENCES", "Request Wifi Change State Permission");
-                    requestChangeWifiStatePermission();
-                }*/
 
                 /** check if Background Location Permission is granted, it is necessary for background measurements **/
                 if ( (newValue.equals(true)) && !(checkBackgroundLocationPermission())) {
@@ -124,6 +131,14 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
                     Log.d("PREFERENCES", "Request Audio and Access Background Location Permission");
                     switchPreference = findPreference(NOISE_BACK_KEY);
                     openSystemSettingsForNoise();
+                } else {
+                    /** check if the Android Version is >= 11,
+                     * if yes alert the user that measurements can be taken only if app is open **/
+                    Log.d("NOISE NEW VALUE",  String.valueOf(newValue));
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && newValue.toString().equals("true")) {
+                        /* version >= 11 */
+                        Toast.makeText(BackgroundMeasurementsFragment.super.getContext(), getString(R.string.noiseAlert), Toast.LENGTH_SHORT).show();
+                    }
                 }
 
                 // set Extra Data in the Intent Result
@@ -214,6 +229,34 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
             }
 
         }
+    }
+
+    /**
+     * check the theme of the telephone and set icons
+     * **/
+    private void setIcons() {
+        // check the theme
+        int currentNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean isDarkTheme = currentNightMode == Configuration.UI_MODE_NIGHT_YES;
+
+        // set the icons
+        int iconResIdWifi = isDarkTheme ? R.drawable.ic_wifi_white : R.drawable.ic_wifi;
+        SwitchPreferenceCompat wifiPreference = findPreference("wifiAutomaticMeasurements");
+        wifiPreference.setIcon(iconResIdWifi);
+
+        int iconResIdLte = isDarkTheme ? R.drawable.ic_lte_white : R.drawable.ic_lte;
+        SwitchPreferenceCompat ltePreference = findPreference("lteAutomaticMeasurements");
+        ltePreference.setIcon(iconResIdLte);
+
+        int iconResIdNoise = isDarkTheme ? R.drawable.ic_noise_white : R.drawable.ic_noise;
+        SwitchPreferenceCompat noisePreference = findPreference("noiseAutomaticMeasurements");
+        noisePreference.setIcon(iconResIdNoise);
+
+        int iconResIdFreq = isDarkTheme ? R.drawable.ic_time_white : R.drawable.ic_time;
+        ListPreference freqPreference = findPreference("backgroundFrequency");
+        freqPreference.setIcon(iconResIdFreq);
+
+
     }
 
 }

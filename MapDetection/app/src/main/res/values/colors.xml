@@ -10,6 +10,8 @@
 
     <!-- Ui Colors -->
     <color name="mainUiColor">#1B10CD</color>
+    <color name="secondaryUiColor">#8099EB</color>
+
     <color name="navViewIcons">#FFFFFFFF</color>
     <color name="textIconsColor">#FFFFFFFF</color>
     <color name="secondaryColor">#FFFFFFFF</color>

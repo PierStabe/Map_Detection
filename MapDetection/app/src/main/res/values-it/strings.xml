@@ -26,7 +26,7 @@
     <string name="cancel">Annulla</string>
     <string name="attention">Attenzione</string>
     <string name="measurementsNum">Numero di misurazioni</string>
-    <string name="measurementsNumDescr">La mappa verrà colorata in base alle ultime X misurazioni</string>
+    <string name="measurementsNumDescr">La mappa verrà colorata in base alle ultime X misurazioni di ciascuna area</string>
     <string name="messageMeasurementsNum">Numero impostato: </string>
     <string name="measurementsInterval">Intervallo fra le misurazioni</string>
     <string name="measurementsIntervalDescr">Ogni misurazione nella stessa area verrà effettuata almeno N minuti dopo la precedente</string>
@@ -94,5 +94,11 @@
     <string name="mediumMeasurementNoiseValue">Rumore Medio</string>
     <string name="lowMedMeasurementNoiseValue">Rumore Moderato</string>
     <string name="lowerMeasurementNoiseValue">Rumore Soffuso</string>
+
+    <string name="chooseData">Dati da visualizzare sulla mappa</string>
+    <string name="chooseDataLocal">I tuoi dati</string>
+    <string name="chooseDataRemote">Dati condivisi dagli utenti</string>
+
+    <string name="noiseAlert">Le misurazioni audio verranno effettuate solo se l\'app è aperta</string>
 
 </resources>

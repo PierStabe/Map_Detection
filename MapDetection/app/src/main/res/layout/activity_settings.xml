@@ -29,7 +29,7 @@
         app:layout_constraintTop_toBottomOf="@+id/settingsBar"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintVertical_bias="1.0"
-        android:background="#FFFFFF"/>
+        />
 
     <fragment
         android:id="@+id/background_measurements_fragment"
@@ -39,6 +39,7 @@
         app:layout_constraintTop_toBottomOf="@+id/settingsBar"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintVertical_bias="1.0"
-        android:background="#FFFFFF"/>
+        />
+
 
 </LinearLayout>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:key="settings_screen"
-    android:theme="@style/PreferenceStyle">
+    >
 
     <PreferenceCategory>
 
@@ -12,7 +12,6 @@
             android:defaultValue="5"
             android:entryValues="@array/x_measurements"
             android:entries="@array/x_measurements"
-            android:icon="@drawable/ic_area_chart"
             />
         <ListPreference
             android:key="measurementsInterval"
@@ -21,7 +20,6 @@
             android:defaultValue="5"
             android:entryValues="@array/n_interval_id"
             android:entries="@array/n_interval"
-            android:icon="@drawable/ic_time"
             />
     </PreferenceCategory>
 
@@ -44,7 +42,6 @@
             android:title="@string/sharingTitle"
             android:summaryOn="@string/sharingOn"
             android:summaryOff="@string/sharingOff"
-            android:icon="@drawable/ic_people"
             />
 
     </PreferenceCategory>
@@ -59,7 +56,6 @@
             android:defaultValue="en"
             android:entryValues="@array/languages_id"
             android:entries="@array/languages"
-            android:icon="@drawable/ic_language"
             />
         <SwitchPreferenceCompat
             android:key="notifications"
@@ -67,7 +63,6 @@
             android:title="@string/notifications"
             android:summaryOn="@string/notificationsOn"
             android:summaryOff="@string/notificationsOff"
-            android:icon="@drawable/ic_notifications"
             />
         <SwitchPreferenceCompat
             android:key="location"
@@ -75,11 +70,9 @@
             android:title="@string/location"
             android:summaryOn="@string/locationOn"
             android:summaryOff="@string/locationOff"
-            android:icon="@drawable/ic_location"
             />
 
     </PreferenceCategory>
-
 
 
 

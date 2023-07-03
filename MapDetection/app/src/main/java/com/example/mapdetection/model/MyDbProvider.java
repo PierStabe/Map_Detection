@@ -69,8 +69,11 @@ public class MyDbProvider {
     }
     public void insertRemoteWifiData(WifiData newWifiData) {
         // save data in Firebase db
-        String dataKey = remoteWifiData.push().getKey();
-        remoteWifiData.child(dataKey).setValue(newWifiData);
+        // do it in a separate thread
+        MyRoomDb.databaseWriteExecutor.execute(() -> {
+            String dataKey = remoteWifiData.push().getKey();
+            remoteWifiData.child(dataKey).setValue(newWifiData);
+        });
     }
 
     public DatabaseReference getRemoteWifiData() {
@@ -89,8 +92,11 @@ public class MyDbProvider {
 
     public void insertRemoteLteData(LteData newLteData) {
         // save data in Firebase db
-        String dataKey = remoteLteData.push().getKey();
-        remoteLteData.child(dataKey).setValue(newLteData);
+        // do it in a separate thread
+        MyRoomDb.databaseWriteExecutor.execute(() -> {
+            String dataKey = remoteLteData.push().getKey();
+            remoteLteData.child(dataKey).setValue(newLteData);
+        });
     }
 
     public DatabaseReference getRemoteLteData() {
@@ -108,8 +114,11 @@ public class MyDbProvider {
     }
     public void insertRemoteNoiseData(NoiseData newNoiseData) {
         // save data in Firebase db
-        String dataKey = remoteNoiseData.push().getKey();
-        remoteNoiseData.child(dataKey).setValue(newNoiseData);
+        // do it in a separate thread
+        MyRoomDb.databaseWriteExecutor.execute(() -> {
+            String dataKey = remoteNoiseData.push().getKey();
+            remoteNoiseData.child(dataKey).setValue(newNoiseData);
+        });
     }
 
     public DatabaseReference getRemoteNoiseData() {
