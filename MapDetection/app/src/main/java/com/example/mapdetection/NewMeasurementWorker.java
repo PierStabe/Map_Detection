@@ -66,6 +66,10 @@ public class NewMeasurementWorker extends Worker {
     private final static String LTE_BACK_KEY = "lteAutomaticMeasurements"; // Key of Lte Background Measurements
     private final static String NOISE_BACK_KEY = "noiseAutomaticMeasurements"; // Key of Noise Background Measurements
     private final static String SHARING_KEY = "sharingData"; // Key of Sharing Data Preference
+    private boolean isWifiEnabled;
+    private boolean isLteEnabled;
+    private boolean isNoiseEnabled;
+
     private boolean newWifiMeasurementTaken = false;
     private boolean newLteMeasurementTaken = false;
     private boolean newNoiseMeasurementTaken = false;
@@ -117,9 +121,9 @@ public class NewMeasurementWorker extends Worker {
             getActualDateTime();
 
             // check signal enabled (signal that the user has enabled in Background Measurement Settings)
-            boolean isWifiEnabled = sharedPrefs.getBoolean(WIFI_BACK_KEY, false);
-            boolean isLteEnabled = sharedPrefs.getBoolean(LTE_BACK_KEY, false);
-            boolean isNoiseEnabled = sharedPrefs.getBoolean(NOISE_BACK_KEY, false);
+            isWifiEnabled = sharedPrefs.getBoolean(WIFI_BACK_KEY, false);
+            isLteEnabled = sharedPrefs.getBoolean(LTE_BACK_KEY, false);
+            isNoiseEnabled = sharedPrefs.getBoolean(NOISE_BACK_KEY, false);
 
             // take WIFI MEASUREMENT
             if(isWifiEnabled) {
@@ -522,23 +526,37 @@ public class NewMeasurementWorker extends Worker {
 
             newNoiseMeasurementTaken = true;
 
-            // TODO...
+
             /** check if the Android Version is < 11 **/
-            if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
-                Log.d("WORKER", "FOREGROUND_SERVICE Permission granted");
+            Log.d("ANDROID VERSION", String.valueOf(Build.VERSION.SDK_INT));
+            Log.d("ANDROID 11", String.valueOf(Build.VERSION_CODES.R));
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                /* version < 11 */
+                if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
+                    Log.d("WORKER", "FOREGROUND_SERVICE Permission granted");
 
-                // activate the Foreground Service
-                Context appContext = getApplicationContext();
-                Intent serviceIntent = new Intent(appContext, MyForegroundService.class);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    appContext.startForegroundService(serviceIntent);
-                } else {
-                    appContext.startService(serviceIntent);
+                    // activate the Foreground Service
+                    Context appContext = getApplicationContext();
+                    Intent serviceIntent = new Intent(appContext, MyForegroundService.class);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        appContext.startForegroundService(serviceIntent);
+                    } else {
+                        appContext.startService(serviceIntent);
+                    }
+
                 }
-
+                else {
+                    Log.d("WORKER", "FOREGROUND_SERVICE Permission Not granted");
+                }
             } else {
-                Log.d("WORKER", "FOREGROUND_SERVICE Permission Not granted");
+                /* version >= 11 */
+                Log.d("WORKER", "You can NOT take a Noise Measurement in Background!");
+                // if the only measurements enabled is the Noise measurement, do not send the notification
+                if(!isWifiEnabled && !isLteEnabled) {
+                    error = true;
+                }
             }
+
         }
     }
 }
