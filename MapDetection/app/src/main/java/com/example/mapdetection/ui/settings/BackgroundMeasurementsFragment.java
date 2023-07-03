@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -13,6 +14,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
@@ -33,6 +35,8 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
         setPreferencesFromResource(R.xml.background_measurements_settings, rootKey);
+
+        setIcons();
 
         WIFI_BACK_KEY = MainActivity.getWIFI_BACK_KEY();
         LTE_BACK_KEY = MainActivity.getLTE_BACK_KEY();
@@ -214,6 +218,34 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
             }
 
         }
+    }
+
+    /**
+     * check the theme of the telephone and set icons
+     * **/
+    private void setIcons() {
+        // check the theme
+        int currentNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean isDarkTheme = currentNightMode == Configuration.UI_MODE_NIGHT_YES;
+
+        // set the icons
+        int iconResIdWifi = isDarkTheme ? R.drawable.ic_wifi_white : R.drawable.ic_wifi;
+        SwitchPreferenceCompat wifiPreference = findPreference("wifiAutomaticMeasurements");
+        wifiPreference.setIcon(iconResIdWifi);
+
+        int iconResIdLte = isDarkTheme ? R.drawable.ic_lte_white : R.drawable.ic_lte;
+        SwitchPreferenceCompat ltePreference = findPreference("lteAutomaticMeasurements");
+        ltePreference.setIcon(iconResIdLte);
+
+        int iconResIdNoise = isDarkTheme ? R.drawable.ic_noise_white : R.drawable.ic_noise;
+        SwitchPreferenceCompat noisePreference = findPreference("noiseAutomaticMeasurements");
+        noisePreference.setIcon(iconResIdNoise);
+
+        int iconResIdFreq = isDarkTheme ? R.drawable.ic_time_white : R.drawable.ic_time;
+        ListPreference freqPreference = findPreference("backgroundFrequency");
+        freqPreference.setIcon(iconResIdFreq);
+
+
     }
 
 }

@@ -3,10 +3,12 @@ package com.example.mapdetection.ui.settings;
 import static android.app.Activity.RESULT_OK;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -20,6 +22,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
@@ -42,15 +45,20 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     private static final int REQUEST_CODE_SYSTEM_SETTINGS = 4;
 
 
+    @SuppressLint("ResourceType")
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.mysettings, rootKey);
+
+        setIcons();
+
         LANGUAGE_KEY = MainActivity.getLANGUAGE_KEY();
         NOTIFICATIONS_KEY = MainActivity.getNOTIFICATIONS_KEY();
         LOCATION_KEY = MainActivity.getLOCATION_KEY();
         X_MEASUREMENTS_KEY = MainActivity.getX_MEASUREMENTS_KEY();
         N_INTERVAL_KEY = MainActivity.getN_INTERVAL_KEY();
         BACKGROUND_MEASUREMENTS_KEY = MainActivity.getBACKGROUND_MEASUREMENTS_KEY();
+
 
         // set the Intent Result (if Preferences Does Not Change)
         SettingsFragment.super.getActivity().setResult(RESULT_OK, SettingsFragment.super.getActivity().getIntent());
@@ -280,4 +288,39 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
     }
 
+
+    /**
+     * check the theme of the telephone and set icons
+     * **/
+    private void setIcons() {
+        // check the theme
+        int currentNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean isDarkTheme = currentNightMode == Configuration.UI_MODE_NIGHT_YES;
+
+        // set the icons
+        int iconResIdChart = isDarkTheme ? R.drawable.ic_area_chart_white : R.drawable.ic_area_chart;
+        ListPreference measurementsNumPreference = findPreference("measurementsNum");
+        measurementsNumPreference.setIcon(iconResIdChart);
+
+        int iconResIdTime = isDarkTheme ? R.drawable.ic_time_white : R.drawable.ic_time;
+        ListPreference measurementsIntervalPreference = findPreference("measurementsInterval");
+        measurementsIntervalPreference.setIcon(iconResIdTime);
+
+        int iconResIdPeople = isDarkTheme ? R.drawable.ic_people_white : R.drawable.ic_people;
+        SwitchPreferenceCompat sharingDataPreference = findPreference("sharingData");
+        sharingDataPreference.setIcon(iconResIdPeople);
+
+        int iconResIdLanguage = isDarkTheme ? R.drawable.ic_language_white : R.drawable.ic_language;
+        ListPreference languagePreference = findPreference("language");
+        languagePreference.setIcon(iconResIdLanguage);
+
+        int iconResIdNotifications = isDarkTheme ? R.drawable.ic_notifications_white : R.drawable.ic_notifications;
+        SwitchPreferenceCompat notificationsPreference = findPreference("notifications");
+        notificationsPreference.setIcon(iconResIdNotifications);
+
+        int iconResIdLocation = isDarkTheme ? R.drawable.ic_location_white : R.drawable.ic_location;
+        SwitchPreferenceCompat locationPreference = findPreference("location");
+        locationPreference.setIcon(iconResIdLocation);
+
+    }
 }
