@@ -58,7 +58,7 @@
 
     <string name="waitingInterval">Le misurazioni devono essere effettuate a distanza di almeno N minuti.\nControlla le impostazioni</string>
 
-    <string name="backgroundMeasurement">Misurazioni in background</string>
+    <string name="backgroundMeasurement">Misurazioni automatiche</string>
     <string name="backgroundMeasurementDescr">Imposta le misurazioni automatiche e scegli la loro frequenza</string>
     <string name="wifiAutomaticOn">Misurazioni automatiche relative al Wifi abilitate</string>
     <string name="wifiAutomaticOff">isurazioni automatiche relative al Wifi disabilitate</string>

@@ -2,6 +2,9 @@ package com.example.mapdetection.ui.noise;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.location.Location;
 import android.media.MediaRecorder;
 import android.os.Bundle;

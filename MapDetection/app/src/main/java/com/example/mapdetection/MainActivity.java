@@ -394,7 +394,6 @@ public class MainActivity extends AppCompatActivity implements
 
 
 
-
         // todo: to delete ?!
         // check the FOREGROUND_SERVICE permission
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
