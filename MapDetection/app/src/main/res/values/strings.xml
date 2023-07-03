@@ -60,7 +60,7 @@
 
     <string name="waitingInterval">Measurements must be taken at least N minutes apart. Check the settings</string>
 
-    <string name="backgroundMeasurement">Background measurements</string>
+    <string name="backgroundMeasurement">Automatic measurements</string>
     <string name="backgroundMeasurementDescr">Set automatic measurements and choose their frequency</string>
     <string name="wifiAutomaticOn">Automatic measurements on Wifi enabled</string>
     <string name="wifiAutomaticOff">Automatic measurements on Wifi disabled</string>

@@ -1,76 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:key="settings_screen"
     >
 
-    <PreferenceCategory>
+    <PreferenceCategory
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false">
 
         <ListPreference
-            android:key="measurementsNum"
-            android:title="@string/measurementsNum"
-            android:summary="@string/measurementsNumDescr"
             android:defaultValue="5"
-            android:entryValues="@array/x_measurements"
             android:entries="@array/x_measurements"
-            />
+            android:entryValues="@array/x_measurements"
+            android:key="measurementsNum"
+            android:summary="@string/measurementsNumDescr"
+            android:title="@string/measurementsNum" />
         <ListPreference
-            android:key="measurementsInterval"
-            android:title="@string/measurementsInterval"
-            android:summary="@string/measurementsIntervalDescr"
             android:defaultValue="5"
-            android:entryValues="@array/n_interval_id"
             android:entries="@array/n_interval"
-            />
+            android:entryValues="@array/n_interval_id"
+            android:key="measurementsInterval"
+            android:summary="@string/measurementsIntervalDescr"
+            android:title="@string/measurementsInterval" />
     </PreferenceCategory>
 
 
-    <PreferenceCategory>
+    <PreferenceCategory
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false">
 
         <PreferenceScreen
-            android:title="@string/backgroundMeasurement"
-            android:summary="@string/backgroundMeasurementDescr"
             android:key="backgroundMeasurements"
-            />
+            android:summary="@string/backgroundMeasurementDescr"
+            android:title="@string/backgroundMeasurement" />
 
     </PreferenceCategory>
 
-    <PreferenceCategory>
+    <PreferenceCategory
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false">
 
         <SwitchPreferenceCompat
-            android:key="sharingData"
             android:defaultValue="false"
-            android:title="@string/sharingTitle"
-            android:summaryOn="@string/sharingOn"
+            android:key="sharingData"
             android:summaryOff="@string/sharingOff"
-            />
+            android:summaryOn="@string/sharingOn"
+            android:title="@string/sharingTitle" />
 
     </PreferenceCategory>
 
-    <PreferenceCategory>
+    <PreferenceCategory
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false">
 
 
         <ListPreference
-            android:key="language"
-            android:title="@string/language"
-            android:summary="@string/languageValue"
             android:defaultValue="en"
-            android:entryValues="@array/languages_id"
             android:entries="@array/languages"
-            />
+            android:entryValues="@array/languages_id"
+            android:key="language"
+            android:summary="@string/languageValue"
+            android:title="@string/language" />
         <SwitchPreferenceCompat
+            android:defaultValue="false"
             android:key="notifications"
-            android:defaultValue="false"
-            android:title="@string/notifications"
-            android:summaryOn="@string/notificationsOn"
             android:summaryOff="@string/notificationsOff"
-            />
+            android:summaryOn="@string/notificationsOn"
+            android:title="@string/notifications" />
         <SwitchPreferenceCompat
-            android:key="location"
             android:defaultValue="false"
-            android:title="@string/location"
-            android:summaryOn="@string/locationOn"
+            android:key="location"
             android:summaryOff="@string/locationOff"
-            />
+            android:summaryOn="@string/locationOn"
+            android:title="@string/location" />
 
     </PreferenceCategory>
 

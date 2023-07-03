@@ -1,45 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
 
     <PreferenceCategory
-        android:title="@string/backgroundMeasurement">
+        android:title="@string/backgroundMeasurement"
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false">
 
         <SwitchPreferenceCompat
+            android:defaultValue="false"
             android:key="wifiAutomaticMeasurements"
-            android:defaultValue="false"
-            android:title="@string/title_wifi"
-            android:summaryOn="@string/wifiAutomaticOn"
             android:summaryOff="@string/wifiAutomaticOff"
-            />
+            android:summaryOn="@string/wifiAutomaticOn"
+            android:title="@string/title_wifi" />
 
         <SwitchPreferenceCompat
+            android:defaultValue="false"
             android:key="lteAutomaticMeasurements"
-            android:defaultValue="false"
-            android:title="@string/title_lte"
-            android:summaryOn="@string/lteAutomaticOn"
             android:summaryOff="@string/lteAutomaticOff"
-            />
+            android:summaryOn="@string/lteAutomaticOn"
+            android:title="@string/title_lte" />
 
         <SwitchPreferenceCompat
-            android:key="noiseAutomaticMeasurements"
             android:defaultValue="false"
-            android:title="@string/title_noise"
-            android:summaryOn="@string/noiseAutomaticOn"
+            android:key="noiseAutomaticMeasurements"
             android:summaryOff="@string/noiseAutomaticOff"
-            />
+            android:summaryOn="@string/noiseAutomaticOn"
+            android:title="@string/title_noise" />
 
     </PreferenceCategory>
 
-    <PreferenceCategory>
+    <PreferenceCategory
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false">
 
         <ListPreference
-            android:key="backgroundFrequency"
-            android:title="@string/backgroundFrequencyTitle"
-            android:summary="@string/backgroundFrequencyDescr"
             android:defaultValue="1"
-            android:entryValues="@array/frequency_id"
             android:entries="@array/frequency"
-            />
+            android:entryValues="@array/frequency_id"
+            android:key="backgroundFrequency"
+            android:summary="@string/backgroundFrequencyDescr"
+            android:title="@string/backgroundFrequencyTitle" />
 
     </PreferenceCategory>
 
