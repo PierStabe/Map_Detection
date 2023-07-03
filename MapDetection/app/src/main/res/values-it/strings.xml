@@ -99,4 +99,6 @@
     <string name="chooseDataLocal">I tuoi dati</string>
     <string name="chooseDataRemote">Dati condivisi dagli utenti</string>
 
+    <string name="noiseAlert">Le misurazioni audio verranno effettuate solo se l\'app è aperta</string>
+
 </resources>

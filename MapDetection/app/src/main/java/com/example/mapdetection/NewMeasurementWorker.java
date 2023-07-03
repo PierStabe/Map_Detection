@@ -528,8 +528,6 @@ public class NewMeasurementWorker extends Worker {
 
 
             /** check if the Android Version is < 11 **/
-            Log.d("ANDROID VERSION", String.valueOf(Build.VERSION.SDK_INT));
-            Log.d("ANDROID 11", String.valueOf(Build.VERSION_CODES.R));
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
                 /* version < 11 */
                 if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {

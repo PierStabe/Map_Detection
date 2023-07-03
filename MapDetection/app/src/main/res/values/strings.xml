@@ -101,4 +101,6 @@
     <string name="chooseDataLocal">Your data</string>
     <string name="chooseDataRemote">Data shared by users</string>
 
+    <string name="noiseAlert">Noise measurements will be taken only if the app is in foreground</string>
+
 </resources>
