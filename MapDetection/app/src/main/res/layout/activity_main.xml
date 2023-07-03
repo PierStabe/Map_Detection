@@ -50,12 +50,26 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_marginEnd="16dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="86dp"
             android:clickable="true"
             android:contentDescription="@string/newMeasurement"
             android:focusable="true"
             android:backgroundTint="@color/secondaryColor"
             app:srcCompat="@android:drawable/ic_input_add" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/chooseDataBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="20dp"
+            android:clickable="true"
+            android:contentDescription="@string/chooseData"
+            android:focusable="true"
+            android:backgroundTint="@color/secondaryColor"
+            app:srcCompat="@drawable/ic_blur_on" />
+
 
     </FrameLayout>
 
@@ -63,9 +77,8 @@
         android:id="@+id/nav_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:itemIconTint="@color/navViewIcons"
-        app:itemTextColor="@color/textIconsColor"
         android:background="@color/mainUiColor"
         app:menu="@menu/bottom_nav_menu" />
 
 </LinearLayout>
+

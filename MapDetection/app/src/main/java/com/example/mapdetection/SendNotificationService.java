@@ -48,7 +48,8 @@ public class SendNotificationService extends Service {
 
 
             handler.post(() -> {
-                Toast.makeText(getApplicationContext(),"NOTIFICATION SENT", Toast.LENGTH_SHORT).show();
+                Log.d("SEND NOTIFICATION SERVICE", "NOTIFICATION SENT");
+                //Toast.makeText(getApplicationContext(),"NOTIFICATION SENT", Toast.LENGTH_SHORT).show();
                 stopSelf();
             });
 

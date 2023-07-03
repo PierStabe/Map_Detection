@@ -30,6 +30,7 @@ import com.example.mapdetection.databinding.FragmentNoiseBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
+import com.example.mapdetection.model.entities.WifiData;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
@@ -55,6 +56,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     private List<NoiseData> myNoiseData;
     private List<NoiseData> remoteNoiseData;
+    private List<NoiseData> dataToShow;
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
 
@@ -130,11 +132,12 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     /**
      * Apply MyTileProvider to the map: draw the grid
      */
-    private void applyMyTileProvider() {
+    public void applyMyTileProvider() {
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
-        tileProvider = new MyTileProvider(this.getContext(), myNoiseData, getSignalName(), mainActivityInterface);
+        setDataToShow();
+        tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
     }
@@ -285,5 +288,13 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     public void isXChanged(boolean b) {
         this.isXChanged = b;
+    }
+
+    public void setDataToShow() {
+        if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
+            dataToShow = myNoiseData;
+        } else {
+            dataToShow = remoteNoiseData;
+        }
     }
 }

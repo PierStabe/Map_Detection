@@ -52,6 +52,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
     private List<LteData> myLteData;
     private List<LteData> remoteLteData;
+    private List<LteData> dataToShow;
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
 
@@ -129,11 +130,12 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     /**
      * Apply MyTileProvider to the map: draw the grid
      */
-    private void applyMyTileProvider() {
+    public void applyMyTileProvider() {
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
-        tileProvider = new MyTileProvider(this.getContext(), myLteData, getSignalName(), mainActivityInterface);
+        setDataToShow();
+        tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
     }
@@ -239,5 +241,13 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
     public void isXChanged(boolean b) {
         this.isXChanged = b;
+    }
+
+    public void setDataToShow() {
+        if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
+            dataToShow = myLteData;
+        } else {
+            dataToShow = remoteLteData;
+        }
     }
 }

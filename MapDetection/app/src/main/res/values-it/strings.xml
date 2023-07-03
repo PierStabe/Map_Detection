@@ -95,4 +95,8 @@
     <string name="lowMedMeasurementNoiseValue">Rumore Moderato</string>
     <string name="lowerMeasurementNoiseValue">Rumore Soffuso</string>
 
+    <string name="chooseData">Dati da visualizzare sulla mappa</string>
+    <string name="chooseDataLocal">I tuoi dati</string>
+    <string name="chooseDataRemote">Dati condivisi dagli utenti</string>
+
 </resources>

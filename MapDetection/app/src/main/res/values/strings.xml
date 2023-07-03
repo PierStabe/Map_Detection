@@ -97,4 +97,8 @@
     <string name="lowMedMeasurementNoiseValue">Low Noise</string>
     <string name="lowerMeasurementNoiseValue">Soft Noise</string>
 
+    <string name="chooseData">Data to show on map</string>
+    <string name="chooseDataLocal">Your data</string>
+    <string name="chooseDataRemote">Data shared by users</string>
+
 </resources>

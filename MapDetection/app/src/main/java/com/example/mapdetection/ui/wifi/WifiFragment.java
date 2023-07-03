@@ -54,6 +54,7 @@ public class WifiFragment extends Fragment implements
 
     private List<WifiData> myWifiData;
     private List<WifiData> remoteWifiData;
+    private List<WifiData> dataToShow;
     private MeasurementListener measurementListener;
 
     boolean isXChanged = false;
@@ -129,11 +130,13 @@ public class WifiFragment extends Fragment implements
     /**
      * Apply MyTileProvider to the map: draw the grid
      */
-    private void applyMyTileProvider() {
+    public void applyMyTileProvider() {
+        Log.d("WIFI FRAGMENT", "applying Tile Provider");
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
-        tileProvider = new MyTileProvider(this.getContext(), myWifiData, getSignalName(), mainActivityInterface);
+        setDataToShow();
+        tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
     }
@@ -250,6 +253,7 @@ public class WifiFragment extends Fragment implements
 
     @Override
     public void onResume() {
+        // check if the X num of measurements to show in each area is changed
         if(isXChanged) {
             Log.d("ON RESUME", "recreate grid");
             isXChanged = false;
@@ -275,5 +279,13 @@ public class WifiFragment extends Fragment implements
 
     public void isXChanged(boolean b) {
         this.isXChanged = b;
+    }
+
+    public void setDataToShow() {
+        if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
+            dataToShow = myWifiData;
+        } else {
+            dataToShow = remoteWifiData;
+        }
     }
 }
