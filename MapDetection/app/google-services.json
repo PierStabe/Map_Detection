@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "304942726350",
+    "project_id": "mapdetection-92020",
+    "storage_bucket": "mapdetection-92020.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:304942726350:android:3f1a7df61ffec12ee9a49f",
+        "android_client_info": {
+          "package_name": "com.example.mapdetection"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "304942726350-0u92cv5mkcgjota2h1bu8rqqohbmqbhs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCDkCPSYFLpuBXXYOlZR7WnVavHrndtBBo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "304942726350-0u92cv5mkcgjota2h1bu8rqqohbmqbhs.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

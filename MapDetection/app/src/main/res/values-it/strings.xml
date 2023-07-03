@@ -77,6 +77,10 @@
 
     <string name="automaticNoiseRelevament">MapDetection sta acquisendo dati dal microfono</string>
 
+    <string name="sharingTitle">Condivisione dati</string>
+    <string name="sharingOn">Condivisione dati con altri utenti abilitate</string>
+    <string name="sharingOff">Condivisione dati con altri utenti disabilitate</string>
+
     <string name="closePopup">Chiudi</string>
 
     <string name="higherMeasurementSignalValue">Segnale Forte</string>

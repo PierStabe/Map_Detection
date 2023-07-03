@@ -28,6 +28,7 @@ import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentNoiseBinding;
 import com.example.mapdetection.model.entities.DbData;
+import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.TileOverlay;
@@ -53,6 +54,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private Location userLocation;
 
     private List<NoiseData> myNoiseData;
+    private List<NoiseData> remoteNoiseData;
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
 
@@ -80,7 +82,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         final TextView textView = binding.textNotifications;
         //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
 
-        // observe LiveData: wifiData
+        // observe LiveData: noiseData
         noiseViewModel.getNoiseData().observe(this, new Observer<List<NoiseData>>() {
             @Override
             public void onChanged(List<NoiseData> noiseData) {
@@ -92,6 +94,17 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                 if(tileProvider != null) {
                     applyMyTileProvider();
                 }
+            }
+        });
+
+        // observe remote noiseData
+        noiseViewModel.getRemoteNoiseData().observe(this, new Observer<List<NoiseData>>() {
+            @Override
+            public void onChanged(List<NoiseData> noiseData) {
+                remoteNoiseData = noiseData;
+
+                Log.d("REMOTE NOISE DATA", "observed, get " + remoteNoiseData.size() + " data");
+
             }
         });
 

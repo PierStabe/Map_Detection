@@ -36,6 +36,18 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory>
+
+        <SwitchPreferenceCompat
+            android:key="sharingData"
+            android:defaultValue="false"
+            android:title="@string/sharingTitle"
+            android:summaryOn="@string/sharingOn"
+            android:summaryOff="@string/sharingOff"
+            android:icon="@drawable/ic_people"
+            />
+
+    </PreferenceCategory>
 
     <PreferenceCategory>
 
@@ -67,6 +79,8 @@
             />
 
     </PreferenceCategory>
+
+
 
 
 </PreferenceScreen>

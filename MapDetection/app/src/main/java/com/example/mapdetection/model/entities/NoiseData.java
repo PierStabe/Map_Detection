@@ -44,6 +44,7 @@ public class NoiseData implements DbData {
         this.lng = lng;
         this.dateTime = dateTime;
     }
+    public NoiseData() {}
 
     public Integer getId() {
         return id;

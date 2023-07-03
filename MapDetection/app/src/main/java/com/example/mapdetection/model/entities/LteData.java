@@ -43,6 +43,7 @@ public class LteData implements DbData {
         this.lng = lng;
         this.dateTime = dateTime;
     }
+    public LteData() {}
 
     public Integer getId() {
         return id;

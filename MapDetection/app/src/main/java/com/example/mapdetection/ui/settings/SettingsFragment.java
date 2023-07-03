@@ -113,7 +113,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         });
 
 
-
         // Associate Listener to Measurements Num Preference
         getPreferenceManager().findPreference(X_MEASUREMENTS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             // if the Measurements Num is changed
