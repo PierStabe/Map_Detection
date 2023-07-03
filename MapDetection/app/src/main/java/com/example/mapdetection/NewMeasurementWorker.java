@@ -65,9 +65,11 @@ public class NewMeasurementWorker extends Worker {
     private final static String WIFI_BACK_KEY = "wifiAutomaticMeasurements"; // Key of Wifi Background Measurements
     private final static String LTE_BACK_KEY = "lteAutomaticMeasurements"; // Key of Lte Background Measurements
     private final static String NOISE_BACK_KEY = "noiseAutomaticMeasurements"; // Key of Noise Background Measurements
+    private final static String SHARING_KEY = "sharingData"; // Key of Sharing Data Preference
     private boolean newWifiMeasurementTaken = false;
     private boolean newLteMeasurementTaken = false;
     private boolean newNoiseMeasurementTaken = false;
+    private boolean shareDataEnabled = false;
     private boolean error = false;
     private MyDbProvider myDbProvider;
 
@@ -102,6 +104,8 @@ public class NewMeasurementWorker extends Worker {
         boolean notifications = sharedPrefs.getBoolean(NOTIFICATIONS_KEY, false);
         boolean location = checkBackgroundLocationPermission();
         boolean audio = checkAudioPermission();
+        // check if the user wants to share data
+        shareDataEnabled = sharedPrefs.getBoolean(SHARING_KEY, false);
 
 
         if(location) {
@@ -317,14 +321,14 @@ public class NewMeasurementWorker extends Worker {
 
                 try {
                     myDbProvider.insertWifiData(new WifiData(max, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
-                    if(MainActivity.getSharedPreferences().getBoolean(MainActivity.getSHARING_KEY(), false)) {
+                    if(shareDataEnabled) {
                         // save data also in remote db
                         Log.d("AUTOMATIC WIFI DATA", "TO SAVE ALSO IN REMOTE DB");
                         myDbProvider.insertRemoteWifiData(new WifiData(max, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
                     }
                     Log.d("WORKER", "Wifi Measurement saved");
                 } catch (Exception e) {
-                    Log.e("WORKER", "Wifi Measurement NOT saved");
+                    Log.e("WORKER", "Wifi Measurement NOT saved: " + e);
                 }
 
                 newWifiMeasurementTaken = true;
@@ -387,7 +391,7 @@ public class NewMeasurementWorker extends Worker {
 
                     try {
                         myDbProvider.insertLteData(new LteData((double) signalStrength.getDbm(), currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
-                        if(MainActivity.getSharedPreferences().getBoolean(MainActivity.getSHARING_KEY(), false)) {
+                        if(shareDataEnabled) {
                             // save data also in remote db
                             Log.d("AUTOMATIC LTE DATA", "TO SAVE ALSO IN REMOTE DB");
                             myDbProvider.insertRemoteLteData(new LteData((double) signalStrength.getDbm(), currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
@@ -395,7 +399,7 @@ public class NewMeasurementWorker extends Worker {
                         Log.d("WORKER", "Lte Measurement saved");
                     }
                     catch (Exception e){
-                        Log.e("WORKER", "Lte Measurement NOT saved");
+                        Log.e("WORKER", "Lte Measurement NOT saved: " + e);
                     }
 
                     newLteMeasurementTaken = true;
@@ -482,7 +486,7 @@ public class NewMeasurementWorker extends Worker {
 
                         try {
                             myDbProvider.insertNoiseData(new NoiseData(averageAmplitude, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
-                            if(MainActivity.getSharedPreferences().getBoolean(MainActivity.getSHARING_KEY(), false)) {
+                            if(shareDataEnabled) {
                                 // save data also in remote db
                                 Log.d("AUTOMATIC NOISE DATA", "TO SAVE ALSO IN REMOTE DB");
                                 myDbProvider.insertRemoteNoiseData(new NoiseData(averageAmplitude, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
@@ -518,6 +522,8 @@ public class NewMeasurementWorker extends Worker {
 
             newNoiseMeasurementTaken = true;
 
+            // TODO...
+            /** check if the Android Version is < 11 **/
             if (ContextCompat.checkSelfPermission(getApplicationContext(), Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
                 Log.d("WORKER", "FOREGROUND_SERVICE Permission granted");
 

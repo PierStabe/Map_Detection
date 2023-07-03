@@ -27,7 +27,7 @@
     <string name="cancel">Cancel</string>
     <string name="attention">Attention</string>
     <string name="measurementsNum">Measurements number</string>
-    <string name="measurementsNumDescr">The map will be colored according to the average of the last X measurements</string>
+    <string name="measurementsNumDescr">The map will be colored according to the average of the last X measurements of each area</string>
     <string name="messageMeasurementsNum">Number setted: </string>
     <string name="measurementsInterval">Measurements interval</string>
     <string name="measurementsIntervalDescr">Each measurement in the same area will be taken at least N minutes after the previous one</string>

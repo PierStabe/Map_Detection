@@ -9,6 +9,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
@@ -23,6 +24,7 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
+import androidx.preference.PreferenceManager;
 
 import com.example.mapdetection.model.MyDbProvider;
 import com.example.mapdetection.model.entities.NoiseData;
@@ -43,6 +45,9 @@ public class MyForegroundService extends Service {
     private Date currentDate = null;
     private MyDbProvider myDbProvider;
 
+    private final static String SHARING_KEY = "sharingData"; // Key of Sharing Data Preference
+    private boolean shareDataEnabled = false;
+
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
@@ -53,6 +58,10 @@ public class MyForegroundService extends Service {
     public void onCreate() {
         super.onCreate();
         Log.d("SERVICE", "started");
+
+        Context applicationContext = getApplicationContext();
+        SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(applicationContext);
+        shareDataEnabled = sharedPrefs.getBoolean(SHARING_KEY, false);
 
         // Set the notification as a Foreground Service
         startForeground(NOTIFICATION_ID, createNotification());
@@ -138,6 +147,9 @@ public class MyForegroundService extends Service {
                     // SAVE THE NEW MEASUREMENT IN DB
                     try {
                         myDbProvider.insertNoiseData(new NoiseData(averageAmplitude, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
+                        if(shareDataEnabled) {
+
+                        }
                         Log.d("SERVICE", "Noise Measurement saved");
                     } catch (Exception e) {
                         Log.e("SERVICE", "Noise Measurement NOT saved");

@@ -55,7 +55,12 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
         } else {
             isAudioEnabled = checkAudioPermission();
             switchPreference = findPreference(NOISE_BACK_KEY);
-            switchPreference.setChecked(isAudioEnabled);
+            if(MainActivity.getSharedPreferences().getBoolean(NOISE_BACK_KEY, false) && isAudioEnabled) {
+                switchPreference.setChecked(true);
+            } else {
+                switchPreference.setChecked(false);
+            }
+
         }
 
         // associate listener to BACK_FREQUENCY_KEY Preference
