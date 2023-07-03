@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" android:key="settings_screen">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:key="settings_screen"
+    android:theme="@style/PreferenceStyle">
 
     <PreferenceCategory>
 
@@ -24,13 +26,13 @@
     </PreferenceCategory>
 
 
-
     <PreferenceCategory>
 
         <PreferenceScreen
             android:title="@string/backgroundMeasurement"
             android:summary="@string/backgroundMeasurementDescr"
-            android:key="backgroundMeasurements" />
+            android:key="backgroundMeasurements"
+            />
 
     </PreferenceCategory>
 

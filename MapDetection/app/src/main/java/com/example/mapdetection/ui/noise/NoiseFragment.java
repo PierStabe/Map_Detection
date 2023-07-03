@@ -12,6 +12,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -56,6 +57,12 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private List<NoiseData> remoteNoiseData;
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
+
+    private PopupWindow popupWindow;
+
+    public void setPopupWindow(PopupWindow popupWindow) {
+        this.popupWindow = popupWindow;
+    }
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -256,6 +263,12 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
+
+        // Close popup if open
+        if (popupWindow != null && popupWindow.isShowing()) {
+            popupWindow.dismiss();
+        }
+
         super.onDestroyView();
         binding = null;
     }
