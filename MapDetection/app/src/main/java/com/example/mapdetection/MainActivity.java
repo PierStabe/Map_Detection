@@ -85,6 +85,8 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
+import de.hdodenhof.circleimageview.CircleImageView;
+
 public class MainActivity extends AppCompatActivity implements
         OnMapReadyListener, OnMapReadyCallback, MeasurementListener,
         GoogleMap.OnMyLocationButtonClickListener, MainActivityInterface {
@@ -889,7 +891,7 @@ public class MainActivity extends AppCompatActivity implements
         int screenHeight = displayMetrics.heightPixels;
 
         // Popup size based on activity size
-        int popupWidth = (int) (screenWidth * 0.6);
+        int popupWidth = (int) (screenWidth * 0.7);
         int popupHeight = (int) (screenHeight * 0.3);
         popupWindow.setWidth(popupWidth);
         popupWindow.setHeight(popupHeight);
@@ -918,11 +920,11 @@ public class MainActivity extends AppCompatActivity implements
         popupFragmentTitle.setText(fragmentType);
 
         // Get and then Set Images and TextView
-        ImageView color1 = popupView.findViewById(R.id.color1);
-        ImageView color2 = popupView.findViewById(R.id.color2);
-        ImageView color3 = popupView.findViewById(R.id.color3);
-        ImageView color4 = popupView.findViewById(R.id.color4);
-        ImageView color5 = popupView.findViewById(R.id.color5);
+        CircleImageView  color1 = popupView.findViewById(R.id.color1);
+        CircleImageView   color2 = popupView.findViewById(R.id.color2);
+        CircleImageView   color3 = popupView.findViewById(R.id.color3);
+        CircleImageView   color4 = popupView.findViewById(R.id.color4);
+        CircleImageView color5 = popupView.findViewById(R.id.color5);
 
         TextView label1 = popupView.findViewById(R.id.colorLabel1);
         TextView label2 = popupView.findViewById(R.id.colorLabel2);
@@ -942,7 +944,6 @@ public class MainActivity extends AppCompatActivity implements
             label3.setText(getString(R.string.mediumMeasurementSignalValue));
             label4.setText(getString(R.string.lowMedMeasurementSignalValue));
             label5.setText(getString(R.string.lowerMeasurementSignalValue));
-
         }
         else if (fragmentType.equals("LTE")) {
             color1.setBackgroundColor(getResources().getColor(R.color.LTE_5));
