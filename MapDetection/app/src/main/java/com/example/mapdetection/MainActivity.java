@@ -441,46 +441,18 @@ public class MainActivity extends AppCompatActivity implements
         binding.chooseDataBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                try {
+                /*try {
                     testAudio2();
                 } catch (IOException e) {
                     throw new RuntimeException(e);
-                }
-                //openChooseDataToShowPopup(v);
+                }*/
+                openChooseDataToShowPopup(v);
             }
         });
 
     }
 
-    public void testAudio() throws IOException {
-        Log.d("TEST AUDIO CLASSIFICATION", "");
-        String modelFile = "yamnet.tflite";
-        AudioClassifier.AudioClassifierOptions options =
-                AudioClassifier.AudioClassifierOptions.builder()
-                        .setBaseOptions(BaseOptions.builder().useGpu().build())
-                        .setMaxResults(1)
-                        .build();
-
-        AudioClassifier classifier =
-                AudioClassifier.createFromFileAndOptions(getApplicationContext(), modelFile, options);
-
-
-        // Start recording
-        AudioRecord record = classifier.createAudioRecord();
-        record.startRecording();
-
-        // Load latest audio samples
-        TensorAudio audioTensor = classifier.createInputTensorAudio();
-        audioTensor.load(record);
-
-
-        // Run inference
-        List<Classifications> results = classifier.classify(audioTensor);
-        for(Classifications c : results) {
-            Log.d("RESULT", String.valueOf(c));
-        }
-    }
-
+    /**
     int currentDelegate = 0;
     int DELEGATE_CPU = 0;
     int DELEGATE_NNAPI = 1;
@@ -559,6 +531,7 @@ public class MainActivity extends AppCompatActivity implements
         recorder.stop();
         executor.shutdownNow();
     }
+     **/
 
 
     /**
