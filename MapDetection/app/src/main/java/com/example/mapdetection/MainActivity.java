@@ -14,6 +14,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
+import android.media.AudioRecord;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -87,9 +88,16 @@ import com.google.android.gms.maps.model.CameraPosition;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import org.tensorflow.lite.support.audio.TensorAudio;
+import org.tensorflow.lite.task.audio.classifier.AudioClassifier;
+import org.tensorflow.lite.task.audio.classifier.Classifications;
+import org.tensorflow.lite.task.core.BaseOptions;
+
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
@@ -387,7 +395,12 @@ public class MainActivity extends AppCompatActivity implements
         binding.chooseDataBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openChooseDataToShowPopup(v);
+                try {
+                    testAudio();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                //openChooseDataToShowPopup(v);
             }
         });
 
@@ -406,6 +419,36 @@ public class MainActivity extends AppCompatActivity implements
         }
     }
 
+    public void testAudio() throws IOException {
+        String modelFile = "yamnet.tflite";
+        AudioClassifier.AudioClassifierOptions options =
+                AudioClassifier.AudioClassifierOptions.builder()
+                        .setBaseOptions(BaseOptions.builder().useGpu().build())
+                        .setMaxResults(1)
+                        .build();
+        Log.d("AudioClassifierOptions", "created");
+
+        AudioClassifier classifier =
+                AudioClassifier.createFromFileAndOptions(getApplicationContext(), modelFile, options);
+
+        Log.d("AudioClassifier", "created");
+
+        // Start recording
+        AudioRecord record = classifier.createAudioRecord();
+        record.startRecording();
+
+        // Load latest audio samples
+        TensorAudio audioTensor = classifier.createInputTensorAudio();
+        audioTensor.load(record);
+
+        Log.d("TensorAudio", String.valueOf(audioTensor));
+
+        // Run inference
+        List<Classifications> results = classifier.classify(audioTensor);
+        for(Classifications c : results) {
+            Log.d("RESULT", String.valueOf(c));
+        }
+    }
 
     /**
      * This method set the Locale Settings
