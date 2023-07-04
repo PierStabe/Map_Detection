@@ -88,7 +88,8 @@ public class CheckAreaMeasurementsWorker extends Worker {
             }
 
 
-            /** check the area of the user, using the max level of zoom, so zoom=21 **/
+            /** check the area of the user, using zoom=16 **/
+            message += " ";
 
             // find the last WifiData of the area of currentLocation
             List<WifiData> myWifiData = myDbProvider.getWifiDataStatic();
@@ -102,10 +103,9 @@ public class CheckAreaMeasurementsWorker extends Worker {
             signalName = this.getApplicationContext().getString(R.string.title_noise);
             boolean noise = checkMeasurements(myNoiseData, signalName);
 
-
-            message += "!";
-
             if(wifi || lte || noise) {
+                message = message.substring(0, message.length()-2);
+                message += "!";
                 // send the notification
                 if(isAppInForeground) {
                     Log.d("WORKER (2)", "App in foreground!");
@@ -218,7 +218,7 @@ public class CheckAreaMeasurementsWorker extends Worker {
         if(lastDate == null) {
             // no measurements in this area, send notification
             Log.d(signalName, "Send notification to take new mesurement");
-            message += signalName + " ";
+            message += signalName + ", ";
             return true;
         } else {
             // check the actual datetime
@@ -236,7 +236,7 @@ public class CheckAreaMeasurementsWorker extends Worker {
             if (calendar1.before(calendar2)) {
                 // yes, send notification
                 Log.d(signalName, "Send notification to take new mesurement");
-                message += signalName + " ";
+                message += signalName + ", ";
                 return true;
             } else {
                 // no, do not send notification

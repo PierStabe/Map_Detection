@@ -25,7 +25,7 @@
     <string name="measurementsSettings">Impostazioni misurazioni</string>
     <string name="notificationsDescr">Imposta le notifiche dell\'app</string>
     <string name="notificationText">MapDetection ha registrato una nuova misurazione</string>
-    <string name="notitficationsMessage">Effettua una nuova misurazione </string>
+    <string name="notitficationsMessage">Ti trovi in un\'area in cui non vi sono recenti misurazioni di</string>
 
     <string name="notificationsOn">Notifiche abilitate</string>
     <string name="notificationsOff">Notifiche disabilitate</string>
