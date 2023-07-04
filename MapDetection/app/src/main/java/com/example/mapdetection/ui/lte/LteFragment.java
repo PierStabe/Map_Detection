@@ -1,11 +1,15 @@
 package com.example.mapdetection.ui.lte;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.Looper;
 import android.telephony.CellInfo;
 import android.telephony.CellInfoLte;
 import android.telephony.CellSignalStrength;
@@ -14,6 +18,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 
@@ -27,16 +32,21 @@ import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.MeasurementListener;
 import com.example.mapdetection.MyTileProvider;
 import com.example.mapdetection.OnMapReadyListener;
+import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.WifiData;
 import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 
 public class LteFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
@@ -56,12 +66,13 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
 
-    private PopupWindow popupWindow;
+    private HashMap<Marker, String> markerTextMap = new HashMap<>(); // TODO DELETE
 
-    public void setPopupWindow(PopupWindow popupWindow) {
-        this.popupWindow = popupWindow;
+    private Dialog dialog;
+
+    public void setAlertDialog(Dialog dialog) {
+        this.dialog = dialog;
     }
-
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -187,11 +198,68 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                             if (measurementListener != null) {
                                 measurementListener.onLteMeasurement((double) signalStrength.getDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date);
                             }
+
+                            showAlertDialog(actualLocation);
                         }
                     }
                 }
             }
         });
+    }
+
+
+    /**
+     * Show the popup to insert text after a new registration
+     */
+    private void showAlertDialog(Location uLocation) {
+
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View popupView = inflater.inflate(R.layout.add_text_popup, null);
+        popupView.setPadding(80, 50, 80, 0);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setView(popupView);
+
+        EditText message = popupView.findViewById(R.id.editTextTextMultiLine);
+
+        builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                // Close dialog
+                dialog.dismiss();
+            }
+        });
+
+        builder.setPositiveButton(R.string.ok_button_text, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                String text2add = message.getText().toString();
+
+                Handler mainHandler = new Handler(Looper.getMainLooper());
+                mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        // Add marker and show popup
+                        LatLng userPosition = new LatLng(uLocation.getLatitude(), uLocation.getLongitude());
+                        MarkerOptions markerOptions = new MarkerOptions()
+                                .position(userPosition);
+                        Marker marker = map.addMarker(markerOptions);
+
+                        markerTextMap.put(marker, text2add); // TODO DELETE
+
+                        // Salva il testo inserito nel marker o esegui altre azioni necessarie
+                        //marker.setSnippet(text2add);
+                        //marker.showInfoWindow();
+
+                        // Close dialog
+                        dialog.dismiss();
+                    }
+                });
+            }
+        });
+
+        AlertDialog alertDialog = builder.create();
+        alertDialog.show();
     }
 
 
@@ -221,8 +289,8 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         }
 
         // Close popup if open
-        if (popupWindow != null && popupWindow.isShowing()) {
-            popupWindow.dismiss();
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
         }
 
         super.onDestroyView();

@@ -103,4 +103,13 @@
 
     <string name="noiseAlert">Noise measurements will be taken only if the app is in foreground</string>
 
+    <string name="addTextMap">Add a description to measurement?</string>
+    <string name="cancelBtn">Cancel</string>
+    <string name="okBtn">Add</string>
+    <string name="editText">At the time of the measurement there was a concert</string>
+
+    <string name="cancel_button_text"><i><small>Cancel</small></i></string>
+    <string name="ok_button_text"><i><small>Ok</small></i></string>
+
+
 </resources>
