@@ -931,22 +931,23 @@ public class MainActivity extends AppCompatActivity implements
      * Allows to create Color Legend Popup
      */
     private void createColorLegendPopup(View v) {
-        // Creation of the popup and popupWindow
-        LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+
+        LayoutInflater inflater = LayoutInflater.from(MainActivity.this);
         View popupView = inflater.inflate(R.layout.custom_popup_layout, null);
-        popupView.setPadding(80, 50, 80, 50);
-        PopupWindow popupWindow = new PopupWindow(popupView, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        popupView.setPadding(80, 50, 80, 0);
 
+        AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+        builder.setView(popupView);
 
-        // Add close icon
-        ImageView closeButton = popupView.findViewById(R.id.closeButton);
-        closeButton.setOnClickListener(new View.OnClickListener() {
+        builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
             @Override
-            public void onClick(View v) {
-                popupWindow.dismiss();
+            public void onClick(DialogInterface dialog, int which) {
+                // Close dialog
+                dialog.dismiss();
             }
         });
 
+        AlertDialog alertDialog = builder.create();
 
         /*
          * Add data to the legend depending on which fragment the user is in
@@ -955,7 +956,7 @@ public class MainActivity extends AppCompatActivity implements
         Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
         // get the actual Fragment from the navigationFragment
         actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
-        actualFragment.setPopupWindow((PopupWindow) popupWindow);
+        actualFragment.setAlertDialog(alertDialog);
 
         TextView popupFragmentTitle = popupView.findViewById(R.id.fragmentName);
         String fragmentType = actualFragment.getSignalName();
@@ -1014,8 +1015,8 @@ public class MainActivity extends AppCompatActivity implements
             label5.setText(getString(R.string.lowerMeasurementNoiseValue));
         }
 
-        // Show popup
-        popupWindow.showAtLocation(v, Gravity.CENTER, 0, 0);
+        alertDialog.show();
+
     }
 
     /**
@@ -1024,25 +1025,17 @@ public class MainActivity extends AppCompatActivity implements
      * - shared data
      */
     private void openChooseDataToShowPopup(View v) {
-        // Creation of the popup and popupWindow
-        LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        View popupView = inflater.inflate(R.layout.choose_data_popup, null);
-        popupView.setPadding(80, 50, 80, 50);
-        PopupWindow popupWindow = new PopupWindow(popupView, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
-        /* get the sharedPreference val about Data to Show */
+        LayoutInflater inflater = LayoutInflater.from(MainActivity.this);
+        View popupView = inflater.inflate(R.layout.choose_data_popup, null);
+        popupView.setPadding(80, 50, 80, 0);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+        builder.setView(popupView);
+
+        // get the sharedPreference val about Data to Show
         String selectedOpt = sharedPreferences.getString(DATA_TO_SHOW_KEY, "LOCAL");
         Log.d("DATA_TO_SHOW_KEY", selectedOpt);
-
-        /*
-         * Add data to the legend depending on which fragment the user is in
-         */
-        // get the navigationFragment
-        Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
-        // get the actual Fragment from the navigationFragment
-        actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
-        actualFragment.setPopupWindow((PopupWindow) popupWindow);
-
 
         RadioGroup radioGroup = popupView.findViewById(R.id.chooseDataGroup);
         System.out.println("1. " + radioGroup);
@@ -1058,12 +1051,9 @@ public class MainActivity extends AppCompatActivity implements
             remoteBtn.setChecked(true);
         }
 
-
-        // Add close icon
-        ImageView closeButton = popupView.findViewById(R.id.closeBtn);
-        closeButton.setOnClickListener(new View.OnClickListener() {
+        builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
             @Override
-            public void onClick(View v) {
+            public void onClick(DialogInterface dialog, int which) {
                 // update SharedPreferences
                 SharedPreferences.Editor editor = sharedPreferences.edit();
                 if(localBtn.isChecked()) {
@@ -1077,16 +1067,26 @@ public class MainActivity extends AppCompatActivity implements
                 editor.apply();
 
                 notifyFragmentsDataToShow();
-
-                popupWindow.dismiss();
+                // Close dialog
+                dialog.dismiss();
             }
         });
 
+        AlertDialog alertDialog = builder.create();
 
+        /*
+         * Add data to the legend depending on which fragment the user is in
+         */
+        // get the navigationFragment
+        Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
+        // get the actual Fragment from the navigationFragment
+        actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
+        actualFragment.setAlertDialog(alertDialog);
 
         // Show popup
-        popupWindow.showAtLocation(v, Gravity.CENTER, 0, 0);
+        alertDialog.show();
     }
+
 
     /**
      * If the user change the Preference about Data to Show on Map (Local data / Remote data),

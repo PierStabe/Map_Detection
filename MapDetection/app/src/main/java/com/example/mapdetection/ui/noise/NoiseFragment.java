@@ -1,6 +1,7 @@
 package com.example.mapdetection.ui.noise;
 
 import android.annotation.SuppressLint;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -63,10 +64,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
 
-    private PopupWindow popupWindow;
+    private Dialog dialog;
 
-    public void setPopupWindow(PopupWindow popupWindow) {
-        this.popupWindow = popupWindow;
+    public void setAlertDialog(Dialog dialog) {
+        this.dialog = dialog;
     }
 
     @Override
@@ -271,8 +272,8 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         }
 
         // Close popup if open
-        if (popupWindow != null && popupWindow.isShowing()) {
-            popupWindow.dismiss();
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
         }
 
         super.onDestroyView();
