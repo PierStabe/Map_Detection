@@ -52,6 +52,8 @@
 
     <string name="locationPermissionTitle">Permesso di localizzazione</string>
     <string name="locationPermissionMess">Il permesso di localizzazione è necessario per poter registrare nuove misurazioni nel posto in cui ti trovi!</string>
+    <string name="locationPermissionMess2">Il permesso di localizzazione è necessario per poter controllare le misurazioni nel posto in cui ti trovi!</string>
+
     <string name="audioPermissionTitle">Permesso audio</string>
     <string name="audioPermissionMess">È necessario il permesso alla registrazione audio per poter effettuare una nuova misurazione!</string>
     <string name="notificationsPermissionTitle">Permesso di notifica</string>
@@ -79,9 +81,12 @@
 
     <string name="workerEnqueued">Misurazioni automatiche impostate</string>
     <string name="workerStopped">Misurazioni automatiche arrestate</string>
+    <string name="worker2Enqueued">Sistema di notifiche attivato</string>
+    <string name="worker2Stopped">Sistema di notifiche disattivato</string>
 
     <string name="locationPermissionToast">Accesso alla posizione in background necessario</string>
     <string name="locationAndAudioPermissionToast">Accesso alla posizione in background e all\'audio necessario</string>
+    <string name="locationAndNotificationPermissionToast">Accesso alla posizione in background e alle notifiche necessario</string>
 
     <string name="automaticNoiseRelevament">MapDetection sta acquisendo dati dal microfono</string>
 

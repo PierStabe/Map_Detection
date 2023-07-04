@@ -28,20 +28,45 @@ public class NotificationFragment extends PreferenceFragmentCompat {
 
     private SwitchPreferenceCompat switchPreference;
     String NOTIFICATIONS_KEY; // Automatic Measurements Notifications
+    String NOTIFICATIONS_AREA_CHECK_KEY = "notificationsAreaCheck"; // Key of the Check Area Notifications Preference
+    String NOTIFICATIONS_AREA_FREQ_KEY = "notificationsAreaFreq"; // Key of the Freq of Check Area Preference
+    private boolean isBackgroundLocationEnabled; // flag for location enablement
+    private boolean isNotificationsEnabled; // flag for ntifications enablement
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
         setPreferencesFromResource(R.xml.notification_settings, rootKey);
 
-
         NOTIFICATIONS_KEY = MainActivity.getNOTIFICATIONS_KEY();
+        NOTIFICATIONS_AREA_CHECK_KEY = MainActivity.getNOTIFICATIONS_AREA_CHECK_KEY();
+        NOTIFICATIONS_AREA_FREQ_KEY = MainActivity.getNOTIFICATIONS_AREA_FREQ_KEY();
+
+        isBackgroundLocationEnabled = checkBackgroundLocationPermission();
+        if(!isBackgroundLocationEnabled) {
+            switchPreference = findPreference(NOTIFICATIONS_AREA_CHECK_KEY);
+            switchPreference.setChecked(false);
+        } else {
+            isNotificationsEnabled = checkNotificationsPermission();
+            switchPreference = findPreference(NOTIFICATIONS_AREA_CHECK_KEY);
+            if(MainActivity.getSharedPreferences().getBoolean(NOTIFICATIONS_AREA_CHECK_KEY, false) && isNotificationsEnabled) {
+                switchPreference.setChecked(true);
+            } else {
+                switchPreference.setChecked(false);
+            }
+            switchPreference = findPreference(NOTIFICATIONS_KEY);
+            if(MainActivity.getSharedPreferences().getBoolean(NOTIFICATIONS_KEY, false) && isNotificationsEnabled) {
+                switchPreference.setChecked(true);
+            } else {
+                switchPreference.setChecked(false);
+            }
+        }
 
 
         // associate Listener to Automatic Measurements Notifications Preference
         getPreferenceManager().findPreference(NOTIFICATIONS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             @Override
             public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
-                if ( (newValue.equals(true)) && (ContextCompat.checkSelfPermission(NotificationFragment.super.getContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
+                if ( (newValue.equals(true)) && !(checkNotificationsPermission())) {
                     requestSendNotificationPermission();
                 }
 
@@ -49,15 +74,54 @@ public class NotificationFragment extends PreferenceFragmentCompat {
             }
         });
 
+        // associate Listener to Check Area Notifications Preference
+        getPreferenceManager().findPreference(NOTIFICATIONS_AREA_CHECK_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+            @Override
+            public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
+                /** check if Background Location Permission is granted,
+                 * it is necessary to get Location when app has to check measurements of the area of the user in background **/
+                if ( (newValue.equals(true)) && (!(checkBackgroundLocationPermission()) || !(checkNotificationsPermission())) ) {
+                    switchPreference = findPreference(NOTIFICATIONS_AREA_CHECK_KEY);
+                    openSystemSettingsForLocationAndNotification();
+                }
 
+                // set Extra Data in the Intent Result
+                NotificationFragment.super.getActivity().getIntent().putExtra("notifications_check", newValue.toString());
 
-        // associate listener to BACK_FREQUENCY_KEY Preference
-        // set Extra Data in the Intent Result
+                return true;
+            }
+        });
+
+        // associate Listener to Freq of Check Area Preference
+        getPreferenceManager().findPreference(NOTIFICATIONS_AREA_FREQ_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+            @Override
+            public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
+                // set Extra Data in the Intent Result
+                NotificationFragment.super.getActivity().getIntent().putExtra("notifications_freq", newValue.toString());
+
+                return true;
+            }
+        });
+
 
     }
 
 
+    private boolean checkBackgroundLocationPermission() {
+        return (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
+    }
 
+    private boolean checkNotificationsPermission() {
+        return (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED);
+    }
+
+    private void openSystemSettingsForLocationAndNotification() {
+        Intent settingsIntent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        Uri uri = Uri.fromParts("package", "com.example.mapdetection", null);
+        settingsIntent.setData(uri);
+        startActivityForResult(settingsIntent, MainActivity.getRECORD_AUDIO_PERMISSION_CODE());
+        Toast.makeText(super.getContext(), getString(R.string.locationAndNotificationPermissionToast), Toast.LENGTH_SHORT).show();
+    }
 
     /**
      * This method allows to request the permission to Send Notifications

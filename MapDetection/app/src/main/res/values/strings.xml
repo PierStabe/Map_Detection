@@ -53,6 +53,7 @@
 
     <string name="locationPermissionTitle">Location permission</string>
     <string name="locationPermissionMess">The location permission is required to be able to record new measurements in the place where you are!</string>
+    <string name="locationPermissionMess2">The location permission is required to be able to check measurements in the place where you are!</string>
     <string name="audioPermissionTitle">Audio permission</string>
     <string name="audioPermissionMess">The audio permission is required to be able to record new audio measurements!</string>
     <string name="notificationsPermissionTitle">Notifications permission</string>
@@ -81,9 +82,12 @@
 
     <string name="workerEnqueued">Automatic measurements set</string>
     <string name="workerStopped">Automatic measurements stopped</string>
+    <string name="worker2Enqueued">Notifications system activated</string>
+    <string name="worker2Stopped">Notifications system stopped</string>
 
     <string name="locationPermissionToast">Background location permission required</string>
     <string name="locationAndAudioPermissionToast">Background location and audio permission required</string>
+    <string name="locationAndNotificationPermissionToast">Background location and notification permission required</string>
 
     <string name="automaticNoiseRelevament">MapDetection is taking data from microphone</string>
 
