@@ -44,7 +44,7 @@
             tools:node="merge" />
 
         <activity
-            android:name=".ui.settings.SettingsActivity">
+            android:name=".ui.settings.SettingsActivity" >
         </activity>
 
         <activity

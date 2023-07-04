@@ -379,7 +379,6 @@ public class MainActivity extends AppCompatActivity implements
         });
 
 
-
         // Choose Data to Show on Map Btn
         binding.chooseDataBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -387,7 +386,6 @@ public class MainActivity extends AppCompatActivity implements
                 openChooseDataToShowPopup(v);
             }
         });
-
 
 
         // todo: to delete ?!
@@ -913,8 +911,6 @@ public class MainActivity extends AppCompatActivity implements
         Toast.makeText(getApplicationContext(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
     }
 
-
-
     public void setDataToShowOnMapPreference() {
         if (!sharedPreferences.contains(DATA_TO_SHOW_KEY)) {
             SharedPreferences.Editor editor = sharedPreferences.edit();
@@ -923,36 +919,28 @@ public class MainActivity extends AppCompatActivity implements
         }
     }
 
+
     /**
      * Allows to create Color Legend Popup
      */
     private void createColorLegendPopup(View v) {
-        // Creation of the popup and popupWindow
-        LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+
+        LayoutInflater inflater = LayoutInflater.from(MainActivity.this);
         View popupView = inflater.inflate(R.layout.custom_popup_layout, null);
-        PopupWindow popupWindow = new PopupWindow(popupView, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        popupView.setPadding(80, 50, 80, 0);
 
-        // Obtain activity size
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        int screenWidth = displayMetrics.widthPixels;
-        int screenHeight = displayMetrics.heightPixels;
+        AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+        builder.setView(popupView);
 
-        // Popup size based on activity size
-        int popupWidth = (int) (screenWidth * 0.7);
-        int popupHeight = (int) (screenHeight * 0.3);
-        popupWindow.setWidth(popupWidth);
-        popupWindow.setHeight(popupHeight);
-
-        // Add close icon
-        ImageView closeButton = popupView.findViewById(R.id.closeButton);
-        closeButton.setOnClickListener(new View.OnClickListener() {
+        builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
             @Override
-            public void onClick(View v) {
-                popupWindow.dismiss();
+            public void onClick(DialogInterface dialog, int which) {
+                // Close dialog
+                dialog.dismiss();
             }
         });
 
+        AlertDialog alertDialog = builder.create();
 
         /*
          * Add data to the legend depending on which fragment the user is in
@@ -961,7 +949,7 @@ public class MainActivity extends AppCompatActivity implements
         Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
         // get the actual Fragment from the navigationFragment
         actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
-        actualFragment.setPopupWindow((PopupWindow) popupWindow);
+        actualFragment.setAlertDialog(alertDialog);
 
         TextView popupFragmentTitle = popupView.findViewById(R.id.fragmentName);
         String fragmentType = actualFragment.getSignalName();
@@ -1020,8 +1008,8 @@ public class MainActivity extends AppCompatActivity implements
             label5.setText(getString(R.string.lowerMeasurementNoiseValue));
         }
 
-        // Show popup
-        popupWindow.showAtLocation(v, Gravity.CENTER, 0, 0);
+        alertDialog.show();
+
     }
 
     /**
@@ -1029,81 +1017,69 @@ public class MainActivity extends AppCompatActivity implements
      * - local data
      * - shared data
      */
-    private void openChooseDataToShowPopup(View v) {
-        // Creation of the popup and popupWindow
-        LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        View popupView = inflater.inflate(R.layout.choose_data_popup, null);
-        PopupWindow popupWindow = new PopupWindow(popupView, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+     private void openChooseDataToShowPopup(View v) {
 
-        // Obtain activity size
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        int screenWidth = displayMetrics.widthPixels;
-        int screenHeight = displayMetrics.heightPixels;
+         LayoutInflater inflater = LayoutInflater.from(MainActivity.this);
+         View popupView = inflater.inflate(R.layout.choose_data_popup, null);
+         popupView.setPadding(80, 50, 80, 0);
 
-        // Popup size based on activity size
-        int popupWidth = (int) (screenWidth * 0.7);
-        int popupHeight = (int) (screenHeight * 0.3);
-        popupWindow.setWidth(popupWidth);
-        popupWindow.setHeight(popupHeight);
+         AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+         builder.setView(popupView);
 
-        /* get the sharedPreference val about Data to Show */
-        String selectedOpt = sharedPreferences.getString(DATA_TO_SHOW_KEY, "LOCAL");
-        Log.d("DATA_TO_SHOW_KEY", selectedOpt);
+         // get the sharedPreference val about Data to Show
+         String selectedOpt = sharedPreferences.getString(DATA_TO_SHOW_KEY, "LOCAL");
+         Log.d("DATA_TO_SHOW_KEY", selectedOpt);
 
-        /*
-         * Add data to the legend depending on which fragment the user is in
-         */
-        // get the navigationFragment
-        Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
-        // get the actual Fragment from the navigationFragment
-        actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
-        actualFragment.setPopupWindow((PopupWindow) popupWindow);
+         RadioGroup radioGroup = popupView.findViewById(R.id.chooseDataGroup);
+         System.out.println("1. " + radioGroup);
+         RadioButton localBtn = popupView.findViewById(R.id.localDataBtn);
+         RadioButton remoteBtn = popupView.findViewById(R.id.remoteDataBtn);
 
+         if(selectedOpt.equals("LOCAL")) {
+             localBtn.setChecked(true);
+             remoteBtn.setChecked(false);
+         }
+         if(selectedOpt.equals("REMOTE")) {
+             localBtn.setChecked(false);
+             remoteBtn.setChecked(true);
+         }
 
-        RadioGroup radioGroup = popupView.findViewById(R.id.chooseDataGroup);
-        System.out.println("1. " + radioGroup);
-        RadioButton localBtn = popupView.findViewById(R.id.localDataBtn);
-        RadioButton remoteBtn = popupView.findViewById(R.id.remoteDataBtn);
+         builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
+             @Override
+             public void onClick(DialogInterface dialog, int which) {
+                 // update SharedPreferences
+                 SharedPreferences.Editor editor = sharedPreferences.edit();
+                 if(localBtn.isChecked()) {
+                     editor.putString(DATA_TO_SHOW_KEY, "LOCAL");
+                     Log.d("CHOOSE DATA TO SHOW", "user selected LOCAL");
+                 }
+                 if(remoteBtn.isChecked()) {
+                     editor.putString(DATA_TO_SHOW_KEY, "REMOTE");
+                     Log.d("CHOOSE DATA TO SHOW", "user selected REMOTE");
+                 }
+                 editor.apply();
 
-        if(selectedOpt.equals("LOCAL")) {
-            localBtn.setChecked(true);
-            remoteBtn.setChecked(false);
-        }
-        if(selectedOpt.equals("REMOTE")) {
-            localBtn.setChecked(false);
-            remoteBtn.setChecked(true);
-        }
+                 notifyFragmentsDataToShow();
+                 // Close dialog
+                 dialog.dismiss();
+             }
+         });
 
+         AlertDialog alertDialog = builder.create();
 
-        // Add close icon
-        ImageView closeButton = popupView.findViewById(R.id.closeBtn);
-        closeButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // update SharedPreferences
-                SharedPreferences.Editor editor = sharedPreferences.edit();
-                if(localBtn.isChecked()) {
-                    editor.putString(DATA_TO_SHOW_KEY, "LOCAL");
-                    Log.d("CHOOSE DATA TO SHOW", "user selected LOCAL");
-                }
-                if(remoteBtn.isChecked()) {
-                    editor.putString(DATA_TO_SHOW_KEY, "REMOTE");
-                    Log.d("CHOOSE DATA TO SHOW", "user selected REMOTE");
-                }
-                editor.apply();
+         /*
+          * Add data to the legend depending on which fragment the user is in
+          */
+         // get the navigationFragment
+         Fragment navigationFragment = getSupportFragmentManager().getPrimaryNavigationFragment();
+         // get the actual Fragment from the navigationFragment
+         actualFragment = (TakeSignalStrength) navigationFragment.getChildFragmentManager().getPrimaryNavigationFragment();
+         actualFragment.setAlertDialog(alertDialog);
 
-                notifyFragmentsDataToShow();
-
-                popupWindow.dismiss();
-            }
-        });
-
-
-
-        // Show popup
-        popupWindow.showAtLocation(v, Gravity.CENTER, 0, 0);
+         // Show popup
+         alertDialog.show();
     }
+
 
     /**
      * If the user change the Preference about Data to Show on Map (Local data / Remote data),

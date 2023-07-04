@@ -1,9 +1,7 @@
 package com.example.mapdetection;
 
+import android.app.Dialog;
 import android.location.Location;
-import android.widget.PopupWindow;
-
-import com.example.mapdetection.model.entities.DbData;
 
 import java.util.Date;
 
@@ -17,5 +15,5 @@ public interface TakeSignalStrength {
 
     void setMeasurementListener(MeasurementListener listener);
 
-    default void setPopupWindow(PopupWindow popupWindow) {}
+    default void setAlertDialog(Dialog alertDialog) {}
 }
