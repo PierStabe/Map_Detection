@@ -4,35 +4,40 @@
 
     <PreferenceCategory
         android:title="@string/backgroundMeasurement"
-        app:allowDividerAbove="false"
-        app:allowDividerBelow="false">
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        app:iconSpaceReserved="false">
 
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="wifiAutomaticMeasurements"
             android:summaryOff="@string/wifiAutomaticOff"
             android:summaryOn="@string/wifiAutomaticOn"
-            android:title="@string/title_wifi" />
+            android:title="@string/title_wifi"
+            app:iconSpaceReserved="false" />
 
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="lteAutomaticMeasurements"
             android:summaryOff="@string/lteAutomaticOff"
             android:summaryOn="@string/lteAutomaticOn"
-            android:title="@string/title_lte" />
+            android:title="@string/title_lte"
+            app:iconSpaceReserved="false" />
 
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="noiseAutomaticMeasurements"
             android:summaryOff="@string/noiseAutomaticOff"
             android:summaryOn="@string/noiseAutomaticOn"
-            android:title="@string/title_noise" />
+            android:title="@string/title_noise"
+            app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
 
     <PreferenceCategory
-        app:allowDividerAbove="false"
-        app:allowDividerBelow="false">
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        app:iconSpaceReserved="false">
 
         <ListPreference
             android:defaultValue="1"
@@ -40,7 +45,8 @@
             android:entryValues="@array/frequency_id"
             android:key="backgroundFrequency"
             android:summary="@string/backgroundFrequencyDescr"
-            android:title="@string/backgroundFrequencyTitle" />
+            android:title="@string/backgroundFrequencyTitle"
+            app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
 

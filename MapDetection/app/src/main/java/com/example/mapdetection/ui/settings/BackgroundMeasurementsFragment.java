@@ -40,8 +40,6 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
         setPreferencesFromResource(R.xml.background_measurements_settings, rootKey);
 
-        setIcons();
-
         WIFI_BACK_KEY = MainActivity.getWIFI_BACK_KEY();
         LTE_BACK_KEY = MainActivity.getLTE_BACK_KEY();
         NOISE_BACK_KEY = MainActivity.getNOISE_BACK_KEY();
@@ -151,31 +149,6 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
     }
 
 
-    public void requestChangeWifiStatePermission() {
-        if (ActivityCompat.shouldShowRequestPermissionRationale(super.getActivity(), android.Manifest.permission.CHANGE_WIFI_STATE)) {
-            new android.app.AlertDialog.Builder(super.getContext())
-                    .setTitle(R.string.changeWifiStatePermissionTitle)
-                    .setMessage(R.string.changeWifiStatePermissionMess)
-                    .setPositiveButton("Ok", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            ActivityCompat.requestPermissions(BackgroundMeasurementsFragment.super.getActivity(), new String[]{android.Manifest.permission.CHANGE_WIFI_STATE}, MainActivity.getCHANGE_WIFI_STATE_PERMISSION_CODE());
-                        }
-                    })
-                    .setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            dialog.dismiss();
-                        }
-                    }).create().show();
-        }
-        // If user never denied the permission before (first time), it show a dialog to accept/deny the permission
-        else {
-            ActivityCompat.requestPermissions(super.getActivity(), new String[]{Manifest.permission.CHANGE_WIFI_STATE}, MainActivity.getCHANGE_WIFI_STATE_PERMISSION_CODE());
-        }
-    }
-
-
     private boolean checkBackgroundLocationPermission() {
         return (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
@@ -231,32 +204,5 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
         }
     }
 
-    /**
-     * check the theme of the telephone and set icons
-     * **/
-    private void setIcons() {
-        // check the theme
-        int currentNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        boolean isDarkTheme = currentNightMode == Configuration.UI_MODE_NIGHT_YES;
-
-        // set the icons
-        int iconResIdWifi = isDarkTheme ? R.drawable.ic_wifi_white : R.drawable.ic_wifi;
-        SwitchPreferenceCompat wifiPreference = findPreference("wifiAutomaticMeasurements");
-        wifiPreference.setIcon(iconResIdWifi);
-
-        int iconResIdLte = isDarkTheme ? R.drawable.ic_lte_white : R.drawable.ic_lte;
-        SwitchPreferenceCompat ltePreference = findPreference("lteAutomaticMeasurements");
-        ltePreference.setIcon(iconResIdLte);
-
-        int iconResIdNoise = isDarkTheme ? R.drawable.ic_noise_white : R.drawable.ic_noise;
-        SwitchPreferenceCompat noisePreference = findPreference("noiseAutomaticMeasurements");
-        noisePreference.setIcon(iconResIdNoise);
-
-        int iconResIdFreq = isDarkTheme ? R.drawable.ic_time_white : R.drawable.ic_time;
-        ListPreference freqPreference = findPreference("backgroundFrequency");
-        freqPreference.setIcon(iconResIdFreq);
-
-
-    }
 
 }

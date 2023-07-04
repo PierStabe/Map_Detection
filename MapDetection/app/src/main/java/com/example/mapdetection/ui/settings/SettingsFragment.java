@@ -35,7 +35,7 @@ import java.util.Locale;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
     String LANGUAGE_KEY;
-    String NOTIFICATIONS_KEY;
+    String NOTIFICATIONS_SETTINGS_KEY;
     String LOCATION_KEY;
     String X_MEASUREMENTS_KEY;
     String N_INTERVAL_KEY;
@@ -53,7 +53,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         setIcons();
 
         LANGUAGE_KEY = MainActivity.getLANGUAGE_KEY();
-        NOTIFICATIONS_KEY = MainActivity.getNOTIFICATIONS_KEY();
+        NOTIFICATIONS_SETTINGS_KEY = MainActivity.getNOTIFICATIONS_SETTINGS_KEY();
         LOCATION_KEY = MainActivity.getLOCATION_KEY();
         X_MEASUREMENTS_KEY = MainActivity.getX_MEASUREMENTS_KEY();
         N_INTERVAL_KEY = MainActivity.getN_INTERVAL_KEY();
@@ -95,17 +95,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
         });
 
-        // associate Listener to Notifications Preference
-        getPreferenceManager().findPreference(NOTIFICATIONS_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-            @Override
-            public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
-                if ( (newValue.equals(true)) && (ContextCompat.checkSelfPermission(SettingsFragment.super.getContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
-                    requestSendNotificationPermission();
-                }
-
-                return true;
-            }
-        });
 
         // associate Listener to Location Preference
         getPreferenceManager().findPreference(LOCATION_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
@@ -159,8 +148,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
                 // check the FOREGROUND_SERVICE permission
                 if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
-                    Log.d("FOREGROUND_SERVICE", "Permission already granted");
-                    // if it is granted, open the Background Measurements Fragment
                     // open Background Measurements Fragment
 
                     // get an instance of the Fragment Manager
@@ -171,6 +158,37 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                     transaction.addToBackStack(null);
                     // create New Fragment and Transaction
                     BackgroundMeasurementsFragment newFragment = new BackgroundMeasurementsFragment();
+                    transaction.replace(R.id.settings_fragment, newFragment);
+                    // commit changes
+                    transaction.commit();
+                } else {
+                    Log.d("FOREGROUND_SERVICE", "Permission Not granted");
+                    // ask this permission
+                    ActivityCompat.requestPermissions(SettingsFragment.super.getActivity(), new String[]{Manifest.permission.FOREGROUND_SERVICE}, MainActivity.getFOREGROUND_SERVICE_PERMISSION_CODE());
+                }
+
+                return true;
+            }
+        });
+
+        // manage Notifications Settings: open the relative Fragment
+        PreferenceScreen notificationsSettings = findPreference(NOTIFICATIONS_SETTINGS_KEY);
+        notificationsSettings.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+            @Override
+            public boolean onPreferenceClick(Preference preference) {
+
+                // check the FOREGROUND_SERVICE permission
+                if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
+                    // open Notifications Fragment
+
+                    // get an instance of the Fragment Manager
+                    FragmentManager fragmentManager = SettingsFragment.super.getActivity().getSupportFragmentManager();
+                    // Transaction: create and insert the new NotificationFragment
+                    FragmentTransaction transaction = fragmentManager.beginTransaction();
+                    transaction.setReorderingAllowed(true);
+                    transaction.addToBackStack(null);
+                    // create New Fragment and Transaction
+                    NotificationFragment newFragment = new NotificationFragment();
                     transaction.replace(R.id.settings_fragment, newFragment);
                     // commit changes
                     transaction.commit();
@@ -258,36 +276,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     }
 
 
-    /**
-     * This method allows to request the permission to Send Notifications
-     */
-    private void requestSendNotificationPermission() {
-        // Check if it should show the user a dialog to explain him why this permission is requested.
-        // This happen when the user denied the permission before and he set in settings to get notifications
-
-        if (ActivityCompat.shouldShowRequestPermissionRationale(super.getActivity(), android.Manifest.permission.POST_NOTIFICATIONS)) {
-            new android.app.AlertDialog.Builder(super.getContext())
-                    .setTitle(R.string.notificationsPermissionTitle)
-                    .setMessage(R.string.notificationsPermissionMess)
-                    .setPositiveButton("Ok", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            ActivityCompat.requestPermissions(SettingsFragment.super.getActivity(), new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, MainActivity.getPOST_NOTIFICATIONS_PERMISSION_CODE());
-                        }
-                    })
-                    .setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            dialog.dismiss();
-                        }
-                    }).create().show();
-        }
-        // If user never denied the permission before (first time), it show a dialog to accept/deny the permission
-        else {
-            ActivityCompat.requestPermissions(super.getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, MainActivity.getPOST_NOTIFICATIONS_PERMISSION_CODE());
-        }
-    }
-
 
     /**
      * check the theme of the telephone and set icons
@@ -306,6 +294,10 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         ListPreference measurementsIntervalPreference = findPreference("measurementsInterval");
         measurementsIntervalPreference.setIcon(iconResIdTime);
 
+        int iconResIdAutomatic = isDarkTheme ? R.drawable.ic_auto_white : R.drawable.ic_auto;
+        PreferenceScreen automaticPreference = findPreference("backgroundMeasurements");
+        automaticPreference.setIcon(iconResIdAutomatic);
+
         int iconResIdPeople = isDarkTheme ? R.drawable.ic_people_white : R.drawable.ic_people;
         SwitchPreferenceCompat sharingDataPreference = findPreference("sharingData");
         sharingDataPreference.setIcon(iconResIdPeople);
@@ -315,7 +307,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         languagePreference.setIcon(iconResIdLanguage);
 
         int iconResIdNotifications = isDarkTheme ? R.drawable.ic_notifications_white : R.drawable.ic_notifications;
-        SwitchPreferenceCompat notificationsPreference = findPreference("notifications");
+        PreferenceScreen notificationsPreference = findPreference("notificationsSettings");
         notificationsPreference.setIcon(iconResIdNotifications);
 
         int iconResIdLocation = isDarkTheme ? R.drawable.ic_location_white : R.drawable.ic_location;

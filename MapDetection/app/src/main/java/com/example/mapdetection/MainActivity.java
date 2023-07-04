@@ -100,7 +100,8 @@ public class MainActivity extends AppCompatActivity implements
 
     private ActivityMainBinding binding;
     private final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
-    private final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
+    private final static String NOTIFICATIONS_KEY = "notifications"; // Key of the Automatic Measurements Notifications Preference
+    private final static String NOTIFICATIONS_SETTINGS_KEY = "notificationsSettings"; // Key of the App Notifications Preference
     private final static String X_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
     private final static String N_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
     private final static String LOCATION_KEY = "location"; // Key of the App Location Preference
@@ -155,6 +156,9 @@ public class MainActivity extends AppCompatActivity implements
 
     public static String getNOTIFICATIONS_KEY() {
         return NOTIFICATIONS_KEY;
+    }
+    public static String getNOTIFICATIONS_SETTINGS_KEY() {
+        return NOTIFICATIONS_SETTINGS_KEY;
     }
 
     public static String getLOCATION_KEY() {
@@ -391,19 +395,6 @@ public class MainActivity extends AppCompatActivity implements
             }
         });
 
-
-
-
-        // todo: to delete ?!
-        // check the FOREGROUND_SERVICE permission
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
-            Log.d("FOREGROUND_SERVICE", "Permission already granted");
-
-        } else {
-            Log.d("FOREGROUND_SERVICE", "Permission Not granted");
-            // ask this permission
-            ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.FOREGROUND_SERVICE}, MainActivity.getFOREGROUND_SERVICE_PERMISSION_CODE());
-        }
     }
 
 

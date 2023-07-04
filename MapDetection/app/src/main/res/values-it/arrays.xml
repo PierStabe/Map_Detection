@@ -21,5 +21,12 @@
         <item>ogni 24 ore</item>
     </string-array>
 
+    <string-array name="notificationsFreq">
+        <item>ogni 15 minuti</item>
+        <item>ogni 1</item>
+        <item>ogni 12 ore</item>
+        <item>ogni 24 ore</item>
+    </string-array>
+
 
 </resources>
