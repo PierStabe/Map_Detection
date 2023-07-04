@@ -889,7 +889,6 @@ public class MainActivity extends AppCompatActivity implements
         }
         Toast.makeText(getApplicationContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
     }
-
     @Override
     public void onLteMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
         lteViewModel.insertLteData(new LteData(signalStrength, latitude, longitude, dateTime));
@@ -1011,6 +1010,7 @@ public class MainActivity extends AppCompatActivity implements
         alertDialog.show();
 
     }
+
 
     /**
      * Create Popup to choose what Data to show on Map, choose between:
