@@ -30,7 +30,7 @@ import java.util.concurrent.Executors;
  * **/
 
 // exportSchema set to false to avoid DB migrations
-@Database(entities = {WifiData.class, LteData.class, NoiseData.class}, version = 3, exportSchema = false)
+@Database(entities = {WifiData.class, LteData.class, NoiseData.class}, version = 5, exportSchema = false)
 @TypeConverters(DateTypeConverter.class)
 public abstract class MyRoomDb extends RoomDatabase {
 

@@ -28,4 +28,7 @@ public interface MyWifiDao {
     @Query("SELECT * FROM wifi_data GROUP BY lat, lng")
     LiveData<List<WifiData>> getWifiData(); // observable query (call it only one time)
 
+    @Query("SELECT * FROM wifi_data")
+    List<WifiData> getWifiDataStatic();
+
 }

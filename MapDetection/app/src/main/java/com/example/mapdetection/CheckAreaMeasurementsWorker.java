@@ -10,17 +10,22 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.preference.PreferenceManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.example.mapdetection.model.MyDbProvider;
+import com.example.mapdetection.model.entities.DbData;
+import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
 import com.example.mapdetection.ui.wifi.WifiFragment;
 import com.google.android.gms.location.FusedLocationProviderClient;
@@ -30,6 +35,7 @@ import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -44,6 +50,9 @@ public class CheckAreaMeasurementsWorker extends Worker {
     private FusedLocationProviderClient fusedLocationClient;
     private Location currentLocation = null;
     private Date currentDate = null;
+    String title = this.getApplicationContext().getString(R.string.notitficationsAreaTitle);
+    String message = this.getApplicationContext().getString(R.string.notitficationsMessage);
+
 
     public CheckAreaMeasurementsWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -78,20 +87,34 @@ public class CheckAreaMeasurementsWorker extends Worker {
                 //Log.d("WORKER", "waiting fot location updates...");
             }
 
-            /** check if app is in Background or is in Foreground? **/
 
             /** check the area of the user, using the max level of zoom, so zoom=21 **/
-            // find the last WifiData of the area of currentLocation
-            List<WifiData> myWifiData;
-            myWifiData = (List<WifiData>) myDbProvider.getWifiData();
-            Log.d("MY WIFI DATA", String.valueOf(myWifiData));
-            Log.d("MY WIFI DATA", String.valueOf(myWifiData.size()));
 
-            MyTileProvider myTileProvider = new MyTileProvider(getApplicationContext(), myWifiData, "Wifi");
-            myTileProvider.splitDataInRange(21);
-            Date lastData = myTileProvider.getLastDateOfTile2(currentLocation, 21);
-            //Date lastData = MyTileProvider.getLastDateOfTile(currentLocation, 21);
-            Log.d("WORKER (2) WIFI LAST DATETIME", String.valueOf(lastData));
+            // find the last WifiData of the area of currentLocation
+            List<WifiData> myWifiData = myDbProvider.getWifiDataStatic();
+            List<LteData> myLteData = myDbProvider.getLteDataStatic();
+            List<NoiseData> myNoiseData = myDbProvider.getNoiseDataStatic();
+
+            String signalName = this.getApplicationContext().getString(R.string.title_wifi);
+            boolean wifi = checkMeasurements(myWifiData, signalName);
+            signalName = this.getApplicationContext().getString(R.string.title_lte);
+            boolean lte = checkMeasurements(myLteData, signalName);
+            signalName = this.getApplicationContext().getString(R.string.title_noise);
+            boolean noise = checkMeasurements(myNoiseData, signalName);
+
+
+            message += "!";
+
+            if(wifi || lte || noise) {
+                // send the notification
+                if(isAppInForeground) {
+                    Log.d("WORKER (2)", "App in foreground!");
+                    sendNotificationInForeground(title, message);
+                } else {
+                    Log.d("WORKER (2)", "App in background!");
+                    buildAndSendNotification(title, message);
+                }
+            }
 
 
         }
@@ -187,4 +210,39 @@ public class CheckAreaMeasurementsWorker extends Worker {
         notificationManager.notify(0, mBuilder.build());
     }
 
+    private boolean checkMeasurements(List<? extends DbData> dataList, String signalName) {
+        MyTileProvider myTileProvider = new MyTileProvider(getApplicationContext(), dataList);
+        myTileProvider.splitDataInRange(14);
+        Date lastDate = myTileProvider.getLastDateOfTileStatic(currentLocation, 14);
+        Log.d("WORKER (2) " + signalName + " LAST DATETIME", String.valueOf(lastDate));
+        if(lastDate == null) {
+            // no measurements in this area, send notification
+            Log.d(signalName, "Send notification to take new mesurement");
+            message += signalName + " ";
+            return true;
+        } else {
+            // check the actual datetime
+            // check dates differs of at least 24h
+            Calendar calendar1 = Calendar.getInstance();
+            calendar1.setTime(lastDate);
+
+            Calendar calendar2 = Calendar.getInstance();
+            calendar2.setTime(currentDate);
+
+            // add n_val min to dateTime of the last measurement
+            calendar1.add(Calendar.HOUR, 24);
+
+
+            if (calendar1.before(calendar2)) {
+                // yes, send notification
+                Log.d(signalName, "Send notification to take new mesurement");
+                message += signalName + " ";
+                return true;
+            } else {
+                // no, do not send notification
+                Log.d(signalName, "NOT send Notification");
+                return false;
+            }
+        }
+    }
 }

@@ -496,11 +496,13 @@ public class MainActivity extends AppCompatActivity implements
         PeriodicWorkRequest newWorkRequest;
         // PeriodicWorkRequest: schedule work, every n-freq timeUnit, with 10-minutes tolerance
         if(uniqueWorkName.equals(BACKGROUND_MEASUREMENTS_WORKER)) {
+            Log.d("WORK MANAGER", "scheduling " + BACKGROUND_MEASUREMENTS_WORKER);
             newWorkRequest = new PeriodicWorkRequest.Builder(NewMeasurementWorker.class,
                     freq, timeUnit,
                     10, TimeUnit.MINUTES)
                     .build();
         } else if(uniqueWorkName.equals(CHECK_AREA_WORKER)) {
+            Log.d("WORK MANAGER", "scheduling " + CHECK_AREA_WORKER);
             newWorkRequest = new PeriodicWorkRequest.Builder(CheckAreaMeasurementsWorker.class,
                     freq, timeUnit,
                     10, TimeUnit.MINUTES)

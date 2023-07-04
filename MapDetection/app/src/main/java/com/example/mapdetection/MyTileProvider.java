@@ -71,14 +71,12 @@ public class MyTileProvider implements TileProvider {
                 borderPaint);
     }
 
-    public MyTileProvider(Context context, List<? extends DbData> dataList, String signalName) {
+    public MyTileProvider(Context context, List<? extends DbData> dataList) {
         this.dataList = dataList;
-        this.signalName = signalName;
         this.tilesList = new HashMap<>();
         this.tileCache = new HashMap<>();
 
         // Sort data in the dataList, so that the data are in descending order by dateTime val
-        Log.d("DATA LIST", String.valueOf(dataList));
         Collections.sort(dataList, DbData.comparator);
 
         /* Scale factor based on density, with a 0.6 multiplier to increase tile generation
@@ -268,7 +266,7 @@ public class MyTileProvider implements TileProvider {
 
     }
 
-    public Date getLastDateOfTile2(Location currentLocation, int zoom) {
+    public Date getLastDateOfTileStatic(Location currentLocation, int zoom) {
         // convert geographic coordinates into meters and get (x,y) of the Tile
         double convertedLat = inMetersLatCoordinate(currentLocation.getLatitude());
         double convertedLng = inMetersLngCoordinate(currentLocation.getLongitude());

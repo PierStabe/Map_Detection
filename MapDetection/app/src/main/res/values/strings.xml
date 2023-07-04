@@ -15,10 +15,13 @@
     <string name="languageValue">English</string>
     <string name="selectLanguage">Select language</string>
     <string name="messageLanguage">Language set: English</string>
+
     <string name="notifications">Notifications</string>
     <string name="automaticNotifications">Automatic measurements notifications</string>
     <string name="notitficationsAreaTitle">Check area measurements</string>
     <string name="notitficationsAreaDescr">Get notified when in areas with no measurements of at least 24h ago</string>
+    <string name="notitficationsMessage">Take a new measurement of </string>
+
     <string name="notificationsFreq">Check frequency</string>
     <string name="notificationsFreqDescr">Choose the frequency of check on area\'s measurements</string>
     <string name="notificationTitle">Automatic measurement</string>
