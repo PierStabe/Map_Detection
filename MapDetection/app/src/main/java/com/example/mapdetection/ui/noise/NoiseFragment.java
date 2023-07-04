@@ -27,6 +27,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.MeasurementListener;
+import com.example.mapdetection.MyAudioClassifier;
 import com.example.mapdetection.MyTileProvider;
 import com.example.mapdetection.OnMapReadyListener;
 import com.example.mapdetection.TakeSignalStrength;
@@ -39,8 +40,18 @@ import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
+import org.checkerframework.checker.units.qual.C;
+import org.tensorflow.lite.support.label.Category;
+import org.tensorflow.lite.task.audio.classifier.AudioClassifier;
+import org.tensorflow.lite.task.audio.classifier.Classifications;
+import org.tensorflow.lite.task.core.BaseOptions;
+
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
 
@@ -180,6 +191,11 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             handler.post(new Runnable() {
                 @Override
                 public void run() {
+                    try {
+                        startAudioClassification();
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
 
                     mediaRecorder = new MediaRecorder();
                     mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
@@ -230,6 +246,11 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                             if (measurementListener != null) {
                                 measurementListener.onNoiseMeasurement(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date);
                             }
+
+                            MyAudioClassifier.stopAudioClassification();
+                            List<Classifications> classificationsList = MyAudioClassifier.getClassificationsList();
+                            String category = checkCategoryClassifications(classificationsList);
+                            Log.d("CATEGORY FOUND", category);
 
                             // Reset values for a new future registration
                             mediaRecorder.stop();
@@ -301,4 +322,59 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             dataToShow = remoteNoiseData;
         }
     }
+
+    public void startAudioClassification() throws IOException {
+        Log.d("START AUDIO CLASSIFICATION", "");
+
+        BaseOptions.Builder baseOptionsBuilder = BaseOptions.builder().setNumThreads(2);
+
+
+        AudioClassifier.AudioClassifierOptions options = AudioClassifier.AudioClassifierOptions.builder()
+                .setScoreThreshold(0.3f)
+                .setMaxResults(2)
+                .setBaseOptions(baseOptionsBuilder.build())
+                .build();
+        try {
+            // Create the classifier and required supporting objects
+            MyAudioClassifier.classifier = AudioClassifier.createFromFileAndOptions(getContext(), MyAudioClassifier.currentModel, options);
+            MyAudioClassifier.tensorAudio = MyAudioClassifier.classifier.createInputTensorAudio();
+            MyAudioClassifier.recorder = MyAudioClassifier.classifier.createAudioRecord();
+            MyAudioClassifier.startAudioClassification();
+        } catch (IllegalStateException e) {
+            Log.e("AudioClassification", "TFLite failed to load with error: " + e);
+        }
+
+    }
+
+    public String checkCategoryClassifications(List<Classifications> classificationsList) {
+        Map<String, Integer> categories = new HashMap<>();
+        categories.put("Silence", 0);
+        categories.put("Speech", 0);
+        categories.put("Music", 0);
+        categories.put("Animal", 0);
+
+        String categoryFound = "";
+        int maxNumber = 0;
+
+        for(Classifications classification : classificationsList) {
+            if(classification.getCategories().size() > 0) {
+                Category category = classification.getCategories().get(0);
+                if(categories.containsKey(category.getLabel())) {
+                    Integer counter = categories.get(category.getLabel());
+                    counter = counter + 1;
+                    categories.put(category.getLabel(), counter);
+                }
+            }
+        }
+
+        for (String key : categories.keySet()) {
+            if (categories.get(key) > maxNumber) {
+                maxNumber = categories.get(key);
+                categoryFound = key;
+            }
+        }
+
+        return categoryFound;
+    }
+
 }
