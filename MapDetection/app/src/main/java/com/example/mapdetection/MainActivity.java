@@ -512,9 +512,6 @@ public class MainActivity extends AppCompatActivity implements
             return;
         }
 
-        Log.d("NEW WORK REQUEST ID", String.valueOf(newWorkRequest.getId()));
-        Log.d("NEW WORK REQUEST ID STRING", newWorkRequest.getStringId());
-
         // enqueue the WorkRequest to the WorkManager
         WorkManager.getInstance(getApplicationContext()).enqueueUniquePeriodicWork(uniqueWorkName, ExistingPeriodicWorkPolicy.KEEP, newWorkRequest);
 
