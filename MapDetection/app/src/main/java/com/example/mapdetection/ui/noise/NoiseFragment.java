@@ -27,20 +27,38 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.mapdetection.MainActivity;
 import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.MeasurementListener;
+import com.example.mapdetection.MyAudioClassifier;
 import com.example.mapdetection.MyTileProvider;
 import com.example.mapdetection.OnMapReadyListener;
+import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentNoiseBinding;
+import com.example.mapdetection.model.entities.AudioIcon;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
 import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.model.BitmapDescriptor;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
+import org.checkerframework.checker.units.qual.C;
+import org.tensorflow.lite.support.label.Category;
+import org.tensorflow.lite.task.audio.classifier.AudioClassifier;
+import org.tensorflow.lite.task.audio.classifier.Classifications;
+import org.tensorflow.lite.task.core.BaseOptions;
+
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
 
@@ -60,7 +78,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     private List<NoiseData> myNoiseData;
     private List<NoiseData> remoteNoiseData;
+    private List<AudioIcon> myAudioIconData;
+    private List<AudioIcon> remoteAudioIconData;
     private List<NoiseData> dataToShow;
+    private List<AudioIcon> iconsToShow;
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
 
@@ -114,6 +135,28 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             }
         });
 
+        // observe LiveData: audioIconData
+        noiseViewModel.getAudioIconData().observe(this, new Observer<List<AudioIcon>>() {
+            @Override
+            public void onChanged(List<AudioIcon> audioIcons) {
+                myAudioIconData = audioIcons;
+
+                Log.d("AUDIO ICON DATA", audioIcons.size() + " data in db");
+
+            }
+        });
+
+        // observe remote audioIconData
+        noiseViewModel.getRemoteAudioIconData().observe(this, new Observer<List<AudioIcon>>() {
+            @Override
+            public void onChanged(List<AudioIcon> audioIcons) {
+                remoteAudioIconData = audioIcons;
+
+                Log.d("REMOTE AUDIO ICON DATA", "observed, get " + remoteAudioIconData.size() + " data");
+
+            }
+        });
+
         return root;
     }
 
@@ -122,7 +165,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
         if (map != null && !isGridDrawn) {
+            setDataToShow();
             applyMyTileProvider();
+            insertIcons();
             this.isGridDrawn = true;
         }
     }
@@ -140,10 +185,31 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
-        setDataToShow();
         tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
+    }
+
+    /**
+     * Insert Marker Icons on Map, to show Noise Classification
+     * Noise Categories: Speech, Music, Animal
+     * */
+    public void insertIcons() {
+        for(AudioIcon audioIcon : iconsToShow) {
+            LatLng location = new LatLng(audioIcon.getLat(), audioIcon.getLng());
+            MarkerOptions markerOptions = new MarkerOptions().position(location);
+            if(audioIcon.getType().equals("Music")) {
+                BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_music);
+                markerOptions.icon(icon);
+            } else if(audioIcon.getType().equals("Speech")) {
+                BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_speech);
+                markerOptions.icon(icon);
+            } else if(audioIcon.getType().equals("Animal")) {
+                BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_animal);
+                markerOptions.icon(icon);
+            }
+            map.addMarker(markerOptions);
+        }
     }
 
     /**
@@ -180,6 +246,11 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             handler.post(new Runnable() {
                 @Override
                 public void run() {
+                    try {
+                        startAudioClassification();
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
 
                     mediaRecorder = new MediaRecorder();
                     mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
@@ -226,9 +297,14 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                             averageAmplitude /= RegCount;
                             Log.d("NOISE", "Avarage: " + Math.round(averageAmplitude));
 
+                            MyAudioClassifier.stopAudioClassification();
+                            List<Classifications> classificationsList = MyAudioClassifier.getClassificationsList();
+                            String category = checkCategoryClassifications(classificationsList);
+                            Log.d("CATEGORY FOUND", category);
+
                             // SAVE THE NEW MEASUREMENT IN DB (from a method in the main activity. We can't save data in db from a different thread but only in the UiThread)
                             if (measurementListener != null) {
-                                measurementListener.onNoiseMeasurement(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date);
+                                measurementListener.onNoiseMeasurement(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date, category);
                             }
 
                             // Reset values for a new future registration
@@ -238,10 +314,14 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                             averageAmplitude = 0;
                             RegCount = 0;
                             timeLeftInMillisecond = 4000;
+
+                            Log.d("NOISE FRAGMENT", "FINE DEL THREAD");
                         }
                     }.start();
                 }
             });
+
+            Log.d("NOISE FRAGMENT", "SOTTO AL THREAD");
         }
     }
 
@@ -285,7 +365,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         if(isXChanged) {
             Log.d("ON RESUME", "recreate grid");
             isXChanged = false;
+            setDataToShow();
             applyMyTileProvider();
+            insertIcons();
         }
         super.onResume();
     }
@@ -297,8 +379,65 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     public void setDataToShow() {
         if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
             dataToShow = myNoiseData;
+            iconsToShow = myAudioIconData;
         } else {
             dataToShow = remoteNoiseData;
+            iconsToShow = remoteAudioIconData;
         }
     }
+
+    public void startAudioClassification() throws IOException {
+        Log.d("START AUDIO CLASSIFICATION", "");
+
+        BaseOptions.Builder baseOptionsBuilder = BaseOptions.builder().setNumThreads(2);
+
+
+        AudioClassifier.AudioClassifierOptions options = AudioClassifier.AudioClassifierOptions.builder()
+                .setScoreThreshold(0.3f)
+                .setMaxResults(2)
+                .setBaseOptions(baseOptionsBuilder.build())
+                .build();
+        try {
+            // Create the classifier and required supporting objects
+            MyAudioClassifier.classifier = AudioClassifier.createFromFileAndOptions(getContext(), MyAudioClassifier.currentModel, options);
+            MyAudioClassifier.tensorAudio = MyAudioClassifier.classifier.createInputTensorAudio();
+            MyAudioClassifier.recorder = MyAudioClassifier.classifier.createAudioRecord();
+            MyAudioClassifier.startAudioClassification();
+        } catch (IllegalStateException e) {
+            Log.e("AudioClassification", "TFLite failed to load with error: " + e);
+        }
+
+    }
+
+    public String checkCategoryClassifications(List<Classifications> classificationsList) {
+        Map<String, Integer> categories = new HashMap<>();
+        //categories.put("Silence", 0);
+        categories.put("Speech", 0);
+        categories.put("Music", 0);
+        categories.put("Animal", 0);
+
+        String categoryFound = "";
+        int maxNumber = 0;
+
+        for(Classifications classification : classificationsList) {
+            if(classification.getCategories().size() > 0) {
+                Category category = classification.getCategories().get(0);
+                if(categories.containsKey(category.getLabel())) {
+                    Integer counter = categories.get(category.getLabel());
+                    counter = counter + 1;
+                    categories.put(category.getLabel(), counter);
+                }
+            }
+        }
+
+        for (String key : categories.keySet()) {
+            if (categories.get(key) > maxNumber) {
+                maxNumber = categories.get(key);
+                categoryFound = key;
+            }
+        }
+
+        return categoryFound;
+    }
+
 }

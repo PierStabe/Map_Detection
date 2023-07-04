@@ -1,6 +1,7 @@
 package com.example.mapdetection.model;
 
 import android.content.Context;
+import android.provider.MediaStore;
 
 import androidx.annotation.NonNull;
 import androidx.room.Database;
@@ -9,9 +10,11 @@ import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
+import com.example.mapdetection.model.dao.MyAudioIconDao;
 import com.example.mapdetection.model.dao.MyLteDao;
 import com.example.mapdetection.model.dao.MyNoiseDao;
 import com.example.mapdetection.model.dao.MyWifiDao;
+import com.example.mapdetection.model.entities.AudioIcon;
 import com.example.mapdetection.model.entities.DateTypeConverter;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
@@ -30,13 +33,14 @@ import java.util.concurrent.Executors;
  * **/
 
 // exportSchema set to false to avoid DB migrations
-@Database(entities = {WifiData.class, LteData.class, NoiseData.class}, version = 5, exportSchema = false)
+@Database(entities = {WifiData.class, LteData.class, NoiseData.class, AudioIcon.class}, version = 6, exportSchema = false)
 @TypeConverters(DateTypeConverter.class)
 public abstract class MyRoomDb extends RoomDatabase {
 
     public abstract MyWifiDao myWifiDao();
     public abstract MyLteDao myLteDao();
     public abstract MyNoiseDao myNoiseDao();
+    public abstract MyAudioIconDao myAudioIconDao();
 
     private static volatile MyRoomDb INSTANCE;
 
@@ -62,6 +66,7 @@ public abstract class MyRoomDb extends RoomDatabase {
                 MyWifiDao wifiDao = INSTANCE.myWifiDao();
                 MyLteDao lteDao = INSTANCE.myLteDao();
                 MyNoiseDao noiseDao = INSTANCE.myNoiseDao();
+                MyAudioIconDao audioIconDao = INSTANCE.myAudioIconDao();
 
 
                 SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
