@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.mapdetection.model.MyDbProvider;
+import com.example.mapdetection.model.entities.AudioIcon;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.google.firebase.database.DataSnapshot;
@@ -23,12 +24,15 @@ public class NoiseViewModel extends AndroidViewModel {
     private MyDbProvider myDbProvider;
     private final LiveData<List<NoiseData>> noiseData;
     private MutableLiveData<List<NoiseData>> remoteNoiseData = new MutableLiveData<>();
+    private final LiveData<List<AudioIcon>> audioIconData;
+    private MutableLiveData<List<AudioIcon>> remoteAudioIcon = new MutableLiveData<>();
 
 
     public NoiseViewModel(Application application) {
         super(application);
         myDbProvider = new MyDbProvider(application);
         noiseData = myDbProvider.getNoiseData();
+        audioIconData = myDbProvider.getAudioIconData();
 
         /** observe Firebase Data **/
         myDbProvider.getRemoteNoiseData().addValueEventListener(new ValueEventListener() {
@@ -49,20 +53,49 @@ public class NoiseViewModel extends AndroidViewModel {
                 Log.e("NOISE VIEW MODEL", "ERROR " + databaseError);
             }
         });
+
+        myDbProvider.getRemoteAudioIconData().addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                List<AudioIcon> data = new ArrayList<>();
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    AudioIcon item = snapshot.getValue(AudioIcon.class);
+                    data.add(item);
+                }
+                remoteAudioIcon.setValue(data);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                Log.e("NOISE VIEW MODEL", "ERROR " + databaseError);
+            }
+        });
     }
 
     public LiveData<List<NoiseData>> getNoiseData() {
         return noiseData;
     }
+    public LiveData<List<AudioIcon>> getAudioIconData() {
+        return audioIconData;
+    }
     public LiveData<List<NoiseData>> getRemoteNoiseData() {
         return remoteNoiseData;
+    }
+    public LiveData<List<AudioIcon>> getRemoteAudioIconData() {
+        return remoteAudioIcon;
     }
 
     public void insertNoiseData(NoiseData newNoiseData) {
         myDbProvider.insertNoiseData(newNoiseData);
     }
+    public void insertAudioIconData(AudioIcon newAudioIconData) {
+        myDbProvider.insertAudioIconData(newAudioIconData);
+    }
     public void insertRemoteNoiseData(NoiseData newNoiseData) {
         myDbProvider.insertRemoteNoiseData(newNoiseData);
+    }
+    public void insertRemoteAudioIconData(AudioIcon newAudioIcon) {
+        myDbProvider.insertRemoteAudioIconData(newAudioIcon);
     }
 
 }

@@ -52,6 +52,7 @@ import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
+import com.example.mapdetection.model.entities.AudioIcon;
 import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
@@ -74,8 +75,11 @@ import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.BitmapDescriptor;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.CameraPosition;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import org.tensorflow.lite.support.audio.TensorAudio;
@@ -963,13 +967,21 @@ public class MainActivity extends AppCompatActivity implements
         Toast.makeText(getApplicationContext(), getString(R.string.lteMeasurement), Toast.LENGTH_SHORT).show();
     }
     @Override
-    public void onNoiseMeasurement(double averageAmplitude, double latitude, double longitude, Date dateTime) {
+    public void onNoiseMeasurement(double averageAmplitude, double latitude, double longitude, Date dateTime, String noiseCategory) {
         noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
+        if(!noiseCategory.equals("")) {
+            // save the AudioIcon only if it was found a category
+            noiseViewModel.insertAudioIconData(new AudioIcon(noiseCategory, latitude, longitude, dateTime));
+        }
         if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
             // save data also in remote db
             Log.d("NOISE DATA", "TO SAVE ALSO IN REMOTE DB");
             noiseViewModel.insertRemoteNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
+            if(!noiseCategory.equals("")) {
+                noiseViewModel.insertRemoteAudioIconData(new AudioIcon(noiseCategory, latitude, longitude, dateTime));
+            }
         }
+
         Toast.makeText(getApplicationContext(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
     }
 

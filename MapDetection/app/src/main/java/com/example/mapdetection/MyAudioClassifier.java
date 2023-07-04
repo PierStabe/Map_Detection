@@ -59,8 +59,6 @@ public class MyAudioClassifier {
         tensorAudio.load(recorder);
         long inferenceTime = SystemClock.uptimeMillis();
         List<Classifications> output = classifier.classify(tensorAudio);
-        //inferenceTime = SystemClock.uptimeMillis() - inferenceTime;
-        //listener.onResult(output[0].categories, inferenceTime);
         Log.d("RESULT", String.valueOf(output));
         classificationsList.add(output.get(0));
     }

@@ -163,6 +163,7 @@ public class WifiFragment extends Fragment implements
         Date date = MainActivity.getActualDateTime();
         Log.d("ACTUAL DATETIME", String.valueOf(date));
 
+
         WifiManager wifiManager = (WifiManager) super.getContext().getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) { // Checks if wifi signal is available
             if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a Toast message invites the user to activate it
@@ -202,8 +203,10 @@ public class WifiFragment extends Fragment implements
                         if (measurementListener != null) {
                             measurementListener.onWifiMeasurement(max, actualLocation.getLatitude(), actualLocation.getLongitude(), date);
                         }
+
                     }
                 });
+
 
             } else {
                 showAlertMessage(getString(R.string.attention), getString(R.string.wifiDisabled));
