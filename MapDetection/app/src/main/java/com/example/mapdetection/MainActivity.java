@@ -14,10 +14,12 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
+import android.media.AudioRecord;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
@@ -87,10 +89,18 @@ import com.google.android.gms.maps.model.CameraPosition;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import org.tensorflow.lite.support.audio.TensorAudio;
+import org.tensorflow.lite.task.audio.classifier.AudioClassifier;
+import org.tensorflow.lite.task.audio.classifier.Classifications;
+import org.tensorflow.lite.task.core.BaseOptions;
+
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 
@@ -387,7 +397,12 @@ public class MainActivity extends AppCompatActivity implements
         binding.chooseDataBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openChooseDataToShowPopup(v);
+                try {
+                    testAudio2();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                //openChooseDataToShowPopup(v);
             }
         });
 
@@ -404,6 +419,114 @@ public class MainActivity extends AppCompatActivity implements
             // ask this permission
             ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.FOREGROUND_SERVICE}, MainActivity.getFOREGROUND_SERVICE_PERMISSION_CODE());
         }
+    }
+
+    public void testAudio() throws IOException {
+        Log.d("TEST AUDIO CLASSIFICATION", "");
+        String modelFile = "yamnet.tflite";
+        AudioClassifier.AudioClassifierOptions options =
+                AudioClassifier.AudioClassifierOptions.builder()
+                        .setBaseOptions(BaseOptions.builder().useGpu().build())
+                        .setMaxResults(1)
+                        .build();
+
+        AudioClassifier classifier =
+                AudioClassifier.createFromFileAndOptions(getApplicationContext(), modelFile, options);
+
+
+        // Start recording
+        AudioRecord record = classifier.createAudioRecord();
+        record.startRecording();
+
+        // Load latest audio samples
+        TensorAudio audioTensor = classifier.createInputTensorAudio();
+        audioTensor.load(record);
+
+
+        // Run inference
+        List<Classifications> results = classifier.classify(audioTensor);
+        for(Classifications c : results) {
+            Log.d("RESULT", String.valueOf(c));
+        }
+    }
+
+    int currentDelegate = 0;
+    int DELEGATE_CPU = 0;
+    int DELEGATE_NNAPI = 1;
+    AudioClassifier classifier;
+    String currentModel =  "yamnet.tflite";
+    TensorAudio tensorAudio;
+    AudioRecord recorder;
+    ScheduledThreadPoolExecutor executor;
+    float overlap = 0.5f;
+
+    public void testAudio2() throws IOException {
+        Log.d("TEST AUDIO CLASSIFICATION", "");
+
+        BaseOptions.Builder baseOptionsBuilder = BaseOptions.builder().setNumThreads(2);
+
+
+        AudioClassifier.AudioClassifierOptions options = AudioClassifier.AudioClassifierOptions.builder()
+                .setScoreThreshold(0.3f)
+                .setMaxResults(2)
+                .setBaseOptions(baseOptionsBuilder.build())
+                .build();
+        try {
+            // Create the classifier and required supporting objects
+            classifier = AudioClassifier.createFromFileAndOptions(getApplicationContext(), currentModel, options);
+            tensorAudio = classifier.createInputTensorAudio();
+            recorder = classifier.createAudioRecord();
+            startAudioClassification();
+        } catch (IllegalStateException e) {
+            Log.e("AudioClassification", "TFLite failed to load with error: " + e);
+        }
+
+    }
+
+    private Runnable classifyRunnable = new Runnable() {
+        @Override
+        public void run() {
+            classifyAudio();
+        }
+    };
+
+    public void startAudioClassification() {
+        Log.d("START AUDIO CLASSIFIER", "");
+        if (recorder.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) {
+            return;
+        }
+
+        recorder.startRecording();
+        executor = new ScheduledThreadPoolExecutor(1);
+
+        // Each model will expect a specific audio recording length. This formula calculates that
+        // length using the input buffer size and tensor format sample rate.
+        // For example, YAMNET expects 0.975 second length recordings.
+        // This needs to be in milliseconds to avoid the required Long value dropping decimals.
+        float lengthInMilliSeconds = ((classifier.getRequiredInputBufferSize() * 1.0f) /
+                classifier.getRequiredTensorAudioFormat().getSampleRate()) * 1000;
+
+        long interval = (long) (lengthInMilliSeconds * (1 - overlap));
+
+        executor.scheduleAtFixedRate(
+                classifyRunnable,
+                0,
+                interval,
+                TimeUnit.MILLISECONDS);
+    }
+
+    private void classifyAudio() {
+        tensorAudio.load(recorder);
+        long inferenceTime = SystemClock.uptimeMillis();
+        List<Classifications> output = classifier.classify(tensorAudio);
+        inferenceTime = SystemClock.uptimeMillis() - inferenceTime;
+        //listener.onResult(output[0].categories, inferenceTime);
+        Log.d("RESULT", String.valueOf(output));
+    }
+
+    private void stopAudioClassification() {
+        recorder.stop();
+        executor.shutdownNow();
     }
 
 
