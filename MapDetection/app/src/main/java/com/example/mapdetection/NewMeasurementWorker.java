@@ -96,8 +96,7 @@ public class NewMeasurementWorker extends Worker {
     @Override
     public Result doWork() {
         // operations that the worker has to do
-        Log.d("WORKER", "Worker is doing its work!");
-
+        Log.d("WORKER (1)", "Worker is doing its work!");
 
         // check if the app is in foreground or in background
         boolean isAppInForeground = myLifecycleHandler.isAppInForeground();
@@ -114,7 +113,7 @@ public class NewMeasurementWorker extends Worker {
 
         if(location) {
 
-            Log.d("WORKER", "LOCATION ENABLED, Take a new Measurement");
+            Log.d("WORKER (1)", "LOCATION ENABLED, Take a new Measurement");
             // get current location
             getCurrentLocation();
             // get current date
@@ -162,14 +161,14 @@ public class NewMeasurementWorker extends Worker {
             if(!error) {
                 // send notification
                 if(notifications) {
-                    Log.d("WORKER", "Notifications Enabled!");
+                    Log.d("WORKER (1)", "Notifications Enabled!");
                     if(isAppInForeground) {
-                        Log.d("WORKER", "App in foreground!");
+                        Log.d("WORKER (1)", "App in foreground!");
                         String notificationTitle = this.getApplicationContext().getString(R.string.notificationTitle);
                         String notificationText = this.getApplicationContext().getString(R.string.notificationText);
                         sendNotificationInForeground(notificationTitle, notificationText);
                     } else {
-                        Log.d("WORKER", "App in background!");
+                        Log.d("WORKER (1)", "App in background!");
                         buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), this.getApplicationContext().getString(R.string.notificationText));
                         //buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), "Location: " + currentLocation.getLatitude() + " " + currentLocation.getLongitude());
 
@@ -182,16 +181,16 @@ public class NewMeasurementWorker extends Worker {
 
         }
         else {
-            Log.d("WORKER", "LOCATION DISABLED, I can't take a new Measurement");
+            Log.d("WORKER (1)", "LOCATION DISABLED, I can't take a new Measurement");
 
             if(notifications) {
                 if(isAppInForeground) {
-                    Log.d("WORKER", "App in foreground!");
+                    Log.d("WORKER (1)", "App in foreground!");
                     String notificationTitle = this.getApplicationContext().getString(R.string.notificationTitle);
                     String notificationText = this.getApplicationContext().getString(R.string.locationPermissionMess);
                     sendNotificationInForeground(notificationTitle, notificationText);
                 } else {
-                    Log.d("WORKER", "App in background!");
+                    Log.d("WORKER (1)", "App in background!");
                     buildAndSendNotification(this.getApplicationContext().getString(R.string.notificationTitle), this.getApplicationContext().getString(R.string.locationPermissionMess));
                 }
             }
@@ -212,7 +211,7 @@ public class NewMeasurementWorker extends Worker {
 
     @SuppressLint("MissingPermission")
     public void getCurrentLocation() {
-        Log.d("WORKER", "GET LOCATION...");
+        Log.d("WORKER (1)", "GET LOCATION...");
 
         try {
             Task<Location> locationTask = fusedLocationClient.getLastLocation();
@@ -220,24 +219,24 @@ public class NewMeasurementWorker extends Worker {
                 @Override
                 public void onSuccess(Location location) {
                     if (location != null) {
-                        Log.d("WORKER", "LOCATION OBTAINED");
+                        Log.d("WORKER (1)", "LOCATION OBTAINED");
 
                         double latitude = location.getLatitude();
                         double longitude = location.getLongitude();
-                        Log.d("WORKER", "CURRENT LOCATION: " + latitude + " - " + longitude);
+                        Log.d("WORKER (1)", "CURRENT LOCATION: " + latitude + " - " + longitude);
                         currentLocation = location;
                     }
                 }
             }).addOnFailureListener(new OnFailureListener() {
                 @Override
                 public void onFailure(@NonNull Exception e) {
-                    Log.d("WORKER", "LOCATION NOT OBTAINED");
+                    Log.d("WORKER (1)", "LOCATION NOT OBTAINED");
                 }
             });
 
         } catch (Exception e) {
-            // Errore durante l'esecuzione del lavoro
-            Log.e("WORKER", "EXCEPTION WHILE GETTING LOCATION");
+            // Error while doing work..
+            Log.e("WORKER (1)", "EXCEPTION WHILE GETTING LOCATION");
         }
 
     }
@@ -268,10 +267,10 @@ public class NewMeasurementWorker extends Worker {
 
 
     @SuppressLint("MissingPermission")
-    public void buildAndSendNotification( String title, String text ) {
+    public void buildAndSendNotification(String title, String text) {
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder
                 (getApplicationContext(), "notificationServiceChannel")
-                .setSmallIcon(R.drawable.ic_launcher_round)
+                .setSmallIcon(R.drawable.map)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setVibrate(new long[]{1000, 1000})

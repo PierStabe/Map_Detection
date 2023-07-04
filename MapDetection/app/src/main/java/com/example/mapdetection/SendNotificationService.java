@@ -49,7 +49,6 @@ public class SendNotificationService extends Service {
 
             handler.post(() -> {
                 Log.d("SEND NOTIFICATION SERVICE", "NOTIFICATION SENT");
-                //Toast.makeText(getApplicationContext(),"NOTIFICATION SENT", Toast.LENGTH_SHORT).show();
                 stopSelf();
             });
 
@@ -78,7 +77,7 @@ public class SendNotificationService extends Service {
         // Build Notification
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder
                 (this, "notificationServiceChannel")
-                .setSmallIcon(R.drawable.ic_launcher_round)
+                .setSmallIcon(R.drawable.map)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setContentIntent(openIntent)

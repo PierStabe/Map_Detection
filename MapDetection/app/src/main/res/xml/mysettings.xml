@@ -5,10 +5,11 @@
     >
 
     <PreferenceCategory
+        android:title="@string/measurementsSettings"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:allowDividerAbove="false"
-        app:allowDividerBelow="false">
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true">
 
         <ListPreference
             android:defaultValue="5"
@@ -30,8 +31,8 @@
     <PreferenceCategory
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:allowDividerAbove="false"
-        app:allowDividerBelow="false">
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true">
 
         <PreferenceScreen
             android:key="backgroundMeasurements"
@@ -41,23 +42,29 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        app:allowDividerAbove="false"
-        app:allowDividerBelow="false">
+        android:title="@string/sharingTitle"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true">
 
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="sharingData"
             android:summaryOff="@string/sharingOff"
             android:summaryOn="@string/sharingOn"
-            android:title="@string/sharingTitle" />
+            android:title="@string/sharingSubtitle" />
 
     </PreferenceCategory>
 
     <PreferenceCategory
-        app:allowDividerAbove="false"
-        app:allowDividerBelow="false">
+        android:title="@string/generalSettings"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true">
 
 
+        <PreferenceScreen
+            android:key="notificationsSettings"
+            android:summary="@string/notificationsDescr"
+            android:title="@string/notifications" />
         <ListPreference
             android:defaultValue="en"
             android:entries="@array/languages"
@@ -65,12 +72,6 @@
             android:key="language"
             android:summary="@string/languageValue"
             android:title="@string/language" />
-        <SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:key="notifications"
-            android:summaryOff="@string/notificationsOff"
-            android:summaryOn="@string/notificationsOn"
-            android:title="@string/notifications" />
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="location"

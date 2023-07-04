@@ -10,13 +10,24 @@
     <string name="title_noise">Noise</string>
 
     <string name="settings">Settings</string>
+    <string name="generalSettings">System settings</string>
     <string name="language">App language</string>
     <string name="languageValue">English</string>
     <string name="selectLanguage">Select language</string>
     <string name="messageLanguage">Language set: English</string>
+
     <string name="notifications">Notifications</string>
+    <string name="automaticNotifications">Automatic measurements notifications</string>
+    <string name="notitficationsAreaTitle">Check area measurements</string>
+    <string name="notitficationsAreaDescr">Get notified when in areas with no measurements of at least 24h ago</string>
+    <string name="notitficationsMessage">You are in a area with no recent measurements of</string>
+
+    <string name="notificationsFreq">Check frequency</string>
+    <string name="notificationsFreqDescr">Choose the frequency of check on area\'s measurements</string>
     <string name="notificationTitle">Automatic measurement</string>
+    <string name="measurementsSettings">Measurements settings</string>
     <string name="notificationText">MapDetection has registered a new measurement</string>
+    <string name="notificationsDescr">Set app notifications</string>
     <string name="notificationsOn">Notifications enabled</string>
     <string name="notificationsOff">Notifications disabled</string>
     <string name="location">Location permission</string>
@@ -45,6 +56,7 @@
 
     <string name="locationPermissionTitle">Location permission</string>
     <string name="locationPermissionMess">The location permission is required to be able to record new measurements in the place where you are!</string>
+    <string name="locationPermissionMess2">The location permission is required to be able to check measurements in the place where you are!</string>
     <string name="audioPermissionTitle">Audio permission</string>
     <string name="audioPermissionMess">The audio permission is required to be able to record new audio measurements!</string>
     <string name="notificationsPermissionTitle">Notifications permission</string>
@@ -73,13 +85,17 @@
 
     <string name="workerEnqueued">Automatic measurements set</string>
     <string name="workerStopped">Automatic measurements stopped</string>
+    <string name="worker2Enqueued">Notifications system activated</string>
+    <string name="worker2Stopped">Notifications system stopped</string>
 
     <string name="locationPermissionToast">Background location permission required</string>
     <string name="locationAndAudioPermissionToast">Background location and audio permission required</string>
+    <string name="locationAndNotificationPermissionToast">Background location and notification permission required</string>
 
     <string name="automaticNoiseRelevament">MapDetection is taking data from microphone</string>
 
     <string name="sharingTitle">Data sharing</string>
+    <string name="sharingSubtitle">Share your measurements</string>
     <string name="sharingOn">Data sharing with other users enabled</string>
     <string name="sharingOff">Data sharing with other users disabled</string>
 

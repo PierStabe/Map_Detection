@@ -28,4 +28,7 @@ public interface MyLteDao {
     @Query("SELECT * FROM lte_data GROUP BY lat, lng")
     LiveData<List<LteData>> getLteData(); // observable query (call it only one time)
 
+    @Query("SELECT * FROM lte_data")
+    List<LteData> getLteDataStatic();
+
 }

@@ -61,6 +61,9 @@ public class MyDbProvider {
     public LiveData<List<WifiData>> getWifiData() {
         return wifiData;
     }
+    public List<WifiData> getWifiDataStatic() {
+        return myWifiDao.getWifiDataStatic();
+    }
     public void insertWifiData(WifiData newWifiData) {
         // do it in a separate thread
         MyRoomDb.databaseWriteExecutor.execute(() -> {
@@ -82,6 +85,9 @@ public class MyDbProvider {
 
     public LiveData<List<LteData>> getLteData() {
         return lteData;
+    }
+    public List<LteData> getLteDataStatic() {
+        return myLteDao.getLteDataStatic();
     }
     public void insertLteData(LteData newLteData) {
         // do it in a separate thread
@@ -105,6 +111,9 @@ public class MyDbProvider {
 
     public LiveData<List<NoiseData>> getNoiseData() {
         return noiseData;
+    }
+    public List<NoiseData> getNoiseDataStatic() {
+        return myNoiseDao.getNoiseDataStatic();
     }
     public void insertNoiseData(NoiseData newNoiseData) {
         // do it in a separate thread

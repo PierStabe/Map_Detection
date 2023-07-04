@@ -9,13 +9,24 @@
     <string name="title_noise">Rumore</string>
 
     <string name="settings">Impostazioni</string>
+    <string name="generalSettings">Impostazioni di sistema</string>
     <string name="language">Lingua app</string>
     <string name="languageValue">Italiano</string>
     <string name="selectLanguage">Seleziona la lingua</string>
     <string name="messageLanguage">Lingua impostata: Italiano</string>
     <string name="notifications">Notifiche</string>
+    <string name="automaticNotifications">Notifiche delle misurazioni automatiche</string>
+
+    <string name="notitficationsAreaTitle">Controlla le misurazioni in un\'area</string>
+    <string name="notitficationsAreaDescr">Vieni notificato quando ti trovi in aree che non hanno misurazioni da almeno 24h</string>
+    <string name="notificationsFreq">Frequenza dei controlli</string>
+    <string name="notificationsFreqDescr">Scegli la frequenza con cui fare il controllo delle misurazioni nell\'area</string>
     <string name="notificationTitle">Misurazione automatica</string>
+    <string name="measurementsSettings">Impostazioni misurazioni</string>
+    <string name="notificationsDescr">Imposta le notifiche dell\'app</string>
     <string name="notificationText">MapDetection ha registrato una nuova misurazione</string>
+    <string name="notitficationsMessage">Ti trovi in un\'area in cui non vi sono recenti misurazioni di</string>
+
     <string name="notificationsOn">Notifiche abilitate</string>
     <string name="notificationsOff">Notifiche disabilitate</string>
     <string name="location">Localizzazione</string>
@@ -44,6 +55,8 @@
 
     <string name="locationPermissionTitle">Permesso di localizzazione</string>
     <string name="locationPermissionMess">Il permesso di localizzazione è necessario per poter registrare nuove misurazioni nel posto in cui ti trovi!</string>
+    <string name="locationPermissionMess2">Il permesso di localizzazione è necessario per poter controllare le misurazioni nel posto in cui ti trovi!</string>
+
     <string name="audioPermissionTitle">Permesso audio</string>
     <string name="audioPermissionMess">È necessario il permesso alla registrazione audio per poter effettuare una nuova misurazione!</string>
     <string name="notificationsPermissionTitle">Permesso di notifica</string>
@@ -71,13 +84,17 @@
 
     <string name="workerEnqueued">Misurazioni automatiche impostate</string>
     <string name="workerStopped">Misurazioni automatiche arrestate</string>
+    <string name="worker2Enqueued">Sistema di notifiche attivato</string>
+    <string name="worker2Stopped">Sistema di notifiche disattivato</string>
 
     <string name="locationPermissionToast">Accesso alla posizione in background necessario</string>
     <string name="locationAndAudioPermissionToast">Accesso alla posizione in background e all\'audio necessario</string>
+    <string name="locationAndNotificationPermissionToast">Accesso alla posizione in background e alle notifiche necessario</string>
 
     <string name="automaticNoiseRelevament">MapDetection sta acquisendo dati dal microfono</string>
 
     <string name="sharingTitle">Condivisione dati</string>
+    <string name="sharingSubtitle">Condividi le tue misurazioni</string>
     <string name="sharingOn">Condivisione dati con altri utenti abilitate</string>
     <string name="sharingOff">Condivisione dati con altri utenti disabilitate</string>
 

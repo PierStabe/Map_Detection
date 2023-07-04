@@ -110,7 +110,10 @@ public class MainActivity extends AppCompatActivity implements
 
     private ActivityMainBinding binding;
     private final static String LANGUAGE_KEY = "language"; // Key of the App Language Preference
-    private final static String NOTIFICATIONS_KEY = "notifications"; // Key of the App Notifications Preference
+    private final static String NOTIFICATIONS_KEY = "notifications"; // Key of the Automatic Measurements Notifications Preference
+    private final static String NOTIFICATIONS_SETTINGS_KEY = "notificationsSettings"; // Key of the App Notifications Preference
+    private final static String NOTIFICATIONS_AREA_CHECK_KEY = "notificationsAreaCheck"; // Key of the Check Area Notifications Preference
+    private final static String NOTIFICATIONS_AREA_FREQ_KEY = "notificationsAreaFreq"; // Key of the Freq of Check Area Preference
     private final static String X_MEASUREMENTS_KEY = "measurementsNum"; // Key of the App Measurements Num Preference
     private final static String N_INTERVAL_KEY = "measurementsInterval"; // Key of the App Measurements Interval Preference
     private final static String LOCATION_KEY = "location"; // Key of the App Location Preference
@@ -139,6 +142,8 @@ public class MainActivity extends AppCompatActivity implements
     private static Location actualLocation;
     private boolean isMyLocationEnabled; // Flag for location enablement
     private boolean firstLocationUpdate = false;
+    private final String BACKGROUND_MEASUREMENTS_WORKER = "BackgroundMeasurements";
+    private final String CHECK_AREA_WORKER = "CheckAreaMeasurements";
 
     private NoiseViewModel noiseViewModel;
     private WifiViewModel wifiViewModel;
@@ -166,7 +171,15 @@ public class MainActivity extends AppCompatActivity implements
     public static String getNOTIFICATIONS_KEY() {
         return NOTIFICATIONS_KEY;
     }
-
+    public static String getNOTIFICATIONS_AREA_CHECK_KEY() {
+        return NOTIFICATIONS_AREA_CHECK_KEY;
+    }
+    public static String getNOTIFICATIONS_AREA_FREQ_KEY() {
+        return NOTIFICATIONS_AREA_FREQ_KEY;
+    }
+    public static String getNOTIFICATIONS_SETTINGS_KEY() {
+        return NOTIFICATIONS_SETTINGS_KEY;
+    }
     public static String getLOCATION_KEY() {
         return LOCATION_KEY;
     }
@@ -238,7 +251,7 @@ public class MainActivity extends AppCompatActivity implements
                                 // if background location permission has been removed, stop the WorkRequest if exists
                                 if( !checkBackgroundLocationPermission() ) {
                                     Log.d("EXTRAS", "Background Location Permission Removed");
-                                    stopWorkRequest(true);
+                                    stopWorkRequest(true, BACKGROUND_MEASUREMENTS_WORKER);
                                 }
                             }
 
@@ -251,8 +264,8 @@ public class MainActivity extends AppCompatActivity implements
                                     Log.d("EXTRAS", "FREQ, "+backFrequency);
                                     // set the new Work Request
                                     int newFreq = Integer.parseInt(backFrequency);
-                                    stopWorkRequest(false);
-                                    createNewWorkRequest(newFreq);
+                                    stopWorkRequest(false, BACKGROUND_MEASUREMENTS_WORKER);
+                                    createNewWorkRequest(newFreq, BACKGROUND_MEASUREMENTS_WORKER);
                                 } else {
                                     // else: no background measurements enabled, so do not set a new WorkRequest
                                     Log.d("EXTRAS", "FREQ, no measurements background enabled");
@@ -266,13 +279,44 @@ public class MainActivity extends AppCompatActivity implements
                                 if( !(sharedPreferences.getBoolean(WIFI_BACK_KEY, false)) && !(sharedPreferences.getBoolean(LTE_BACK_KEY, false)) && !(sharedPreferences.getBoolean(NOISE_BACK_KEY, false)) ) {
                                     // no background measurements enabled, stop the WorkRequest
                                     Log.d("EXTRAS", "no background measurements enabled, stop the WorkRequest");
-                                    stopWorkRequest(true);
+                                    stopWorkRequest(true, BACKGROUND_MEASUREMENTS_WORKER);
                                 } else {
                                     // some signal enabled (create new work request if not exists)
                                     Log.d("EXTRAS", "some signal enabled (create new work request if not exists)");
-                                    createNewWorkRequest(Integer.parseInt((sharedPreferences.getString(BACK_FREQUENCY_KEY, "1"))));
+                                    createNewWorkRequest(Integer.parseInt((sharedPreferences.getString(BACK_FREQUENCY_KEY, "1"))), BACKGROUND_MEASUREMENTS_WORKER);
                                 }
                             }
+
+                            if (result.getData().getExtras().getString("notifications_freq") != null) {
+                                // frequency of check area measurements
+                                // check if notifications are enabled
+                                if( (sharedPreferences.getBoolean(NOTIFICATIONS_AREA_CHECK_KEY, false)) ) {
+                                    Log.d("PREFERENCES", "Set new Notification WorkRequest Frequency");
+                                    String checkFrequency = result.getData().getExtras().getString("notifications_freq");
+                                    Log.d("EXTRAS", "FREQ, "+ checkFrequency);
+                                    // set the new Work Request
+                                    int newFreq = Integer.parseInt(checkFrequency);
+                                    stopWorkRequest(false, CHECK_AREA_WORKER);
+                                    createNewWorkRequest(newFreq, CHECK_AREA_WORKER);
+                                } else {
+                                    // else: notifications disabled, so do not set a new WorkRequest
+                                    Log.d("EXTRAS", "FREQ, notifications disabled");
+                                }
+                            }
+
+                            if (result.getData().getExtras().getString("notifications_check") != null) {
+                                // notification preference is changed
+                                Log.d("EXTRAS", "notification preference changed");
+                                // check if notifications are disabled
+                                if( !(sharedPreferences.getBoolean(NOTIFICATIONS_AREA_CHECK_KEY, false)) ) {
+                                    Log.d("EXTRAS", "notifications disabled, stop work request");
+                                    stopWorkRequest(true, CHECK_AREA_WORKER);
+                                } else {
+                                    Log.d("EXTRAS", "notifications enabled (create new work request if not exists)");
+                                    createNewWorkRequest(Integer.parseInt((sharedPreferences.getString(NOTIFICATIONS_AREA_FREQ_KEY, "12"))), CHECK_AREA_WORKER);
+                                }
+                            }
+
                         }
                     } else {
                         Log.d("onActivityResult", "!! RESULT NOT OK !!");
@@ -406,19 +450,6 @@ public class MainActivity extends AppCompatActivity implements
             }
         });
 
-
-
-
-        // todo: to delete ?!
-        // check the FOREGROUND_SERVICE permission
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.FOREGROUND_SERVICE) == PackageManager.PERMISSION_GRANTED) {
-            Log.d("FOREGROUND_SERVICE", "Permission already granted");
-
-        } else {
-            Log.d("FOREGROUND_SERVICE", "Permission Not granted");
-            // ask this permission
-            ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.FOREGROUND_SERVICE}, MainActivity.getFOREGROUND_SERVICE_PERMISSION_CODE());
-        }
     }
 
     public void testAudio() throws IOException {
@@ -570,12 +601,12 @@ public class MainActivity extends AppCompatActivity implements
 
 
     /**
-     * WorkManager for Background Measurements:
-     * schedule a new WorkRequest (if not exists)
+     * WorkManager to schedule a new WorkRequest (if not exists)
+     * - used for Background Measurements:
+     * - used for Check Area Measurements (and get Notifications)
      */
-    public void createNewWorkRequest(int freq) {
+    public void createNewWorkRequest(int freq, String uniqueWorkName) {
         Log.d("WORK MANAGER", "scheduling a new worker, Freq: " + freq);
-        String uniqueWorkName = "BackgroundMeasurements";
 
         // create the WorkRequest
         TimeUnit timeUnit;
@@ -585,24 +616,43 @@ public class MainActivity extends AppCompatActivity implements
             timeUnit = TimeUnit.HOURS;
         }
 
+        PeriodicWorkRequest newWorkRequest;
         // PeriodicWorkRequest: schedule work, every n-freq timeUnit, with 10-minutes tolerance
-        PeriodicWorkRequest measurementsWorkRequest = new PeriodicWorkRequest.Builder(NewMeasurementWorker.class,
-                freq, timeUnit,
-                10, TimeUnit.MINUTES)
-                .build();
+        if(uniqueWorkName.equals(BACKGROUND_MEASUREMENTS_WORKER)) {
+            Log.d("WORK MANAGER", "scheduling " + BACKGROUND_MEASUREMENTS_WORKER);
+            newWorkRequest = new PeriodicWorkRequest.Builder(NewMeasurementWorker.class,
+                    freq, timeUnit,
+                    10, TimeUnit.MINUTES)
+                    .build();
+        } else if(uniqueWorkName.equals(CHECK_AREA_WORKER)) {
+            Log.d("WORK MANAGER", "scheduling " + CHECK_AREA_WORKER);
+            newWorkRequest = new PeriodicWorkRequest.Builder(CheckAreaMeasurementsWorker.class,
+                    freq, timeUnit,
+                    10, TimeUnit.MINUTES)
+                    .build();
+        } else {
+            Log.e("WORK MANAGER", "ERROR");
+            return;
+        }
 
         // enqueue the WorkRequest to the WorkManager
-        WorkManager.getInstance(getApplicationContext()).enqueueUniquePeriodicWork(uniqueWorkName, ExistingPeriodicWorkPolicy.KEEP, measurementsWorkRequest);
+        WorkManager.getInstance(getApplicationContext()).enqueueUniquePeriodicWork(uniqueWorkName, ExistingPeriodicWorkPolicy.KEEP, newWorkRequest);
 
         // check worker status
-        WorkManager.getInstance(getApplicationContext()).getWorkInfoByIdLiveData(measurementsWorkRequest.getId())
+        WorkManager.getInstance(getApplicationContext()).getWorkInfoByIdLiveData(newWorkRequest.getId())
                 .observe(this, new Observer<WorkInfo>() {
                     @Override
                     public void onChanged(@Nullable WorkInfo workInfo) {
                         if (workInfo != null) {
                             Log.d("WORKER STATUS", "Status changed to : " + workInfo.getState());
+
                             if(workInfo.getState().equals(WorkInfo.State.ENQUEUED)) {
-                                Toast.makeText(getApplicationContext(), getString(R.string.workerEnqueued), Toast.LENGTH_SHORT).show();
+                                if(uniqueWorkName.equals(BACKGROUND_MEASUREMENTS_WORKER)) {
+                                    Toast.makeText(getApplicationContext(), getString(R.string.workerEnqueued), Toast.LENGTH_SHORT).show();
+                                } else if(uniqueWorkName.equals(CHECK_AREA_WORKER)) {
+                                    Toast.makeText(getApplicationContext(), getString(R.string.worker2Enqueued), Toast.LENGTH_SHORT).show();
+                                }
+
                             }
                         }
                     }
@@ -611,23 +661,29 @@ public class MainActivity extends AppCompatActivity implements
 
 
     /**
-     * WorkManager for Background Measurements:
-     * stop the existing WorkRequest
+     * WorkManager stop the existing WorkRequest,
+     * - used for Background Measurements:
+     * - used for Check Area Measurements
      */
-    public void stopWorkRequest(Boolean showToastInfo) {
+    public void stopWorkRequest(Boolean showToastInfo, String uniqueWorkName) {
         Log.d("WORK MANAGER", "stop the existing work request");
 
-        String uniqueWorkName = "BackgroundMeasurements";
-
         if(showToastInfo) {
-            Toast.makeText(getApplicationContext(), getString(R.string.workerStopped), Toast.LENGTH_SHORT).show();
-
+            if(uniqueWorkName.equals(BACKGROUND_MEASUREMENTS_WORKER)) {
+                Toast.makeText(getApplicationContext(), getString(R.string.workerStopped), Toast.LENGTH_SHORT).show();
+            } else if(uniqueWorkName.equals(CHECK_AREA_WORKER)) {
+                Toast.makeText(getApplicationContext(), getString(R.string.worker2Stopped), Toast.LENGTH_SHORT).show();
+            } else {
+                Log.e("WORK MANAGER", "ERROR");
+                return;
+            }
         }
 
         // delete the old WorkRequest if exists
         WorkManager.getInstance(getApplicationContext()).cancelUniqueWork(uniqueWorkName);
 
     }
+
 
 
     public static Date getActualDateTime() {

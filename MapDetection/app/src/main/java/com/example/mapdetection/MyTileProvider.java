@@ -71,6 +71,26 @@ public class MyTileProvider implements TileProvider {
                 borderPaint);
     }
 
+    public MyTileProvider(Context context, List<? extends DbData> dataList) {
+        this.dataList = dataList;
+        this.tilesList = new HashMap<>();
+        this.tileCache = new HashMap<>();
+
+        // Sort data in the dataList, so that the data are in descending order by dateTime val
+        Collections.sort(dataList, DbData.comparator);
+
+        /* Scale factor based on density, with a 0.6 multiplier to increase tile generation
+         * speed */
+        scaleFactor = context.getResources().getDisplayMetrics().density * 0.6f;
+        Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        borderPaint.setStyle(Paint.Style.STROKE);
+        borderTile = Bitmap.createBitmap((int) (TILE_SIZE_DP * scaleFactor),
+                (int) (TILE_SIZE_DP * scaleFactor), android.graphics.Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(borderTile);
+        canvas.drawRect(0, 0, TILE_SIZE_DP * scaleFactor, TILE_SIZE_DP * scaleFactor,
+                borderPaint);
+    }
+
 
     /**
      * for each sensor measurement, get the Tile correspondent
@@ -246,6 +266,25 @@ public class MyTileProvider implements TileProvider {
 
     }
 
+    public Date getLastDateOfTileStatic(Location currentLocation, int zoom) {
+        // convert geographic coordinates into meters and get (x,y) of the Tile
+        double convertedLat = inMetersLatCoordinate(currentLocation.getLatitude());
+        double convertedLng = inMetersLngCoordinate(currentLocation.getLongitude());
+
+        TileDataInfo tileFound = MyTileProvider.getSubTileByCoordinate(convertedLng, convertedLat, zoom, null);
+        Log.d("TILE FOUND", tileFound.toString());
+
+        // search this tile in TileList
+        for(TileDataInfo tile : tilesList.keySet()) {
+            if(tile.equals(tileFound)) {
+                //Log.d("LAST DATE TIME", String.valueOf(tile.getLastDateTime()));
+                return tile.getLastDateTime();
+            }
+        }
+        return null;
+
+    }
+
     /**
      * Transform the y map meter in y coordinate
      *
@@ -282,6 +321,7 @@ public class MyTileProvider implements TileProvider {
     public static TileDataInfo getSubTileByCoordinate(double pointX, double pointY, int zoomLevel, Date date) {
         double tileDim = MAP_SIZE / Math.pow(2d, zoomLevel);
         tileDim = tileDim / gridSize;
+        Log.d("TILE DIM", String.valueOf(tileDim));
 
         int tileX = (int) ((pointX - TILES_ORIGIN[0]) / tileDim);
         int tileY = (int) ((TILES_ORIGIN[1] - pointY) / tileDim);
