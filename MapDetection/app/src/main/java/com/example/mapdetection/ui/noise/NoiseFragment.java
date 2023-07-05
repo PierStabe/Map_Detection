@@ -82,6 +82,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private List<AudioIcon> remoteAudioIconData;
     private List<NoiseData> dataToShow;
     private List<AudioIcon> iconsToShow;
+    private List<Marker> markerList;
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
 
@@ -105,6 +106,8 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
         binding = FragmentNoiseBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
+
+        markerList = new ArrayList<>();
 
         final TextView textView = binding.textNotifications;
         //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
@@ -168,8 +171,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             setDataToShow();
             applyMyTileProvider();
             insertIcons();
+            addZoomHandlerToMap();
             this.isGridDrawn = true;
         }
+
     }
 
 
@@ -177,6 +182,23 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         this.userLocation = location;
     }
 
+    /** Set Handler to Manage the Zoom Level of the map: OnCameraIdleListener
+     */
+    public void addZoomHandlerToMap() {
+        map.setOnCameraIdleListener(new GoogleMap.OnCameraIdleListener() {
+            @Override
+            public void onCameraIdle() {
+                Log.d("ZOOM", String.valueOf(map.getCameraPosition().zoom));
+                if(map.getCameraPosition().zoom > 10 && markerList.size()==0) {
+                    insertIcons();
+                }
+                if(map.getCameraPosition().zoom <= 10) {
+                    removeIcons();
+                }
+            }
+        });
+
+    }
 
     /**
      * Apply MyTileProvider to the map: draw the grid
@@ -192,7 +214,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     /**
      * Insert Marker Icons on Map, to show Noise Classification
-     * Noise Categories: Speech, Music, Animal
+     * Noise Categories: Speech, Music, Animal, Vehicle
      * */
     public void insertIcons() {
         for(AudioIcon audioIcon : iconsToShow) {
@@ -207,9 +229,20 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             } else if(audioIcon.getType().equals("Animal")) {
                 BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_animal);
                 markerOptions.icon(icon);
+            } else if(audioIcon.getType().equals("Vehicle")) {
+                BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_vehicle);
+                markerOptions.icon(icon);
             }
-            map.addMarker(markerOptions);
+            Marker marker = map.addMarker(markerOptions);
+            markerList.add(marker);
         }
+    }
+
+    public void removeIcons() {
+        for(Marker marker : markerList) {
+            marker.remove();
+        }
+        markerList = new ArrayList<>();
     }
 
     /**
@@ -349,7 +382,11 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     public void onDestroyView() {
         if(tileOverlay != null) {
             tileOverlay.remove();
+            removeIcons();
         }
+
+        // Remove listener OnCameraIdleListener
+        map.setOnCameraIdleListener(null);
 
         // Close popup if open
         if (dialog != null && dialog.isShowing()) {
@@ -415,6 +452,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         categories.put("Speech", 0);
         categories.put("Music", 0);
         categories.put("Animal", 0);
+        categories.put("Vehicle", 0);
 
         String categoryFound = "";
         int maxNumber = 0;
