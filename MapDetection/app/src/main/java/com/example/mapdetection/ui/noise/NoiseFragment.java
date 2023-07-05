@@ -86,6 +86,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private List<Marker> markerList;
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
+    int showIconZoom = 10;
 
     private Dialog dialog;
 
@@ -209,10 +210,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             @Override
             public void onCameraIdle() {
                 Log.d("ZOOM", String.valueOf(map.getCameraPosition().zoom));
-                if(map.getCameraPosition().zoom > 10) {
+                if(map.getCameraPosition().zoom > showIconZoom) {
                     insertIcons();
                 }
-                if(map.getCameraPosition().zoom <= 10) {
+                if(map.getCameraPosition().zoom <= showIconZoom) {
                     removeIcons();
                 }
             }
@@ -253,36 +254,38 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
      * Noise Categories: Speech, Music, Animal, Vehicle
      * */
     public void insertIcons() {
-        removeIcons();
-        setDataToShow();
-        /** check if in a specific area there are more AudioIcon, draw only the last one */
-        // Sort data in the dataList, so that the data are in descending order by dateTime val
-        Collections.sort(iconsToShow, AudioIcon.comparator);
+        if(map.getCameraPosition().zoom > showIconZoom) {
+            removeIcons();
+            setDataToShow();
+            /** check if in a specific area there are more AudioIcon, draw only the last one */
+            // Sort data in the dataList, so that the data are in descending order by dateTime val
+            Collections.sort(iconsToShow, AudioIcon.comparator);
 
-        List<AudioIcon> newIconsToShow = MyTileProvider.matchIconsWithTiles(iconsToShow, (int) map.getCameraPosition().zoom);
+            List<AudioIcon> newIconsToShow = MyTileProvider.matchIconsWithTiles(iconsToShow, (int) map.getCameraPosition().zoom);
 
-        for(AudioIcon audioIcon : newIconsToShow) {
-            LatLng location = new LatLng(audioIcon.getLat(), audioIcon.getLng());
-            MarkerOptions markerOptions = new MarkerOptions().position(location);
-            if(audioIcon.getType().equals("Music")) {
-                BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_music);
-                markerOptions.icon(icon);
-                markerOptions.title("Musica");
-            } else if(audioIcon.getType().equals("Speech")) {
-                BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_speech);
-                markerOptions.icon(icon);
-                markerOptions.title("Voci");
-            } else if(audioIcon.getType().equals("Animal")) {
-                BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_animal);
-                markerOptions.icon(icon);
-                markerOptions.title("Animali");
-            } else if(audioIcon.getType().equals("Vehicle")) {
-                BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_vehicle);
-                markerOptions.icon(icon);
-                markerOptions.title("Veicoli");
+            for (AudioIcon audioIcon : newIconsToShow) {
+                LatLng location = new LatLng(audioIcon.getLat(), audioIcon.getLng());
+                MarkerOptions markerOptions = new MarkerOptions().position(location);
+                if (audioIcon.getType().equals("Music")) {
+                    BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_music);
+                    markerOptions.icon(icon);
+                    markerOptions.title("Musica");
+                } else if (audioIcon.getType().equals("Speech")) {
+                    BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_speech);
+                    markerOptions.icon(icon);
+                    markerOptions.title("Voci");
+                } else if (audioIcon.getType().equals("Animal")) {
+                    BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_animal);
+                    markerOptions.icon(icon);
+                    markerOptions.title("Animali");
+                } else if (audioIcon.getType().equals("Vehicle")) {
+                    BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_vehicle);
+                    markerOptions.icon(icon);
+                    markerOptions.title("Veicoli");
+                }
+                Marker marker = map.addMarker(markerOptions);
+                markerList.add(marker);
             }
-            Marker marker = map.addMarker(markerOptions);
-            markerList.add(marker);
         }
     }
 
