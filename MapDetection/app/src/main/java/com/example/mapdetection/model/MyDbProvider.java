@@ -24,7 +24,7 @@ import java.util.List;
  * class that define where are data and how to get data
  *
  * Local Data: Room db
- * Remote Data:
+ * Remote Data: Firebase
  *
  * **/
 public class MyDbProvider {
@@ -68,7 +68,7 @@ public class MyDbProvider {
         remoteLteData = remoteDb.getReference("LteData");
         remoteNoiseData = remoteDb.getReference("NoiseData");
         remoteAudioIconData = remoteDb.getReference("AudioIconsData");
-        remoteMeasurementDescriptionData = remoteDb.getReference("MeasurementDescription");
+        remoteMeasurementDescriptionData = remoteDb.getReference("MeasurementDescriptionData");
 
     }
 
@@ -179,7 +179,9 @@ public class MyDbProvider {
 
 
     public LiveData<List<MeasurementDescription>> getMeasurementDescriptionData() { return measurementDescriptionData; }
-    public List<MeasurementDescription> getMeasurementDescriptionDataStatic() { return myMeasurementDescriptionDao.getMeasurementDescriptionDataStatic(); }
+    public List<MeasurementDescription> getMeasurementDescriptionDataStatic() {
+        return myMeasurementDescriptionDao.getMeasurementDescriptionDataStatic();
+    }
     public void insertMeasurementDescriptionData(MeasurementDescription newMeasurementDescription) {
         // do it in a separate thread
         MyRoomDb.databaseWriteExecutor.execute(() -> {

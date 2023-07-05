@@ -123,6 +123,28 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             }
         });
 
+        // observe LiveData: measurementDescriptionData
+        lteViewModel.getMeasurementDescriptionData().observe(this, new Observer<List<MeasurementDescription>>() {
+            @Override
+            public void onChanged(List<MeasurementDescription> measurementDescriptions) {
+                myMeasurementDescriptionData = measurementDescriptions;
+
+                Log.d("MEASUREMENT DESCRIPTION DATA", measurementDescriptions.size() + " data in db");
+
+            }
+        });
+
+        // observe remote measurementDescriptionData
+        lteViewModel.getRemoteMeasurementDescriptionData().observe(this, new Observer<List<MeasurementDescription>>() {
+            @Override
+            public void onChanged(List<MeasurementDescription> measurementDescriptions) {
+                remoteMeasurementDescriptionData = measurementDescriptions;
+
+                Log.d("REMOTE MEASUREMENT DESCRIPTION DATA", "observed, get " + remoteMeasurementDescriptionData.size() + " data");
+
+            }
+        });
+
         return root;
     }
 
@@ -131,7 +153,9 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
         if (map != null && !isGridDrawn) {
+            setDataToShow();
             applyMyTileProvider();
+            insertDescriptionMarkers();
             this.isGridDrawn = true;
         }
     }

@@ -10,7 +10,6 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.mapdetection.model.MyDbProvider;
 import com.example.mapdetection.model.entities.AudioIcon;
-import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -84,6 +83,7 @@ public class NoiseViewModel extends AndroidViewModel {
     public LiveData<List<AudioIcon>> getRemoteAudioIconData() {
         return remoteAudioIcon;
     }
+
 
     public void insertNoiseData(NoiseData newNoiseData) {
         myDbProvider.insertNoiseData(newNoiseData);

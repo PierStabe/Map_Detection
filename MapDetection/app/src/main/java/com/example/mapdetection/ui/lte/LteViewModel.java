@@ -9,7 +9,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.mapdetection.model.MyDbProvider;
-import com.example.mapdetection.model.entities.AudioIcon;
 import com.example.mapdetection.model.entities.MeasurementDescription;
 import com.example.mapdetection.model.entities.LteData;
 import com.google.firebase.database.DataSnapshot;
@@ -53,6 +52,23 @@ public class LteViewModel extends AndroidViewModel {
                 Log.e("LTE VIEW MODEL", "ERROR " + databaseError);
             }
         });
+
+        myDbProvider.getRemoteDescriptionMeasurementData().addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                List<MeasurementDescription> data = new ArrayList<>();
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    MeasurementDescription item = snapshot.getValue(MeasurementDescription.class);
+                    data.add(item);
+                }
+                remoteMeasurementDescription.setValue(data);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                Log.e("NOISE VIEW MODEL", "ERROR " + databaseError);
+            }
+        });
     }
 
     public LiveData<List<LteData>> getLteData() {
@@ -68,14 +84,14 @@ public class LteViewModel extends AndroidViewModel {
     public void insertLteData(LteData newLteData) {
         myDbProvider.insertLteData(newLteData);
     }
-    public void insertMeasurementDescriptionData(MeasurementDescription newMeasurementDesciptionData) {
-        myDbProvider.insertMeasurementDescriptionData(newMeasurementDesciptionData);
+    public void insertMeasurementDescriptionData(MeasurementDescription newMeasurementDescriptionData) {
+        myDbProvider.insertMeasurementDescriptionData(newMeasurementDescriptionData);
     }
     public void insertRemoteLteData(LteData newLteData) {
         myDbProvider.insertRemoteLteData(newLteData);
     }
-    public void insertRemoteMeasurementDescriptionData(MeasurementDescription newMeasurementDesciptionData) {
-        myDbProvider.insertRemoteDescriptionMeasurementData(newMeasurementDesciptionData);
+    public void insertRemoteMeasurementDescriptionData(MeasurementDescription newMeasurementDescriptionData) {
+        myDbProvider.insertRemoteDescriptionMeasurementData(newMeasurementDescriptionData);
     }
 
 }
