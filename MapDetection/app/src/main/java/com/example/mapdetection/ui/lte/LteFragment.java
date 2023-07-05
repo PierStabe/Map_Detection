@@ -109,8 +109,6 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                 if(tileProvider != null) {
                     applyMyTileProvider();
                 }
-
-
             }
         });
 
