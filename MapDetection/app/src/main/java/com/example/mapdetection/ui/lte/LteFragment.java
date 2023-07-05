@@ -142,10 +142,10 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
      * Apply MyTileProvider to the map: draw the grid
      */
     public void applyMyTileProvider() {
+        setDataToShow();
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
-        setDataToShow();
         tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);

@@ -92,8 +92,12 @@ public class WifiFragment extends Fragment implements
                 myWifiData = wifiData;
 
                 // when a new Measurement is done, update the Tile Provider Overlay
-                if(tileProvider != null) {
-                    applyMyTileProvider();
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
+                    Log.d("LOCAL WIFI DATA", "observed, get " + myWifiData.size() + " data");
+                    textView.setText(String.valueOf(myWifiData.size()) + " local data");
+                    if(tileProvider != null) {
+                        applyMyTileProvider();
+                    }
                 }
 
             }
@@ -105,8 +109,13 @@ public class WifiFragment extends Fragment implements
             public void onChanged(List<WifiData> wifiData) {
                 remoteWifiData = wifiData;
 
-                Log.d("REMOTE WIFI DATA", "observed, get " + remoteWifiData.size() + " data");
-                textView.setText(String.valueOf(remoteWifiData.size()) + " remote wifi data");
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("REMOTE")) {
+                    Log.d("REMOTE WIFI DATA", "observed, get " + remoteWifiData.size() + " data");
+                    textView.setText(String.valueOf(remoteWifiData.size()) + " remote data");
+                    if(tileProvider != null) {
+                        applyMyTileProvider();
+                    }
+                }
 
             }
         });
@@ -132,11 +141,10 @@ public class WifiFragment extends Fragment implements
      * Apply MyTileProvider to the map: draw the grid
      */
     public void applyMyTileProvider() {
-        Log.d("WIFI FRAGMENT", "applying Tile Provider");
+        setDataToShow();
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
-        setDataToShow();
         tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
