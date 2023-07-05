@@ -6,12 +6,15 @@ import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.location.Location;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -145,6 +148,7 @@ public class MainActivity extends AppCompatActivity implements
     private WifiViewModel wifiViewModel;
     private LteViewModel lteViewModel;
     private MeasurementListener measurementListener;
+    private static boolean showAlertConnection = true;
 
     /**
      * Access point for data and functionality management of the map.
@@ -833,6 +837,12 @@ public class MainActivity extends AppCompatActivity implements
         return (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
 
+    /** check if the phone is connected to internet **/
+    public boolean isInternetConnected() {
+        ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo activeNetworkInfo = connectivityManager.getActiveNetworkInfo();
+        return activeNetworkInfo != null && activeNetworkInfo.isConnected();
+    }
 
     /**
      * This method is invoked when touching the "Location button"
@@ -951,7 +961,7 @@ public class MainActivity extends AppCompatActivity implements
     @Override
     public void onWifiMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
         wifiViewModel.insertWifiData(new WifiData(signalStrength, latitude, longitude, dateTime));
-        if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
+        if(sharedPreferences.getBoolean(SHARING_KEY, false) && isInternetConnected()) {
             // save data also in remote db
             Log.d("WIFI DATA", "TO SAVE ALSO IN REMOTE DB");
             wifiViewModel.insertRemoteWifiData(new WifiData(signalStrength, latitude, longitude, dateTime));
@@ -962,7 +972,7 @@ public class MainActivity extends AppCompatActivity implements
     @Override
     public void onLteMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
         lteViewModel.insertLteData(new LteData(signalStrength, latitude, longitude, dateTime));
-        if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
+        if(sharedPreferences.getBoolean(SHARING_KEY, false) && isInternetConnected()) {
             // save data also in remote db
             Log.d("LTE DATA", "TO SAVE ALSO IN REMOTE DB");
             lteViewModel.insertRemoteLteData(new LteData(signalStrength, latitude, longitude, dateTime));
@@ -976,7 +986,7 @@ public class MainActivity extends AppCompatActivity implements
             // save the AudioIcon only if it was found a category
             noiseViewModel.insertAudioIconData(new AudioIcon(noiseCategory, latitude, longitude, dateTime));
         }
-        if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
+        if(sharedPreferences.getBoolean(SHARING_KEY, false) && isInternetConnected()) {
             // save data also in remote db
             Log.d("NOISE DATA", "TO SAVE ALSO IN REMOTE DB");
             noiseViewModel.insertRemoteNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
@@ -1138,6 +1148,8 @@ public class MainActivity extends AppCompatActivity implements
                 }
                 editor.apply();
 
+                showAlertConnection = true;
+
                 notifyFragmentsDataToShow();
                 // Close dialog
                 dialog.dismiss();
@@ -1159,6 +1171,12 @@ public class MainActivity extends AppCompatActivity implements
         alertDialog.show();
     }
 
+    public static boolean getShowAlertConnection() {
+        return showAlertConnection;
+    }
+    public static void setShowAlertConnection(boolean val) {
+        showAlertConnection = val;
+    }
 
     /**
      * If the user change the Preference about Data to Show on Map (Local data / Remote data),
@@ -1173,12 +1191,16 @@ public class MainActivity extends AppCompatActivity implements
         if (navHostFragment != null && navHostFragment.getChildFragmentManager() != null) {
             for (Fragment fragment : navHostFragment.getChildFragmentManager().getFragments()) {
                 if (fragment instanceof OnMapReadyListener) {
-                    if (fragment instanceof WifiFragment) { ((WifiFragment) fragment).applyMyTileProvider(); }
+                    if (fragment instanceof WifiFragment) {
+                        ((WifiFragment) fragment).applyMyTileProvider();
+                    }
                     else if (fragment instanceof NoiseFragment) {
                         ((NoiseFragment) fragment).applyMyTileProvider();
                         ((NoiseFragment) fragment).insertIcons();
                     }
-                    else { ((LteFragment) fragment).applyMyTileProvider(); }
+                    else {
+                        ((LteFragment) fragment).applyMyTileProvider();
+                    }
                 }
             }
         }

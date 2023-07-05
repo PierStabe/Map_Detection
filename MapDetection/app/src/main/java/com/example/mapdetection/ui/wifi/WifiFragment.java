@@ -16,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupWindow;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -59,6 +60,7 @@ public class WifiFragment extends Fragment implements
     private MeasurementListener measurementListener;
 
     boolean isXChanged = false;
+    boolean dataToShowSet = false;
 
     private Dialog dialog;
 
@@ -103,6 +105,13 @@ public class WifiFragment extends Fragment implements
             }
         });
 
+        getRemoteData();
+
+
+        return root;
+    }
+
+    private void getRemoteData() {
         // observe remote wifiData
         wifiViewModel.getRemoteWifiData().observe(this, new Observer<List<WifiData>>() {
             @Override
@@ -111,7 +120,7 @@ public class WifiFragment extends Fragment implements
 
                 if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("REMOTE")) {
                     Log.d("REMOTE WIFI DATA", "observed, get " + remoteWifiData.size() + " data");
-                    textView.setText(String.valueOf(remoteWifiData.size()) + " remote data");
+                    //textView.setText(String.valueOf(remoteWifiData.size()) + " remote data");
                     if(tileProvider != null) {
                         applyMyTileProvider();
                     }
@@ -119,8 +128,6 @@ public class WifiFragment extends Fragment implements
 
             }
         });
-
-        return root;
     }
 
 
@@ -129,8 +136,25 @@ public class WifiFragment extends Fragment implements
         this.map = googleMap;
         if (map != null && !isGridDrawn) {
             applyMyTileProvider();
+            addZoomHandlerToMap();
             this.isGridDrawn = true;
         }
+    }
+
+    /** Set Handler to Manage the Camera Position and Zoom Level: OnCameraIdleListener
+     * - check if the phone is connected and before it was not, so it has to load and display remote data
+     */
+    public void addZoomHandlerToMap() {
+        map.setOnCameraIdleListener(new GoogleMap.OnCameraIdleListener() {
+            @Override
+            public void onCameraIdle() {
+                Log.d("ZOOM", String.valueOf(map.getCameraPosition().zoom));
+                if(mainActivityInterface.isInternetConnected() && !dataToShow.equals(remoteWifiData)) {
+                    Log.d("CONNECTED", "set remote data");
+                    applyMyTileProvider();
+                }
+            }
+        });
     }
 
     public void setUserLocation(Location location) {
@@ -141,10 +165,12 @@ public class WifiFragment extends Fragment implements
      * Apply MyTileProvider to the map: draw the grid
      */
     public void applyMyTileProvider() {
+        dataToShowSet = false;
         setDataToShow();
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
+        while(!dataToShowSet) {}
         tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
@@ -174,7 +200,7 @@ public class WifiFragment extends Fragment implements
 
         WifiManager wifiManager = (WifiManager) super.getContext().getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) { // Checks if wifi signal is available
-            if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a Toast message invites the user to activate it
+            if (wifiManager.isWifiEnabled()) { // If Wifi is not enabled on the device, a message invites the user to activate it
 
                 // Creation of an HandlerThread to take a new measurement
                 HandlerThread handlerThread = new HandlerThread("WifiMeasurementThread");
@@ -297,7 +323,19 @@ public class WifiFragment extends Fragment implements
         if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
             dataToShow = myWifiData;
         } else {
-            dataToShow = remoteWifiData;
+            if(mainActivityInterface.isInternetConnected()) {
+                if(remoteWifiData == null) {
+                    getRemoteData();
+                }
+                dataToShow = remoteWifiData;
+            } else {
+                dataToShow = myWifiData;
+                if(MainActivity.getShowAlertConnection()) {
+                    Toast.makeText(getContext(), getString(R.string.connectivity), Toast.LENGTH_SHORT).show();
+                    MainActivity.setShowAlertConnection(false);
+                }
+            }
         }
+        dataToShowSet = true;
     }
 }

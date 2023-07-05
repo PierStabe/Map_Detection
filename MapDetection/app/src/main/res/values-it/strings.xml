@@ -126,4 +126,6 @@
     <string name="cancel_button_text"><small>Chiudi</small></string>
     <string name="ok_button_text"><small>Ok</small></string>
 
+    <string name="connectivity">Nessuna connessione. Visualizzazione dei dati locali</string>
+
 </resources>

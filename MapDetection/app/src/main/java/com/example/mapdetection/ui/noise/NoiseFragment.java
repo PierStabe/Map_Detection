@@ -18,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupWindow;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -87,6 +88,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
     int showIconZoom = 10;
+    boolean dataToShowSet = false;
 
     private Dialog dialog;
 
@@ -130,23 +132,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             }
         });
 
-        // observe remote noiseData
-        noiseViewModel.getRemoteNoiseData().observe(this, new Observer<List<NoiseData>>() {
-            @Override
-            public void onChanged(List<NoiseData> noiseData) {
-                remoteNoiseData = noiseData;
-
-                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("REMOTE")) {
-                    Log.d("REMOTE NOISE DATA", "observed, get " + remoteNoiseData.size() + " data");
-                    textView.setText(String.valueOf(noiseData.size()) + " remote data");
-                    if(tileProvider != null) {
-                        applyMyTileProvider();
-                    }
-                }
-
-            }
-        });
-
         // observe LiveData: audioIconData
         noiseViewModel.getAudioIconData().observe(this, new Observer<List<AudioIcon>>() {
             @Override
@@ -158,6 +143,29 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                     Log.d("AUDIO ICON DATA", audioIcons.size() + " data in db");
                     if(tileProvider != null) {
                         insertIcons();
+                    }
+                }
+
+            }
+        });
+
+        getRemoteData();
+
+        return root;
+    }
+
+    private void getRemoteData() {
+        // observe remote noiseData
+        noiseViewModel.getRemoteNoiseData().observe(this, new Observer<List<NoiseData>>() {
+            @Override
+            public void onChanged(List<NoiseData> noiseData) {
+                remoteNoiseData = noiseData;
+
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("REMOTE")) {
+                    Log.d("REMOTE NOISE DATA", "observed, get " + remoteNoiseData.size() + " data");
+                    //textView.setText(String.valueOf(noiseData.size()) + " remote data");
+                    if(tileProvider != null) {
+                        applyMyTileProvider();
                     }
                 }
 
@@ -181,7 +189,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             }
         });
 
-        return root;
     }
 
 
@@ -203,13 +210,20 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         this.userLocation = location;
     }
 
-    /** Set Handler to Manage the Zoom Level of the map: OnCameraIdleListener
+    /** Set Handler to Manage the Zoom Level and Camera Position of the map: OnCameraIdleListener
+     * - check if the zoom is < than showIconZoom, and show/remove icons from map
+     * - check if the phone is connected and before it was not, so it has to load and display remote data
      */
     public void addZoomHandlerToMap() {
         map.setOnCameraIdleListener(new GoogleMap.OnCameraIdleListener() {
             @Override
             public void onCameraIdle() {
                 Log.d("ZOOM", String.valueOf(map.getCameraPosition().zoom));
+                if(mainActivityInterface.isInternetConnected() && !dataToShow.equals(remoteNoiseData)) {
+                    Log.d("CONNECTED", "set remote data");
+                    applyMyTileProvider();
+                    insertIcons();
+                }
                 if(map.getCameraPosition().zoom > showIconZoom) {
                     insertIcons();
                 }
@@ -240,10 +254,15 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
      * Apply MyTileProvider to the map: draw the grid
      */
     public void applyMyTileProvider() {
+        dataToShowSet = false;
         setDataToShow();
+
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
+
+        while(!dataToShowSet) {}
+
         tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
@@ -255,8 +274,12 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
      * */
     public void insertIcons() {
         if(map.getCameraPosition().zoom > showIconZoom) {
+            dataToShowSet = false;
             removeIcons();
             setDataToShow();
+
+            while(!dataToShowSet) {}
+
             /** check if in a specific area there are more AudioIcon, draw only the last one */
             // Sort data in the dataList, so that the data are in descending order by dateTime val
             Collections.sort(iconsToShow, AudioIcon.comparator);
@@ -469,10 +492,24 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             dataToShow = myNoiseData;
             iconsToShow = myAudioIconData;
         } else {
-            dataToShow = remoteNoiseData;
-            iconsToShow = remoteAudioIconData;
+            if(mainActivityInterface.isInternetConnected()) {
+                if(remoteNoiseData == null) {
+                    getRemoteData();
+                }
+                dataToShow = remoteNoiseData;
+                iconsToShow = remoteAudioIconData;
+            } else {
+                dataToShow = myNoiseData;
+                iconsToShow = myAudioIconData;
+                if(MainActivity.getShowAlertConnection()) {
+                    Toast.makeText(getContext(), getString(R.string.connectivity), Toast.LENGTH_SHORT).show();
+                    MainActivity.setShowAlertConnection(false);
+                }
+            }
         }
+        dataToShowSet = true;
     }
+
 
     public void startAudioClassification() throws IOException {
         Log.d("START AUDIO CLASSIFICATION", "");

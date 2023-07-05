@@ -24,6 +24,7 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.PopupWindow;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -68,6 +69,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     private List<LteData> dataToShow;
     private MeasurementListener measurementListener;
     boolean isXChanged = false;
+    boolean dataToShowSet = false;
 
     private HashMap<Marker, String> markerTextMap = new HashMap<>(); // TODO DELETE
 
@@ -114,6 +116,12 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             }
         });
 
+        getRemoteData();
+
+        return root;
+    }
+
+    private void getRemoteData() {
         // observe remote lteData
         lteViewModel.getRemoteLteData().observe(this, new Observer<List<LteData>>() {
             @Override
@@ -122,7 +130,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
                 if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("REMOTE")) {
                     Log.d("REMOTE LTE DATA", "observed, get " + remoteLteData.size() + " data");
-                    textView.setText(String.valueOf(remoteLteData.size()) + " remote data");
+                    //textView.setText(String.valueOf(remoteLteData.size()) + " remote data");
                     if(tileProvider != null) {
                         applyMyTileProvider();
                     }
@@ -130,8 +138,6 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
             }
         });
-
-        return root;
     }
 
 
@@ -140,8 +146,25 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         this.map = googleMap;
         if (map != null && !isGridDrawn) {
             applyMyTileProvider();
+            addZoomHandlerToMap();
             this.isGridDrawn = true;
         }
+    }
+
+    /** Set Handler to Manage the Camera Position and Zoom Level: OnCameraIdleListener
+     * - check if the phone is connected and before it was not, so it has to load and display remote data
+     */
+    public void addZoomHandlerToMap() {
+        map.setOnCameraIdleListener(new GoogleMap.OnCameraIdleListener() {
+            @Override
+            public void onCameraIdle() {
+                Log.d("ZOOM", String.valueOf(map.getCameraPosition().zoom));
+                if(mainActivityInterface.isInternetConnected() && !dataToShow.equals(remoteLteData)) {
+                    Log.d("CONNECTED", "set remote data");
+                    applyMyTileProvider();
+                }
+            }
+        });
     }
 
 
@@ -153,10 +176,12 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
      * Apply MyTileProvider to the map: draw the grid
      */
     public void applyMyTileProvider() {
+        dataToShowSet = false;
         setDataToShow();
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
+        while(!dataToShowSet) {}
         tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
@@ -326,7 +351,19 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
             dataToShow = myLteData;
         } else {
-            dataToShow = remoteLteData;
+            if(mainActivityInterface.isInternetConnected()) {
+                if(remoteLteData == null) {
+                    getRemoteData();
+                }
+                dataToShow = remoteLteData;
+            } else {
+                dataToShow = myLteData;
+                if(MainActivity.getShowAlertConnection()) {
+                    Toast.makeText(getContext(), getString(R.string.connectivity), Toast.LENGTH_SHORT).show();
+                    MainActivity.setShowAlertConnection(false);
+                }
+            }
         }
+        dataToShowSet = true;
     }
 }
