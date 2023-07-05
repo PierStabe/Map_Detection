@@ -16,6 +16,9 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.AbsoluteSizeSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -1007,7 +1010,7 @@ public class MainActivity extends AppCompatActivity implements
         AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
         builder.setView(popupView);
 
-        builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
+        builder.setNegativeButton(getString(R.string.cancel_button_text), new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 // Close dialog
@@ -1119,7 +1122,8 @@ public class MainActivity extends AppCompatActivity implements
             remoteBtn.setChecked(true);
         }
 
-        builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
+
+        builder.setNegativeButton(getString(R.string.cancel_button_text), new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 // update SharedPreferences

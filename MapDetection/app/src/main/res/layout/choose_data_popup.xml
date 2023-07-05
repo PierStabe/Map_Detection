@@ -17,7 +17,6 @@
             android:layout_height="wrap_content"
             android:text="@string/chooseData"
             android:textAlignment="center"
-            android:textSize="16sp"
             android:textStyle="bold" />
 
 
@@ -35,14 +34,12 @@
                 android:id="@+id/localDataBtn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:buttonTint="#686767"
                 android:text="@string/chooseDataLocal" />
 
             <RadioButton
                 android:id="@+id/remoteDataBtn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:buttonTint="#686767"
                 android:text="@string/chooseDataRemote" />
         </RadioGroup>
 

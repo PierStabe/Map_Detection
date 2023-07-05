@@ -14,6 +14,9 @@ import android.telephony.CellInfo;
 import android.telephony.CellInfoLte;
 import android.telephony.CellSignalStrength;
 import android.telephony.TelephonyManager;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.AbsoluteSizeSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -230,7 +233,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
         EditText message = popupView.findViewById(R.id.editTextTextMultiLine);
 
-        builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
+        builder.setNegativeButton(getString(R.string.cancel_button_text), new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 // Close dialog
@@ -238,7 +241,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             }
         });
 
-        builder.setPositiveButton(R.string.ok_button_text, new DialogInterface.OnClickListener() {
+        builder.setPositiveButton(getString(R.string.ok_button_text), new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 String text2add = message.getText().toString();
