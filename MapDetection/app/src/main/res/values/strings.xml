@@ -110,8 +110,8 @@
     <string name="higherMeasurementNoiseValue">Deafening Noise</string>
     <string name="medHigMeasurementNoiseValue">High Noise</string>
     <string name="mediumMeasurementNoiseValue">Medium Noise</string>
-    <string name="lowMedMeasurementNoiseValue">Low Noise</string>
-    <string name="lowerMeasurementNoiseValue">Soft Noise</string>
+    <string name="lowMedMeasurementNoiseValue">Soft Noise</string>
+    <string name="lowerMeasurementNoiseValue">Low Noise</string>
 
     <string name="chooseData">Data to show on map</string>
     <string name="chooseDataLocal">Your data</string>

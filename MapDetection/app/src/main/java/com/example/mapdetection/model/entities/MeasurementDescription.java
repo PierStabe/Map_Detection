@@ -1,0 +1,92 @@
+package com.example.mapdetection.model.entities;
+
+import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
+import androidx.room.TypeConverters;
+
+import java.util.Date;
+
+/**
+ * MODEL: ENTITY (of the Room Db)
+ * class that represents the Room table: description_measurement_data
+ * table that contains the description of user measurements
+ * **/
+
+@Entity(tableName = "measurement_description_data")
+public class MeasurementDescription {
+
+    @PrimaryKey(autoGenerate = true)
+    private Integer id;
+
+    @NonNull
+    @ColumnInfo(name = "description")
+    private String description;
+
+    @NonNull
+    @ColumnInfo(name = "lat")
+    private Double lat;
+
+    @NonNull
+    @ColumnInfo(name = "lng")
+    private Double lng;
+
+    @NonNull
+    @ColumnInfo(name = "dateTime")
+    @TypeConverters(DateTypeConverter.class)
+    private Date dateTime;
+
+    public MeasurementDescription(@NonNull String description, @NonNull Double lat, @NonNull Double lng, @NonNull Date dateTime) {
+        this.description = description;
+        this.lat = lat;
+        this.lng = lng;
+        this.dateTime = dateTime;
+    }
+    public MeasurementDescription() {}
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    @NonNull
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(@NonNull String description) {
+        this.description = description;
+    }
+
+    @NonNull
+    public Double getLat() {
+        return lat;
+    }
+
+    public void setLat(@NonNull Double lat) {
+        this.lat = lat;
+    }
+
+    @NonNull
+    public Double getLng() {
+        return lng;
+    }
+
+    public void setLng(@NonNull Double lng) {
+        this.lng = lng;
+    }
+
+    @NonNull
+    public Date getDateTime() {
+        return dateTime;
+    }
+
+    public void setDateTime(@NonNull Date dateTime) {
+        this.dateTime = dateTime;
+    }
+
+}
