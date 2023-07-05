@@ -1170,7 +1170,10 @@ public class MainActivity extends AppCompatActivity implements
             for (Fragment fragment : navHostFragment.getChildFragmentManager().getFragments()) {
                 if (fragment instanceof OnMapReadyListener) {
                     if (fragment instanceof WifiFragment) { ((WifiFragment) fragment).applyMyTileProvider(); }
-                    else if (fragment instanceof NoiseFragment) { ((NoiseFragment) fragment).applyMyTileProvider(); }
+                    else if (fragment instanceof NoiseFragment) {
+                        ((NoiseFragment) fragment).applyMyTileProvider();
+                        ((NoiseFragment) fragment).insertIcons();
+                    }
                     else { ((LteFragment) fragment).applyMyTileProvider(); }
                 }
             }
