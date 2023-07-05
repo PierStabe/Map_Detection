@@ -1,29 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:gravity="center" >
+    android:layout_width="150dp"
+    android:layout_height="160dp"
+    android:orientation="vertical"
+    android:gravity="left" >
+
+    <TextView
+        android:id="@+id/fragmentName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Text"
+        android:textAlignment="center"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="10dp" />
 
     <LinearLayout
-        android:layout_width="150dp"
-        android:layout_height="160dp"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/fragmentName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Text"
-            android:textAlignment="center"
-            android:textSize="16sp"
-            android:textStyle="bold|italic" />
-
-
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="10dp" />
-
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_horizontal" >
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -43,8 +44,7 @@
             <TextView
                 android:id="@+id/colorLabel1"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textStyle="italic" />
+                android:layout_height="wrap_content" />
 
         </LinearLayout>
 
@@ -70,8 +70,7 @@
             <TextView
                 android:id="@+id/colorLabel2"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textStyle="italic" />
+                android:layout_height="wrap_content" />
 
         </LinearLayout>
 
@@ -97,8 +96,7 @@
             <TextView
                 android:id="@+id/colorLabel3"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textStyle="italic" />
+                android:layout_height="wrap_content" />
 
         </LinearLayout>
 
@@ -124,8 +122,7 @@
             <TextView
                 android:id="@+id/colorLabel4"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textStyle="italic" />
+                android:layout_height="wrap_content" />
 
         </LinearLayout>
 
@@ -151,8 +148,7 @@
             <TextView
                 android:id="@+id/colorLabel5"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textStyle="italic" />
+                android:layout_height="wrap_content" />
 
         </LinearLayout>
 
