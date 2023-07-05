@@ -172,6 +172,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             applyMyTileProvider();
             insertIcons();
             addZoomHandlerToMap();
+            addMarkerHandlerToMap();
             this.isGridDrawn = true;
         }
 
@@ -200,6 +201,21 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     }
 
+    /** Set Handler to Manage the Info Window of a Marker (Icon) on the Map
+     */
+    public void addMarkerHandlerToMap() {
+        map.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
+            @Override
+            public boolean onMarkerClick(Marker marker) {
+                if(!marker.isInfoWindowShown()) {
+                    marker.showInfoWindow();
+                }
+                // return true, so do not show popup when i click on a marker
+                return true;
+            }
+        });
+    }
+
     /**
      * Apply MyTileProvider to the map: draw the grid
      */
@@ -223,15 +239,19 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             if(audioIcon.getType().equals("Music")) {
                 BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_music);
                 markerOptions.icon(icon);
+                markerOptions.title("Musica");
             } else if(audioIcon.getType().equals("Speech")) {
                 BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_speech);
                 markerOptions.icon(icon);
+                markerOptions.title("Voci");
             } else if(audioIcon.getType().equals("Animal")) {
                 BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_animal);
                 markerOptions.icon(icon);
+                markerOptions.title("Animali");
             } else if(audioIcon.getType().equals("Vehicle")) {
                 BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_vehicle);
                 markerOptions.icon(icon);
+                markerOptions.title("Veicoli");
             }
             Marker marker = map.addMarker(markerOptions);
             markerList.add(marker);
@@ -385,8 +405,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             removeIcons();
         }
 
-        // Remove listener OnCameraIdleListener
+        // Remove listener OnCameraIdleListener and OnMarkerClickListener
         map.setOnCameraIdleListener(null);
+        map.setOnMarkerClickListener(null);
 
         // Close popup if open
         if (dialog != null && dialog.isShowing()) {
