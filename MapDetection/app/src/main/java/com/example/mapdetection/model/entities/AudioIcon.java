@@ -6,6 +6,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 
+import java.util.Comparator;
 import java.util.Date;
 
 /**
@@ -89,4 +90,14 @@ public class AudioIcon {
         this.dateTime = dateTime;
     }
 
+    // Comparator used to sort AudioIcon by DateTime, in descending order
+    public static Comparator<AudioIcon> comparator = new Comparator<AudioIcon>() {
+        @Override
+        public int compare(AudioIcon obj1, AudioIcon obj2) {
+            Date date1 = obj1.getDateTime();
+            Date date2 = obj2.getDateTime();
+
+            return date2.compareTo(date1);
+        }
+    };
 }

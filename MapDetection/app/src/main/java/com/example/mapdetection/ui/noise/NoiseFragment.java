@@ -55,6 +55,7 @@ import org.tensorflow.lite.task.core.BaseOptions;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -110,7 +111,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         markerList = new ArrayList<>();
 
         final TextView textView = binding.textNotifications;
-        //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
 
         // observe LiveData: noiseData
         noiseViewModel.getNoiseData().observe(this, new Observer<List<NoiseData>>() {
@@ -118,11 +118,13 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             public void onChanged(List<NoiseData> noiseData) {
                 myNoiseData = noiseData;
 
-                textView.setText(String.valueOf(noiseData.size()) + " noise data in db");
-
                 // when a new Measurement is done, update the Tile Provider Overlay
-                if(tileProvider != null) {
-                    applyMyTileProvider();
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
+                    Log.d("LOCAL NOISE DATA", "observed, get " + myNoiseData.size() + " data");
+                    textView.setText(String.valueOf(noiseData.size()) + " local data");
+                    if(tileProvider != null) {
+                        applyMyTileProvider();
+                    }
                 }
             }
         });
@@ -133,7 +135,13 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             public void onChanged(List<NoiseData> noiseData) {
                 remoteNoiseData = noiseData;
 
-                Log.d("REMOTE NOISE DATA", "observed, get " + remoteNoiseData.size() + " data");
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("REMOTE")) {
+                    Log.d("REMOTE NOISE DATA", "observed, get " + remoteNoiseData.size() + " data");
+                    textView.setText(String.valueOf(noiseData.size()) + " remote data");
+                    if(tileProvider != null) {
+                        applyMyTileProvider();
+                    }
+                }
 
             }
         });
@@ -144,7 +152,13 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             public void onChanged(List<AudioIcon> audioIcons) {
                 myAudioIconData = audioIcons;
 
-                Log.d("AUDIO ICON DATA", audioIcons.size() + " data in db");
+                // when a new Measurement is done, update icons on Map
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
+                    Log.d("AUDIO ICON DATA", audioIcons.size() + " data in db");
+                    if(tileProvider != null) {
+                        insertIcons();
+                    }
+                }
 
             }
         });
@@ -155,7 +169,13 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             public void onChanged(List<AudioIcon> audioIcons) {
                 remoteAudioIconData = audioIcons;
 
-                Log.d("REMOTE AUDIO ICON DATA", "observed, get " + remoteAudioIconData.size() + " data");
+                // when a new Measurement is done, update icons on Map
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("REMOTE")) {
+                    Log.d("REMOTE AUDIO ICON DATA", "observed, get " + remoteAudioIconData.size() + " data");
+                    if(tileProvider != null) {
+                        insertIcons();
+                    }
+                }
 
             }
         });
@@ -168,7 +188,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
         if (map != null && !isGridDrawn) {
-            setDataToShow();
             applyMyTileProvider();
             insertIcons();
             addZoomHandlerToMap();
@@ -190,7 +209,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
             @Override
             public void onCameraIdle() {
                 Log.d("ZOOM", String.valueOf(map.getCameraPosition().zoom));
-                if(map.getCameraPosition().zoom > 10 && markerList.size()==0) {
+                if(map.getCameraPosition().zoom > 10) {
                     insertIcons();
                 }
                 if(map.getCameraPosition().zoom <= 10) {
@@ -220,6 +239,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
      * Apply MyTileProvider to the map: draw the grid
      */
     public void applyMyTileProvider() {
+        setDataToShow();
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
@@ -233,7 +253,15 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
      * Noise Categories: Speech, Music, Animal, Vehicle
      * */
     public void insertIcons() {
-        for(AudioIcon audioIcon : iconsToShow) {
+        removeIcons();
+        setDataToShow();
+        /** check if in a specific area there are more AudioIcon, draw only the last one */
+        // Sort data in the dataList, so that the data are in descending order by dateTime val
+        Collections.sort(iconsToShow, AudioIcon.comparator);
+
+        List<AudioIcon> newIconsToShow = MyTileProvider.matchIconsWithTiles(iconsToShow, (int) map.getCameraPosition().zoom);
+
+        for(AudioIcon audioIcon : newIconsToShow) {
             LatLng location = new LatLng(audioIcon.getLat(), audioIcon.getLng());
             MarkerOptions markerOptions = new MarkerOptions().position(location);
             if(audioIcon.getType().equals("Music")) {
@@ -423,7 +451,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         if(isXChanged) {
             Log.d("ON RESUME", "recreate grid");
             isXChanged = false;
-            setDataToShow();
             applyMyTileProvider();
             insertIcons();
         }

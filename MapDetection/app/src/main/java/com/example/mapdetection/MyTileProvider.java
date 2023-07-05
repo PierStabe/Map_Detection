@@ -13,11 +13,13 @@ import android.util.Log;
 
 import androidx.work.Data;
 
+import com.example.mapdetection.model.entities.AudioIcon;
 import com.example.mapdetection.model.entities.DbData;
 import com.google.android.gms.maps.model.Tile;
 import com.google.android.gms.maps.model.TileProvider;
 
 import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -139,6 +141,43 @@ public class MyTileProvider implements TileProvider {
             }
         }
 
+    }
+
+    /**
+     * for each AudioIcon, get the Tile correspondent
+     * in tilesList: match every Tile with its AudioIcons,
+     * save for each tile only the last AudioIcon
+     * */
+    public static List<AudioIcon> matchIconsWithTiles(List<AudioIcon> audioIconList, int zoom) {
+
+        Map<TileDataInfo, AudioIcon> audioIconMap = new HashMap<>();
+        List<AudioIcon> iconToShow = new ArrayList<>();
+
+        Log.d("MY TILE PROVIDER", "AUDIO ICON IN LIST: " + audioIconList.size());
+        for(AudioIcon audioIcon : audioIconList) {
+
+            // convert geographic coordinates into meters and get (x,y) of the Tile
+            double convertedLat = inMetersLatCoordinate(audioIcon.getLat());
+            double convertedLng = inMetersLngCoordinate(audioIcon.getLng());
+
+            /** data in dataList are ordered by DateTime,
+             * so in tilesList there is the Tile with dateTime of the last measurement **/
+            TileDataInfo tileFound = getSubTileByCoordinate(convertedLng, convertedLat, zoom, audioIcon.getDateTime());
+
+            if(audioIconMap.containsKey(tileFound)) {
+                // do not add another AudioIcon to this Tile
+                Log.d("AUDIO ICON NOT ADDED", tileFound.toString() + " - AUDIO: " + audioIcon.getType());
+
+            } else {
+                audioIconMap.put(tileFound, audioIcon);
+                Log.d("NEW TILE with AUDIO ICON", tileFound.toString() + " - AUDIO: " + audioIcon.getType());
+            }
+        }
+
+        for(TileDataInfo tile : audioIconMap.keySet()){
+            iconToShow.add(audioIconMap.get(tile));
+        }
+        return iconToShow;
     }
 
 
