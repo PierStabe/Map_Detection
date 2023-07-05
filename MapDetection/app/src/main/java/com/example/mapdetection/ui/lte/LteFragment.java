@@ -98,11 +98,13 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             public void onChanged(List<LteData> lteData) {
                 myLteData = lteData;
 
-                textView.setText(String.valueOf(lteData.size()) + " lte data in db");
-
                 // when a new Measurement is done, update the Tile Provider Overlay
-                if(tileProvider != null) {
-                    applyMyTileProvider();
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
+                    Log.d("LOCAL LTE DATA", "observed, get " + myLteData.size() + " data");
+                    textView.setText(String.valueOf(myLteData.size()) + " local data");
+                    if(tileProvider != null) {
+                        applyMyTileProvider();
+                    }
                 }
 
 
@@ -115,7 +117,13 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             public void onChanged(List<LteData> lteData) {
                 remoteLteData = lteData;
 
-                Log.d("REMOTE LTE DATA", "observed, get " + remoteLteData.size() + " data");
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("REMOTE")) {
+                    Log.d("REMOTE LTE DATA", "observed, get " + remoteLteData.size() + " data");
+                    textView.setText(String.valueOf(remoteLteData.size()) + " remote data");
+                    if(tileProvider != null) {
+                        applyMyTileProvider();
+                    }
+                }
 
             }
         });
