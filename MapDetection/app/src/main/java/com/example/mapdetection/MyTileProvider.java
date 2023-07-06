@@ -13,6 +13,7 @@ import android.util.Log;
 
 import com.example.mapdetection.model.entities.AudioIcon;
 import com.example.mapdetection.model.entities.DbData;
+import com.example.mapdetection.model.entities.MeasurementDescription;
 import com.google.android.gms.maps.model.Tile;
 import com.google.android.gms.maps.model.TileProvider;
 
@@ -175,6 +176,44 @@ public class MyTileProvider implements TileProvider {
 
         for(TileDataInfo tile : audioIconMap.keySet()){
             iconToShow.add(audioIconMap.get(tile));
+        }
+        return iconToShow;
+    }
+
+
+    /**
+     * for each MeasurementDescription, get the Tile correspondent
+     * in tilesList: match every Tile with its MeasurementDescriptions,
+     * save for each tile only the last MeasurementDescription
+     * */
+    public static List<MeasurementDescription> matchDescriptionIconsWithTiles(List<MeasurementDescription> measurementDescriptionList, int zoom) {
+
+        Map<TileDataInfo, MeasurementDescription> measurementDescriptionMap = new HashMap<>();
+        List<MeasurementDescription> iconToShow = new ArrayList<>();
+
+        Log.d("MY TILE PROVIDER", "MEASUREMENT DESCRIPTIONS IN LIST: " + measurementDescriptionList.size());
+        for(MeasurementDescription measurementDescription : measurementDescriptionList) {
+
+            // convert geographic coordinates into meters and get (x,y) of the Tile
+            double convertedLat = inMetersLatCoordinate(measurementDescription.getLat());
+            double convertedLng = inMetersLngCoordinate(measurementDescription.getLng());
+
+            /** data in dataList are ordered by DateTime,
+             * so in tilesList there is the Tile with dateTime of the last measurement **/
+            TileDataInfo tileFound = getSubTileByCoordinate(convertedLng, convertedLat, zoom, measurementDescription.getDateTime());
+
+            if(measurementDescriptionMap.containsKey(tileFound)) {
+                // do not add another AudioIcon to this Tile
+                Log.d("DESCRIPTION ICON NOT ADDED", tileFound.toString() + " - DESCRIPTION: " + measurementDescription.getType());
+
+            } else {
+                measurementDescriptionMap.put(tileFound, measurementDescription);
+                Log.d("NEW TILE with DESCRIPTION ADDED", tileFound.toString() + " - DESCRIPTION: " + measurementDescription.getType());
+            }
+        }
+
+        for(TileDataInfo tile : measurementDescriptionMap.keySet()){
+            iconToShow.add(measurementDescriptionMap.get(tile));
         }
         return iconToShow;
     }
