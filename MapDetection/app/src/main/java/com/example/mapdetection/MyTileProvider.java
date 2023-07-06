@@ -11,8 +11,6 @@ import android.graphics.Rect;
 import android.location.Location;
 import android.util.Log;
 
-import androidx.work.Data;
-
 import com.example.mapdetection.model.entities.AudioIcon;
 import com.example.mapdetection.model.entities.DbData;
 import com.google.android.gms.maps.model.Tile;
@@ -142,6 +140,7 @@ public class MyTileProvider implements TileProvider {
         }
 
     }
+
 
     /**
      * for each AudioIcon, get the Tile correspondent
@@ -301,6 +300,7 @@ public class MyTileProvider implements TileProvider {
 
     }
 
+
     public Date getLastDateOfTileStatic(Location currentLocation, int zoom) {
         // convert geographic coordinates into meters and get (x,y) of the Tile
         double convertedLat = inMetersLatCoordinate(currentLocation.getLatitude());
@@ -319,6 +319,7 @@ public class MyTileProvider implements TileProvider {
         return null;
 
     }
+
 
     /**
      * Transform the y map meter in y coordinate

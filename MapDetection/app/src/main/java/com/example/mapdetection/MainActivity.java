@@ -19,9 +19,6 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.AbsoluteSizeSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -57,8 +54,8 @@ import androidx.work.WorkManager;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
 import com.example.mapdetection.model.entities.AudioIcon;
-import com.example.mapdetection.model.entities.MeasurementDescription;
 import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.MeasurementDescription;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
 import com.example.mapdetection.ui.CircleView;
@@ -88,7 +85,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
-
 
 public class MainActivity extends AppCompatActivity implements
         OnMapReadyListener, OnMapReadyCallback, MeasurementListener,
@@ -303,7 +299,6 @@ public class MainActivity extends AppCompatActivity implements
                                     createNewWorkRequest(Integer.parseInt((sharedPreferences.getString(NOTIFICATIONS_AREA_FREQ_KEY, "12"))), CHECK_AREA_WORKER);
                                 }
                             }
-
                         }
                     } else {
                         Log.d("onActivityResult", "!! RESULT NOT OK !!");
@@ -415,13 +410,10 @@ public class MainActivity extends AppCompatActivity implements
                             // take a new Measurement: call method defined in the fragment loaded
                             actualFragment.getSignalStrength();
                         }
-
                     }
                 }
-
             }
         });
-
 
 
         // Choose Data to Show on Map Btn
@@ -431,9 +423,7 @@ public class MainActivity extends AppCompatActivity implements
                 openChooseDataToShowPopup(v);
             }
         });
-
     }
-
 
 
     /**
@@ -527,7 +517,6 @@ public class MainActivity extends AppCompatActivity implements
                                 } else if(uniqueWorkName.equals(CHECK_AREA_WORKER)) {
                                     Toast.makeText(getApplicationContext(), getString(R.string.worker2Enqueued), Toast.LENGTH_SHORT).show();
                                 }
-
                             }
                         }
                     }
@@ -558,7 +547,6 @@ public class MainActivity extends AppCompatActivity implements
         WorkManager.getInstance(getApplicationContext()).cancelUniqueWork(uniqueWorkName);
 
     }
-
 
 
     public static Date getActualDateTime() {
@@ -791,6 +779,7 @@ public class MainActivity extends AppCompatActivity implements
         }
     }
 
+
     /**
      * Notify Fragments if the User changed the X val in Settings,
      * so the fragments recreate the grid and use the last X val for every area
@@ -812,7 +801,6 @@ public class MainActivity extends AppCompatActivity implements
     }
 
 
-
     private boolean checkLocationPermission() {
         return (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
                 || (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
@@ -824,12 +812,14 @@ public class MainActivity extends AppCompatActivity implements
         return (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
 
+
     /** check if the phone is connected to internet **/
     public boolean isInternetConnected() {
         ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo activeNetworkInfo = connectivityManager.getActiveNetworkInfo();
         return activeNetworkInfo != null && activeNetworkInfo.isConnected();
     }
+
 
     /**
      * This method is invoked when touching the "Location button"
@@ -885,7 +875,6 @@ public class MainActivity extends AppCompatActivity implements
 
         // add n_val min to dateTime of the last measurement
         calendar1.add(Calendar.MINUTE, Integer.parseInt(n_val));
-
 
         if (calendar1.before(calendar2)) {
             return true;
@@ -946,35 +935,51 @@ public class MainActivity extends AppCompatActivity implements
      * The following three methods are for saving the data of a new measurement to the db
      */
     @Override
-    public void onWifiMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
+    public void onWifiMeasurement(double signalStrength, double latitude, double longitude, Date dateTime, String description) {
+        String measurementType = "WIFI";
         wifiViewModel.insertWifiData(new WifiData(signalStrength, latitude, longitude, dateTime));
+        if(!description.equals("")) {
+            // save the measurement description only if user added it
+            wifiViewModel.insertMeasurementDescriptionData(new MeasurementDescription(description, measurementType, latitude, longitude, dateTime));
+        }
         if(sharedPreferences.getBoolean(SHARING_KEY, false) && isInternetConnected()) {
             // save data also in remote db
             Log.d("WIFI DATA", "TO SAVE ALSO IN REMOTE DB");
             wifiViewModel.insertRemoteWifiData(new WifiData(signalStrength, latitude, longitude, dateTime));
+            if(!description.equals("")) {
+                wifiViewModel.insertRemoteMeasurementDescriptionData(new MeasurementDescription(description, measurementType, latitude, longitude, dateTime));
+            }
         }
         Toast.makeText(getApplicationContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
     }
+
     @Override
     public void onLteMeasurement(double signalStrength, double latitude, double longitude, Date dateTime, String description) {
+        String measurementType = "LTE";
         lteViewModel.insertLteData(new LteData(signalStrength, latitude, longitude, dateTime));
         if(!description.equals("")) {
-            // save the AudioIcon only if it was found a category
-            lteViewModel.insertMeasurementDescriptionData(new MeasurementDescription(description, latitude, longitude, dateTime));
+            // save the measurement description only if user added it
+            lteViewModel.insertMeasurementDescriptionData(new MeasurementDescription(description, measurementType, latitude, longitude, dateTime));
         }
         if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
             // save data also in remote db
             Log.d("LTE DATA", "TO SAVE ALSO IN REMOTE DB");
             lteViewModel.insertRemoteLteData(new LteData(signalStrength, latitude, longitude, dateTime));
             if(!description.equals("")) {
-                lteViewModel.insertRemoteMeasurementDescriptionData(new MeasurementDescription(description, latitude, longitude, dateTime));
+                lteViewModel.insertRemoteMeasurementDescriptionData(new MeasurementDescription(description, measurementType, latitude, longitude, dateTime));
             }
         }
         Toast.makeText(getApplicationContext(), getString(R.string.lteMeasurement), Toast.LENGTH_SHORT).show();
     }
+
     @Override
-    public void onNoiseMeasurement(double averageAmplitude, double latitude, double longitude, Date dateTime, String noiseCategory) {
+    public void onNoiseMeasurement(double averageAmplitude, double latitude, double longitude, Date dateTime, String description, String noiseCategory) {
+        String measurementType = "NOISE";
         noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
+        if(!description.equals("")) {
+            // save the measurement description only if user added it
+            noiseViewModel.insertMeasurementDescriptionData(new MeasurementDescription(description, measurementType, latitude, longitude, dateTime));
+        }
         if(!noiseCategory.equals("")) {
             // save the AudioIcon only if it was found a category
             noiseViewModel.insertAudioIconData(new AudioIcon(noiseCategory, latitude, longitude, dateTime));
@@ -983,13 +988,15 @@ public class MainActivity extends AppCompatActivity implements
             // save data also in remote db
             Log.d("NOISE DATA", "TO SAVE ALSO IN REMOTE DB");
             noiseViewModel.insertRemoteNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
+            if(!description.equals("")) {
+                noiseViewModel.insertRemoteMeasurementDescriptionData(new MeasurementDescription(description, measurementType, latitude, longitude, dateTime));
+            }
             if(!noiseCategory.equals("")) {
                 noiseViewModel.insertRemoteAudioIconData(new AudioIcon(noiseCategory, latitude, longitude, dateTime));
             }
         }
         Toast.makeText(getApplicationContext(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
     }
-
 
 
     public void setDataToShowOnMapPreference() {
@@ -999,6 +1006,7 @@ public class MainActivity extends AppCompatActivity implements
             editor.apply();
         }
     }
+
 
     /**
      * Allows to create Color Legend Popup
@@ -1089,8 +1097,8 @@ public class MainActivity extends AppCompatActivity implements
         }
 
         alertDialog.show();
-
     }
+
 
     /**
      * Create Popup to choose what Data to show on Map, choose between:
@@ -1123,7 +1131,6 @@ public class MainActivity extends AppCompatActivity implements
             localBtn.setChecked(false);
             remoteBtn.setChecked(true);
         }
-
 
         builder.setNegativeButton(getString(R.string.cancel_button_text), new DialogInterface.OnClickListener() {
             @Override
@@ -1163,12 +1170,16 @@ public class MainActivity extends AppCompatActivity implements
         alertDialog.show();
     }
 
+
     public static boolean getShowAlertConnection() {
         return showAlertConnection;
     }
+
+
     public static void setShowAlertConnection(boolean val) {
         showAlertConnection = val;
     }
+
 
     /**
      * If the user change the Preference about Data to Show on Map (Local data / Remote data),

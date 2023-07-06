@@ -1,11 +1,8 @@
 package com.example.mapdetection.ui.settings;
 
 import android.Manifest;
-import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,14 +13,11 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.example.mapdetection.MainActivity;
-import com.example.mapdetection.MyForegroundService;
 import com.example.mapdetection.R;
 
 public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
@@ -203,6 +197,5 @@ public class BackgroundMeasurementsFragment extends PreferenceFragmentCompat {
 
         }
     }
-
 
 }

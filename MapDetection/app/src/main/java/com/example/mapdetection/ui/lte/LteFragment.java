@@ -9,20 +9,15 @@ import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.os.Looper;
 import android.telephony.CellInfo;
 import android.telephony.CellInfoLte;
 import android.telephony.CellSignalStrength;
 import android.telephony.TelephonyManager;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.AbsoluteSizeSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.PopupWindow;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,11 +35,8 @@ import com.example.mapdetection.OnMessageEnteredListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
-import com.example.mapdetection.model.entities.AudioIcon;
-import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.MeasurementDescription;
-import com.example.mapdetection.model.entities.WifiData;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.BitmapDescriptor;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
@@ -54,11 +46,12 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
+import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 
-public class LteFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
+public class LteFragment extends Fragment implements
+        TakeSignalStrength, OnMapReadyListener {
 
     private FragmentLteBinding binding;
     private LteViewModel lteViewModel;
@@ -75,8 +68,11 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     private List<MeasurementDescription> remoteMeasurementDescriptionData;
     private List<LteData> dataToShow;
     private List<MeasurementDescription> descriptionMarkerToShow;
+    private List<Marker> markerDescriptionList;
     private MeasurementListener measurementListener;
+
     boolean isXChanged = false;
+    int showIconZoom = 10;
     boolean dataToShowSet = false;
 
     private Dialog dialog;
@@ -92,13 +88,15 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     }
 
 
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState)
-    {
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup container, Bundle savedInstanceState) {
         // get the reference to the ViewModel
         lteViewModel = new ViewModelProvider(this).get(LteViewModel.class);
 
         binding = FragmentLteBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
+
+        markerDescriptionList = new ArrayList<>();
 
         final TextView textView = binding.textDashboard;
         //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
@@ -120,11 +118,31 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             }
         });
 
+        // observe LiveData: measurementDescriptionData
+        lteViewModel.getMeasurementDescriptionData().observe(this, new Observer<List<MeasurementDescription>>() {
+            @Override
+            public void onChanged(List<MeasurementDescription> measurementDescriptions) {
+                myMeasurementDescriptionData = measurementDescriptions;
+
+                // when a new Measurement is done, update icons on Map
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
+                    Log.d("MEASUREMENT DESCRIPTION DATA", myMeasurementDescriptionData.size() + " data in db");
+                    if(tileProvider != null) {
+                        insertDescriptionMarkers();
+                    }
+                }
+            }
+        });
+
         getRemoteData();
 
         return root;
     }
 
+
+    /**
+     * Get data from remote Firebase Db
+     */
     private void getRemoteData() {
         // observe remote lteData
         lteViewModel.getRemoteLteData().observe(this, new Observer<List<LteData>>() {
@@ -139,18 +157,6 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                         applyMyTileProvider();
                     }
                 }
-
-            }
-        });
-
-        // observe LiveData: measurementDescriptionData
-        lteViewModel.getMeasurementDescriptionData().observe(this, new Observer<List<MeasurementDescription>>() {
-            @Override
-            public void onChanged(List<MeasurementDescription> measurementDescriptions) {
-                myMeasurementDescriptionData = measurementDescriptions;
-
-                Log.d("MEASUREMENT DESCRIPTION DATA", myMeasurementDescriptionData.size() + " data in db");
-
             }
         });
 
@@ -160,11 +166,15 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             public void onChanged(List<MeasurementDescription> measurementDescriptions) {
                 remoteMeasurementDescriptionData = measurementDescriptions;
 
-                Log.d("REMOTE MEASUREMENT DESCRIPTION DATA", "observed, get " + remoteMeasurementDescriptionData.size() + " data");
-
+                // when a new Measurement is done, update icons on Map
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("REMOTE")) {
+                    Log.d("REMOTE MEASUREMENT DESCRIPTION DATA", "observed, get " + remoteMeasurementDescriptionData.size() + " data");
+                    if(tileProvider != null) {
+                        insertDescriptionMarkers();
+                    }
+                }
             }
         });
-
     }
 
 
@@ -172,15 +182,17 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     public void onMapReady(GoogleMap googleMap) {
         this.map = googleMap;
         if (map != null && !isGridDrawn) {
-            setDataToShow();
             applyMyTileProvider();
             insertDescriptionMarkers();
             addZoomHandlerToMap();
+            addMarkerHandlerToMap();
             this.isGridDrawn = true;
         }
     }
 
-    /** Set Handler to Manage the Camera Position and Zoom Level: OnCameraIdleListener
+
+    /**
+     * Set Handler to Manage the Camera Position and Zoom Level: OnCameraIdleListener
      * - check if the phone is connected and before it was not, so it has to load and display remote data
      */
     public void addZoomHandlerToMap() {
@@ -191,6 +203,13 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                 if(mainActivityInterface.isInternetConnected() && !dataToShow.equals(remoteLteData)) {
                     Log.d("CONNECTED", "set remote data");
                     applyMyTileProvider();
+                    insertDescriptionMarkers();
+                }
+                if(map.getCameraPosition().zoom > showIconZoom) {
+                    insertDescriptionMarkers();
+                }
+                if(map.getCameraPosition().zoom <= showIconZoom) {
+                    removeDescriptionMarkers();
                 }
             }
         });
@@ -199,6 +218,23 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
     public void setUserLocation(Location location) {
         this.userLocation = location;
+    }
+
+
+    /**
+     * Set Handler to Manage the Info Window of a Marker (Icon) on the Map
+     */
+    public void addMarkerHandlerToMap() {
+        map.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
+            @Override
+            public boolean onMarkerClick(Marker marker) {
+                if(!marker.isInfoWindowShown()) {
+                    marker.showInfoWindow();
+                }
+                // return true, so do not show popup when i click on a marker
+                return true;
+            }
+        });
     }
 
 
@@ -222,14 +258,36 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
      * Insert Marker Icons on Map, to show the description users measurement
      */
     public void insertDescriptionMarkers() {
-        for(MeasurementDescription measurementDescription : descriptionMarkerToShow) {
-            LatLng location = new LatLng(measurementDescription.getLat(), measurementDescription.getLng());
-            MarkerOptions markerOptions = new MarkerOptions().position(location);
+        if(map.getCameraPosition().zoom > showIconZoom) {
+            dataToShowSet = false;
+            removeDescriptionMarkers();
+            setDataToShow();
 
-            BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.marker_description);
-            markerOptions.icon(icon);
-            map.addMarker(markerOptions);
+            while (!dataToShowSet) {}
+
+            for (MeasurementDescription measurementDescription : descriptionMarkerToShow) {
+                // Check if the measurement description instance is a wifi measurement
+                if (measurementDescription.getType().equals("LTE")) {
+                    LatLng location = new LatLng(measurementDescription.getLat(), measurementDescription.getLng());
+                    MarkerOptions markerOptions = new MarkerOptions().position(location);
+
+                    BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_description);
+                    markerOptions.icon(icon);
+                    String markerTitle = "Lte " + getResources().getString(R.string.markerDescriptionTitle);
+                    markerOptions.title(markerTitle);
+                    Marker marker = map.addMarker(markerOptions);
+                    markerDescriptionList.add(marker);
+                }
+            }
         }
+    }
+
+
+    public void removeDescriptionMarkers() {
+        for(Marker marker : markerDescriptionList) {
+            marker.remove();
+        }
+        markerDescriptionList = new ArrayList<>();
     }
 
 
@@ -280,7 +338,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                             showAlertDialog(new OnMessageEnteredListener() {
                                 @Override
                                 public void onMessageEntered(String message) {
-                                    // SAVE THE NEW MEASUREMENT IN DB
+                                    // SAVE THE NEW MEASUREMENT IN DB (from a method in the main activity. We can't save data in db from a different thread but only in the UiThread)
                                     if (measurementListener != null) {
                                         measurementListener.onLteMeasurement((double) signalStrength.getDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date, message);
                                     }
@@ -356,7 +414,12 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     public void onDestroyView() {
         if(tileOverlay != null) {
             tileOverlay.remove();
+            removeDescriptionMarkers();
         }
+
+        // Remove listener OnCameraIdleListener and OnMarkerClickListener
+        map.setOnCameraIdleListener(null);
+        map.setOnMarkerClickListener(null);
 
         // Close popup if open
         if (dialog != null && dialog.isShowing()) {
@@ -369,19 +432,21 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
     @Override
     public void onResume() {
+        // check if the X num of measurements to show in each area is changed
         if(isXChanged) {
             Log.d("ON RESUME", "recreate grid");
             isXChanged = false;
-            setDataToShow();
             applyMyTileProvider();
             insertDescriptionMarkers();
         }
         super.onResume();
     }
 
+
     public void isXChanged(boolean b) {
         this.isXChanged = b;
     }
+
 
     public void setDataToShow() {
         if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
@@ -396,6 +461,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                 descriptionMarkerToShow = remoteMeasurementDescriptionData;
             } else {
                 dataToShow = myLteData;
+                descriptionMarkerToShow = myMeasurementDescriptionData;
                 if(MainActivity.getShowAlertConnection()) {
                     Toast.makeText(getContext(), getString(R.string.connectivity), Toast.LENGTH_SHORT).show();
                     MainActivity.setShowAlertConnection(false);

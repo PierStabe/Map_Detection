@@ -27,7 +27,6 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-
 /**
  * MODEL: Room DATABASE
  * ref to the Room Database
@@ -46,7 +45,6 @@ public abstract class MyRoomDb extends RoomDatabase {
 
     private static volatile MyRoomDb INSTANCE;
 
-
     private static final int nTHREADS = 4;
     /*
     Threadpool: fixed number of threads available for the app, every time a thread is used it becomes unavailable
@@ -54,7 +52,6 @@ public abstract class MyRoomDb extends RoomDatabase {
      There are threads available to perform operations on the db, I have max 4 threads running at the same time
      */
     static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(nTHREADS);
-
 
     // callback executed when db is created the first time
     private static Callback myRoomDbCallback = new Callback() {
@@ -72,7 +69,6 @@ public abstract class MyRoomDb extends RoomDatabase {
                 MyNoiseDao noiseDao = INSTANCE.myNoiseDao();
                 MyAudioIconDao audioIconDao = INSTANCE.myAudioIconDao();
                 MyMeasurementDescriptionDao measurementDescriptionDao = INSTANCE.myMeasurementDescriptionDao();
-
 
                 SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
                 SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());

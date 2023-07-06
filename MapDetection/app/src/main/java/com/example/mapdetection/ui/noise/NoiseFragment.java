@@ -3,9 +3,7 @@ package com.example.mapdetection.ui.noise;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.Intent;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
+import android.content.DialogInterface;
 import android.location.Location;
 import android.media.MediaRecorder;
 import android.os.Bundle;
@@ -16,7 +14,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.PopupWindow;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -31,14 +29,13 @@ import com.example.mapdetection.MeasurementListener;
 import com.example.mapdetection.MyAudioClassifier;
 import com.example.mapdetection.MyTileProvider;
 import com.example.mapdetection.OnMapReadyListener;
+import com.example.mapdetection.OnMessageEnteredListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentNoiseBinding;
 import com.example.mapdetection.model.entities.AudioIcon;
-import com.example.mapdetection.model.entities.DbData;
-import com.example.mapdetection.model.entities.LteData;
+import com.example.mapdetection.model.entities.MeasurementDescription;
 import com.example.mapdetection.model.entities.NoiseData;
-import com.example.mapdetection.model.entities.WifiData;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.BitmapDescriptor;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
@@ -48,7 +45,6 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
-import org.checkerframework.checker.units.qual.C;
 import org.tensorflow.lite.support.label.Category;
 import org.tensorflow.lite.task.audio.classifier.AudioClassifier;
 import org.tensorflow.lite.task.audio.classifier.Classifications;
@@ -62,7 +58,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMapReadyListener {
+public class NoiseFragment extends Fragment implements
+        TakeSignalStrength, OnMapReadyListener {
 
     private FragmentNoiseBinding binding;
     private NoiseViewModel noiseViewModel;
@@ -82,10 +79,15 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     private List<NoiseData> remoteNoiseData;
     private List<AudioIcon> myAudioIconData;
     private List<AudioIcon> remoteAudioIconData;
+    private List<MeasurementDescription> myMeasurementDescriptionData;
+    private List<MeasurementDescription> remoteMeasurementDescriptionData;
     private List<NoiseData> dataToShow;
     private List<AudioIcon> iconsToShow;
     private List<Marker> markerList;
+    private List<MeasurementDescription> descriptionMarkerToShow;
+    private List<Marker> markerDescriptionList;
     private MeasurementListener measurementListener;
+
     boolean isXChanged = false;
     int showIconZoom = 10;
     boolean dataToShowSet = false;
@@ -111,7 +113,8 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         binding = FragmentNoiseBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        markerList = new ArrayList<>();
+        markerList = new ArrayList<>(); // Noise Markers
+        markerDescriptionList = new ArrayList<>(); // Description Markers
 
         final TextView textView = binding.textNotifications;
 
@@ -145,7 +148,22 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                         insertIcons();
                     }
                 }
+            }
+        });
 
+        // observe LiveData: measurementDescriptionData
+        noiseViewModel.getMeasurementDescriptionData().observe(this, new Observer<List<MeasurementDescription>>() {
+            @Override
+            public void onChanged(List<MeasurementDescription> measurementDescriptions) {
+                myMeasurementDescriptionData = measurementDescriptions;
+
+                // when a new Measurement is done, update icons on Map
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
+                    Log.d("MEASUREMENT DESCRIPTION DATA", myMeasurementDescriptionData.size() + " data in db");
+                    if(tileProvider != null) {
+                        insertDescriptionMarkers();
+                    }
+                }
             }
         });
 
@@ -154,6 +172,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         return root;
     }
 
+
+    /**
+     * Get data from remote Firebase Db
+     */
     private void getRemoteData() {
         // observe remote noiseData
         noiseViewModel.getRemoteNoiseData().observe(this, new Observer<List<NoiseData>>() {
@@ -168,7 +190,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                         applyMyTileProvider();
                     }
                 }
-
             }
         });
 
@@ -185,10 +206,24 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                         insertIcons();
                     }
                 }
-
             }
         });
 
+        // observe remote measurementDescriptionData
+        noiseViewModel.getRemoteMeasurementDescriptionData().observe(this, new Observer<List<MeasurementDescription>>() {
+            @Override
+            public void onChanged(List<MeasurementDescription> measurementDescriptions) {
+                remoteMeasurementDescriptionData = measurementDescriptions;
+
+                // when a new Measurement is done, update icons on Map
+                if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("REMOTE")) {
+                    Log.d("REMOTE MEASUREMENT DESCRIPTION DATA", "observed, get " + remoteMeasurementDescriptionData.size() + " data");
+                    if(tileProvider != null) {
+                        insertDescriptionMarkers();
+                    }
+                }
+            }
+        });
     }
 
 
@@ -198,6 +233,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         if (map != null && !isGridDrawn) {
             applyMyTileProvider();
             insertIcons();
+            insertDescriptionMarkers();
             addZoomHandlerToMap();
             addMarkerHandlerToMap();
             this.isGridDrawn = true;
@@ -206,11 +242,8 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     }
 
 
-    public void setUserLocation(Location location) {
-        this.userLocation = location;
-    }
-
-    /** Set Handler to Manage the Zoom Level and Camera Position of the map: OnCameraIdleListener
+    /**
+     * Set Handler to Manage the Zoom Level and Camera Position of the map: OnCameraIdleListener
      * - check if the zoom is < than showIconZoom, and show/remove icons from map
      * - check if the phone is connected and before it was not, so it has to load and display remote data
      */
@@ -223,19 +256,30 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                     Log.d("CONNECTED", "set remote data");
                     applyMyTileProvider();
                     insertIcons();
+                    insertDescriptionMarkers();
                 }
                 if(map.getCameraPosition().zoom > showIconZoom) {
                     insertIcons();
+                    insertDescriptionMarkers();
                 }
                 if(map.getCameraPosition().zoom <= showIconZoom) {
                     removeIcons();
+                    removeDescriptionMarkers();
+
                 }
             }
         });
 
     }
 
-    /** Set Handler to Manage the Info Window of a Marker (Icon) on the Map
+
+    public void setUserLocation(Location location) {
+        this.userLocation = location;
+    }
+
+
+    /**
+     * Set Handler to Manage the Info Window of a Marker (Icon) on the Map
      */
     public void addMarkerHandlerToMap() {
         map.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
@@ -250,23 +294,22 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         });
     }
 
+
     /**
      * Apply MyTileProvider to the map: draw the grid
      */
     public void applyMyTileProvider() {
         dataToShowSet = false;
         setDataToShow();
-
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
-
         while(!dataToShowSet) {}
-
         tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
     }
+
 
     /**
      * Insert Marker Icons on Map, to show Noise Classification
@@ -292,19 +335,23 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                 if (audioIcon.getType().equals("Music")) {
                     BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_music);
                     markerOptions.icon(icon);
-                    markerOptions.title("Musica");
+                    String markerTitle = getResources().getString(R.string.musicMarker);
+                    markerOptions.title(markerTitle);
                 } else if (audioIcon.getType().equals("Speech")) {
                     BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_speech);
                     markerOptions.icon(icon);
-                    markerOptions.title("Voci");
+                    String markerTitle = getResources().getString(R.string.speechMarker);
+                    markerOptions.title(markerTitle);
                 } else if (audioIcon.getType().equals("Animal")) {
                     BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_animal);
                     markerOptions.icon(icon);
-                    markerOptions.title("Animali");
+                    String markerTitle = getResources().getString(R.string.animalMarker);
+                    markerOptions.title(markerTitle);
                 } else if (audioIcon.getType().equals("Vehicle")) {
                     BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_vehicle);
                     markerOptions.icon(icon);
-                    markerOptions.title("Veicoli");
+                    String markerTitle = getResources().getString(R.string.vehicleMarker);
+                    markerOptions.title(markerTitle);
                 }
                 Marker marker = map.addMarker(markerOptions);
                 markerList.add(marker);
@@ -312,12 +359,51 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         }
     }
 
+
     public void removeIcons() {
         for(Marker marker : markerList) {
             marker.remove();
         }
         markerList = new ArrayList<>();
     }
+
+
+    /**
+     * Insert Marker Icons on Map, to show the description users measurement
+     */
+    public void insertDescriptionMarkers() {
+        if(map.getCameraPosition().zoom > showIconZoom) {
+            dataToShowSet = false;
+            removeDescriptionMarkers();
+            setDataToShow();
+
+            while (!dataToShowSet) {}
+
+            for (MeasurementDescription measurementDescription : descriptionMarkerToShow) {
+                // Check if the measurement description instance is a wifi measurement
+                if (measurementDescription.getType().equals("NOISE")) {
+                    LatLng location = new LatLng(measurementDescription.getLat(), measurementDescription.getLng());
+                    MarkerOptions markerOptions = new MarkerOptions().position(location);
+
+                    BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_description);
+                    markerOptions.icon(icon);
+                    String markerTitle = "Noise " + getResources().getString(R.string.markerDescriptionTitle);
+                    markerOptions.title(markerTitle);
+                    Marker marker = map.addMarker(markerOptions);
+                    markerDescriptionList.add(marker);
+                }
+            }
+        }
+    }
+
+
+    public void removeDescriptionMarkers() {
+        for(Marker marker : markerDescriptionList) {
+            marker.remove();
+        }
+        markerDescriptionList = new ArrayList<>();
+    }
+
 
     /**
      * Set the Listener to notify UiThread when new measurement data are taken
@@ -338,7 +424,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         Log.d("ACTUAL LOCATION", String.valueOf(actualLocation));
         Date date = MainActivity.getActualDateTime();
         Log.d("ACTUAL DATETIME", String.valueOf(date));
-
 
         if (mediaRecorder == null) {
 
@@ -375,7 +460,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                         e.printStackTrace();
                     }
 
-
                     // Every half a second execute a noise registration to get noise average in the duration of the registration
                     CountDownTimer timer = new CountDownTimer(timeLeftInMillisecond, 500) {
                         @Override
@@ -409,10 +493,16 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                             String category = checkCategoryClassifications(classificationsList);
                             Log.d("CATEGORY FOUND", category);
 
-                            // SAVE THE NEW MEASUREMENT IN DB (from a method in the main activity. We can't save data in db from a different thread but only in the UiThread)
-                            if (measurementListener != null) {
-                                measurementListener.onNoiseMeasurement(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date, category);
-                            }
+                            // Show popup to add a description to the measurement
+                            showAlertDialog(new OnMessageEnteredListener() {
+                                @Override
+                                public void onMessageEntered(String message) {
+                                    // SAVE THE NEW MEASUREMENT IN DB (from a method in the main activity. We can't save data in db from a different thread but only in the UiThread)
+                                    if (measurementListener != null) {
+                                        measurementListener.onNoiseMeasurement(averageAmplitude, actualLocation.getLatitude(), actualLocation.getLongitude(), date, message, category);
+                                    }
+                                }
+                            });
 
                             // Reset values for a new future registration
                             mediaRecorder.stop();
@@ -430,6 +520,45 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
             Log.d("NOISE FRAGMENT", "SOTTO AL THREAD");
         }
+    }
+
+
+    /**
+     * Show the popup to insert text after a new registration
+     */
+    private void showAlertDialog(OnMessageEnteredListener listener) {
+
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View popupView = inflater.inflate(R.layout.add_text_popup, null);
+        popupView.setPadding(80, 50, 80, 0);
+
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(getContext());
+        builder.setView(popupView);
+
+        EditText message = popupView.findViewById(R.id.editTextTextMultiLine);
+        String text2add = "";
+
+        builder.setNegativeButton(getString(R.string.cancel_button_text), new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                listener.onMessageEntered(""); // Pass null when no message is entered
+                // Close dialog
+                dialog.dismiss();
+            }
+        });
+
+        builder.setPositiveButton(getString(R.string.ok_button_text), new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                String text2add = message.getText().toString();
+                listener.onMessageEntered(text2add);
+                // Close dialog
+                dialog.dismiss();
+            }
+        });
+
+        android.app.AlertDialog alertDialog = builder.create();
+        alertDialog.show();
     }
 
 
@@ -457,6 +586,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         if(tileOverlay != null) {
             tileOverlay.remove();
             removeIcons();
+            removeDescriptionMarkers();
         }
 
         // Remove listener OnCameraIdleListener and OnMarkerClickListener
@@ -472,25 +602,31 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         binding = null;
     }
 
+
     @Override
     public void onResume() {
+        // check if the X num of measurements to show in each area is changed
         if(isXChanged) {
             Log.d("ON RESUME", "recreate grid");
             isXChanged = false;
             applyMyTileProvider();
             insertIcons();
+            insertDescriptionMarkers();
         }
         super.onResume();
     }
+
 
     public void isXChanged(boolean b) {
         this.isXChanged = b;
     }
 
+
     public void setDataToShow() {
         if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
             dataToShow = myNoiseData;
             iconsToShow = myAudioIconData;
+            descriptionMarkerToShow = myMeasurementDescriptionData;
         } else {
             if(mainActivityInterface.isInternetConnected()) {
                 if(remoteNoiseData == null) {
@@ -498,6 +634,7 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                 }
                 dataToShow = remoteNoiseData;
                 iconsToShow = remoteAudioIconData;
+                descriptionMarkerToShow = remoteMeasurementDescriptionData;
             } else {
                 dataToShow = myNoiseData;
                 iconsToShow = myAudioIconData;
@@ -516,7 +653,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
         BaseOptions.Builder baseOptionsBuilder = BaseOptions.builder().setNumThreads(2);
 
-
         AudioClassifier.AudioClassifierOptions options = AudioClassifier.AudioClassifierOptions.builder()
                 .setScoreThreshold(0.3f)
                 .setMaxResults(2)
@@ -531,8 +667,8 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         } catch (IllegalStateException e) {
             Log.e("AudioClassification", "TFLite failed to load with error: " + e);
         }
-
     }
+
 
     public String checkCategoryClassifications(List<Classifications> classificationsList) {
         Map<String, Integer> categories = new HashMap<>();

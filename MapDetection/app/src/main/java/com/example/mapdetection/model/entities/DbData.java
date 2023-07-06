@@ -1,6 +1,5 @@
 package com.example.mapdetection.model.entities;
 
-
 import java.util.Comparator;
 import java.util.Date;
 

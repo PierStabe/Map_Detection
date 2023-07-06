@@ -10,14 +10,11 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.Observer;
 import androidx.preference.PreferenceManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
@@ -27,7 +24,6 @@ import com.example.mapdetection.model.entities.DbData;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
-import com.example.mapdetection.ui.wifi.WifiFragment;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.tasks.OnFailureListener;
@@ -134,9 +130,11 @@ public class CheckAreaMeasurementsWorker extends Worker {
         return Result.success();
     }
 
+
     private boolean checkBackgroundLocationPermission() {
         return (ActivityCompat.checkSelfPermission(super.getApplicationContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
+
 
     @SuppressLint("MissingPermission")
     public void getCurrentLocation() {
@@ -180,6 +178,7 @@ public class CheckAreaMeasurementsWorker extends Worker {
         currentDate = date;
     }
 
+
     public void sendNotificationInForeground(String notificationTitle, String notificationText) {
         // send the notification with a Intent
 
@@ -210,6 +209,7 @@ public class CheckAreaMeasurementsWorker extends Worker {
         notificationManager.notify(0, mBuilder.build());
     }
 
+
     private boolean checkMeasurements(List<? extends DbData> dataList, String signalName) {
         MyTileProvider myTileProvider = new MyTileProvider(getApplicationContext(), dataList);
         myTileProvider.splitDataInRange(14);
@@ -231,7 +231,6 @@ public class CheckAreaMeasurementsWorker extends Worker {
 
             // add n_val min to dateTime of the last measurement
             calendar1.add(Calendar.HOUR, 24);
-
 
             if (calendar1.before(calendar2)) {
                 // yes, send notification

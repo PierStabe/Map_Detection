@@ -128,4 +128,11 @@
 
     <string name="connectivity">Nessuna connessione. Visualizzazione dei dati locali</string>
 
+    <string name="markerDescriptionTitle">Descrizione della misurazione</string>
+
+    <string name="musicMarker">Musica</string>
+    <string name="speechMarker">Voci</string>
+    <string name="animalMarker">Animali</string>
+    <string name="vehicleMarker">Veicoli</string>
+
 </resources>

@@ -48,12 +48,14 @@ public class MyAudioClassifier {
                 TimeUnit.MILLISECONDS);
     }
 
+
     private static Runnable classifyRunnable = new Runnable() {
         @Override
         public void run() {
             classifyAudio();
         }
     };
+
 
     private static void classifyAudio() {
         tensorAudio.load(recorder);
@@ -63,10 +65,12 @@ public class MyAudioClassifier {
         classificationsList.add(output.get(0));
     }
 
+
     public static void stopAudioClassification() {
         recorder.stop();
         executor.shutdownNow();
     }
+
 
     public static List<Classifications> getClassificationsList() {
         return classificationsList;
