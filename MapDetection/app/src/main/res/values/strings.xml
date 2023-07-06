@@ -122,7 +122,7 @@
     <string name="addTextMap">Add a description to measurement?</string>
     <string name="cancelBtn">Cancel</string>
     <string name="okBtn">Add</string>
-    <string name="editText">At the time of the measurement there was a concert</string>
+    <string name="editText">At the time of signal measurement I was in a tunnel under a mountain</string>
 
     <string name="cancel_button_text"><small>Cancel</small></string>
     <string name="ok_button_text"><small>Ok</small></string>
@@ -135,5 +135,7 @@
     <string name="speechMarker">Speech</string>
     <string name="animalMarker">Animal</string>
     <string name="vehicleMarker">Vehicle</string>
+
+    <string name="noDescriptionMarker">No description…</string>
 
 </resources>

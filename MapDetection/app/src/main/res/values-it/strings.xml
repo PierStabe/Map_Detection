@@ -121,7 +121,7 @@
     <string name="addTextMap">Aggiungere una descrizione alla misurazione?</string>
     <string name="cancelBtn">Chiudi</string>
     <string name="okBtn">Aggiungi</string>
-    <string name="editText">Al momento della misurazione vi era un concerto</string>
+    <string name="editText">Al momento della misurazione del segnale ero in una galleria sotto un monte</string>
 
     <string name="cancel_button_text"><small>Chiudi</small></string>
     <string name="ok_button_text"><small>Ok</small></string>
@@ -134,5 +134,7 @@
     <string name="speechMarker">Voci</string>
     <string name="animalMarker">Animali</string>
     <string name="vehicleMarker">Veicoli</string>
+
+    <string name="noDescriptionMarker">Descrizione assente…</string>
 
 </resources>

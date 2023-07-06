@@ -233,12 +233,40 @@ public class WifiFragment extends Fragment implements
             @Override
             public boolean onMarkerClick(Marker marker) {
                 if(!marker.isInfoWindowShown()) {
+                    showMarkerMeasurementDescription(marker);
                     marker.showInfoWindow();
                 }
                 // return true, so do not show popup when i click on a marker
                 return true;
             }
         });
+    }
+
+
+    /**
+     * Show the popup to show the measurement description
+     */
+    private void showMarkerMeasurementDescription(Marker marker) {
+
+        LatLng markerPosition = marker.getPosition();
+        double latitude = markerPosition.latitude;
+        double longitude = markerPosition.longitude;
+        String message = "";
+
+        // Get the measurement description associated to this marker
+        for (MeasurementDescription measurementDescription : descriptionMarkerToShow) {
+            if (measurementDescription.getType().equals("WIFI")) {
+                if (measurementDescription.getLng() == longitude && measurementDescription.getLat() == latitude) {
+                    message = measurementDescription.getDescription();
+                }
+            }
+        }
+
+        // If there's not a description associated to this marker, get the default description
+        if (message.equals(""))
+            message = getString(R.string.noDescriptionMarker);
+
+        marker.setSnippet(message);
     }
 
 
@@ -269,25 +297,30 @@ public class WifiFragment extends Fragment implements
 
             while (!dataToShowSet) {}
 
+            List<MeasurementDescription> lteMarkers = new ArrayList<>();
+            for (MeasurementDescription md : descriptionMarkerToShow) {
+                if (md.getType().equals("WIFI")) {
+                    lteMarkers.add(md);
+                }
+            }
+
             /** check if in a specific area there are more MeasurementDescriptions, draw only the last one */
             // Sort data in the dataList, so that the data are in descending order by dateTime val
-            Collections.sort(descriptionMarkerToShow, MeasurementDescription.comparator);
+            Collections.sort(lteMarkers, MeasurementDescription.comparator);
 
-            List<MeasurementDescription> newDescriptionMarkerToShow = MyTileProvider.matchDescriptionIconsWithTiles(descriptionMarkerToShow, (int) map.getCameraPosition().zoom);
+            List<MeasurementDescription> newDescriptionMarkerToShow = MyTileProvider.matchDescriptionIconsWithTiles(lteMarkers, (int) map.getCameraPosition().zoom);
 
             for (MeasurementDescription measurementDescription : newDescriptionMarkerToShow) {
                 // Check if the measurement description instance is a wifi measurement
-                if (measurementDescription.getType().equals("WIFI")) {
-                    LatLng location = new LatLng(measurementDescription.getLat(), measurementDescription.getLng());
-                    MarkerOptions markerOptions = new MarkerOptions().position(location);
+                LatLng location = new LatLng(measurementDescription.getLat(), measurementDescription.getLng());
+                MarkerOptions markerOptions = new MarkerOptions().position(location);
 
-                    BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_description);
-                    markerOptions.icon(icon);
-                    String markerTitle = "WiFi " + getResources().getString(R.string.markerDescriptionTitle);
-                    markerOptions.title(markerTitle);
-                    Marker marker = map.addMarker(markerOptions);
-                    markerDescriptionList.add(marker);
-                }
+                BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_description);
+                markerOptions.icon(icon);
+                String markerTitle = "WiFi " + getResources().getString(R.string.markerDescriptionTitle);
+                markerOptions.title(markerTitle);
+                Marker marker = map.addMarker(markerOptions);
+                markerDescriptionList.add(marker);
             }
         }
     }
@@ -466,9 +499,11 @@ public class WifiFragment extends Fragment implements
             removeDescriptionMarkers();
         }
 
-        // Remove listener OnCameraIdleListener and OnMarkerClickListener
-        map.setOnCameraIdleListener(null);
-        map.setOnMarkerClickListener(null);
+        if (map != null) {
+            // Remove listener OnCameraIdleListener and OnMarkerClickListener
+            map.setOnCameraIdleListener(null);
+            map.setOnMarkerClickListener(null);
+        }
 
         // Close popup if open
         if (dialog != null && dialog.isShowing()) {
