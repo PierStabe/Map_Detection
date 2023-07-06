@@ -198,11 +198,7 @@ public class MyTileProvider implements TileProvider {
 
 
         // draw the Tile
-        /*if(zoom > 11) {
-            coordTile = drawTileGrid(x, y, zoom, 4, Color.TRANSPARENT);
-        } else {
-            coordTile = drawTileGrid(x, y, zoom, 2, Color.TRANSPARENT);
-        }*/
+
         coordTile = drawTileGrid(x, y, zoom);
 
 
@@ -361,7 +357,7 @@ public class MyTileProvider implements TileProvider {
     public static TileDataInfo getSubTileByCoordinate(double pointX, double pointY, int zoomLevel, Date date) {
         double tileDim = MAP_SIZE / Math.pow(2d, zoomLevel);
         tileDim = tileDim / gridSize;
-        Log.d("TILE DIM", String.valueOf(tileDim));
+        Log.d("TILE DIM", String.valueOf(tileDim) + " metri");
 
         int tileX = (int) ((pointX - TILES_ORIGIN[0]) / tileDim);
         int tileY = (int) ((TILES_ORIGIN[1] - pointY) / tileDim);
