@@ -32,6 +32,7 @@ import com.example.mapdetection.MainActivityInterface;
 import com.example.mapdetection.MeasurementListener;
 import com.example.mapdetection.MyTileProvider;
 import com.example.mapdetection.OnMapReadyListener;
+import com.example.mapdetection.OnMessageEnteredListener;
 import com.example.mapdetection.R;
 import com.example.mapdetection.TakeSignalStrength;
 import com.example.mapdetection.databinding.FragmentLteBinding;
@@ -129,7 +130,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             public void onChanged(List<MeasurementDescription> measurementDescriptions) {
                 myMeasurementDescriptionData = measurementDescriptions;
 
-                Log.d("MEASUREMENT DESCRIPTION DATA", measurementDescriptions.size() + " data in db");
+                Log.d("MEASUREMENT DESCRIPTION DATA", myMeasurementDescriptionData.size() + " data in db");
 
             }
         });
@@ -188,8 +189,8 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             LatLng location = new LatLng(measurementDescription.getLat(), measurementDescription.getLng());
             MarkerOptions markerOptions = new MarkerOptions().position(location);
 
-            BitmapDescriptor descriptionIcon = BitmapDescriptorFactory.fromResource(R.drawable.measurement_description);
-            markerOptions.icon(descriptionIcon);
+            BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.marker_description);
+            markerOptions.icon(icon);
             map.addMarker(markerOptions);
         }
     }
@@ -239,12 +240,15 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
                             Log.d("LTE dBm", String.valueOf(signalStrength.getDbm())); // decibel-milli watt (dBm)
 
                             // Show popup to add a description to the measurement
-                            String description = showAlertDialog();
-
-                            // SAVE THE NEW MEASUREMENT IN DB (from a method in the main activity. We can't save data in db from a different thread but only in the UiThread)
-                            if (measurementListener != null) {
-                                measurementListener.onLteMeasurement((double) signalStrength.getDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date, description);
-                            }
+                            showAlertDialog(new OnMessageEnteredListener() {
+                                @Override
+                                public void onMessageEntered(String message) {
+                                    // SAVE THE NEW MEASUREMENT IN DB
+                                    if (measurementListener != null) {
+                                        measurementListener.onLteMeasurement((double) signalStrength.getDbm(), actualLocation.getLatitude(), actualLocation.getLongitude(), date, message);
+                                    }
+                                }
+                            });
                         }
                     }
                 }
@@ -256,7 +260,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
     /**
      * Show the popup to insert text after a new registration
      */
-    private String showAlertDialog() {
+    private void showAlertDialog(OnMessageEnteredListener listener) {
 
         LayoutInflater inflater = LayoutInflater.from(getContext());
         View popupView = inflater.inflate(R.layout.add_text_popup, null);
@@ -271,6 +275,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
         builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
+                listener.onMessageEntered(""); // Pass null when no message is entered
                 // Close dialog
                 dialog.dismiss();
             }
@@ -280,6 +285,7 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 String text2add = message.getText().toString();
+                listener.onMessageEntered(text2add);
                 // Close dialog
                 dialog.dismiss();
             }
@@ -287,7 +293,6 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
 
         AlertDialog alertDialog = builder.create();
         alertDialog.show();
-        return text2add;
     }
 
 
