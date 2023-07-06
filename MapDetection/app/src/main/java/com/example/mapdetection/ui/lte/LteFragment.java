@@ -273,7 +273,6 @@ public class LteFragment extends Fragment implements
 
             List<MeasurementDescription> newDescriptionMarkerToShow = MyTileProvider.matchDescriptionIconsWithTiles(descriptionMarkerToShow, (int) map.getCameraPosition().zoom);
 
-
             for (MeasurementDescription measurementDescription : newDescriptionMarkerToShow) {
                 // Check if the measurement description instance is a wifi measurement
                 if (measurementDescription.getType().equals("LTE")) {

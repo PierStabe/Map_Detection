@@ -46,6 +46,7 @@ import com.google.android.gms.maps.model.TileOverlay;
 import com.google.android.gms.maps.model.TileOverlayOptions;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -268,7 +269,13 @@ public class WifiFragment extends Fragment implements
 
             while (!dataToShowSet) {}
 
-            for (MeasurementDescription measurementDescription : descriptionMarkerToShow) {
+            /** check if in a specific area there are more MeasurementDescriptions, draw only the last one */
+            // Sort data in the dataList, so that the data are in descending order by dateTime val
+            Collections.sort(descriptionMarkerToShow, MeasurementDescription.comparator);
+
+            List<MeasurementDescription> newDescriptionMarkerToShow = MyTileProvider.matchDescriptionIconsWithTiles(descriptionMarkerToShow, (int) map.getCameraPosition().zoom);
+
+            for (MeasurementDescription measurementDescription : newDescriptionMarkerToShow) {
                 // Check if the measurement description instance is a wifi measurement
                 if (measurementDescription.getType().equals("WIFI")) {
                     LatLng location = new LatLng(measurementDescription.getLat(), measurementDescription.getLng());
