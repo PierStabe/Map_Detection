@@ -157,9 +157,11 @@ public class WifiFragment extends Fragment implements
         });
     }
 
+
     public void setUserLocation(Location location) {
         this.userLocation = location;
     }
+
 
     /**
      * Apply MyTileProvider to the map: draw the grid
@@ -289,16 +291,6 @@ public class WifiFragment extends Fragment implements
         return null;
     }
 
-    @Override
-    public void onResume() {
-        // check if the X num of measurements to show in each area is changed
-        if(isXChanged) {
-            Log.d("ON RESUME", "recreate grid");
-            isXChanged = false;
-            applyMyTileProvider();
-        }
-        super.onResume();
-    }
 
     @Override
     public void onDestroyView() {
@@ -313,6 +305,18 @@ public class WifiFragment extends Fragment implements
 
         super.onDestroyView();
         binding = null;
+    }
+
+
+    @Override
+    public void onResume() {
+        // check if the X num of measurements to show in each area is changed
+        if(isXChanged) {
+            Log.d("ON RESUME", "recreate grid");
+            isXChanged = false;
+            applyMyTileProvider();
+        }
+        super.onResume();
     }
 
     public void isXChanged(boolean b) {

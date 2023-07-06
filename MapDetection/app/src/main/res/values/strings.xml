@@ -129,4 +129,11 @@
 
     <string name="connectivity">No connection. Visualization of local data</string>
 
+    <string name="markerDescriptionTitle">Measurement Description</string>
+
+    <string name="musicMarker">Music</string>
+    <string name="speechMarker">Speech</string>
+    <string name="animalMarker">Animal</string>
+    <string name="vehicleMarker">Vehicle</string>
+
 </resources>

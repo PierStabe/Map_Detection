@@ -145,7 +145,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                         insertIcons();
                     }
                 }
-
             }
         });
 
@@ -168,7 +167,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                         applyMyTileProvider();
                     }
                 }
-
             }
         });
 
@@ -185,10 +183,8 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                         insertIcons();
                     }
                 }
-
             }
         });
-
     }
 
 
@@ -205,10 +201,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     }
 
-
-    public void setUserLocation(Location location) {
-        this.userLocation = location;
-    }
 
     /** Set Handler to Manage the Zoom Level and Camera Position of the map: OnCameraIdleListener
      * - check if the zoom is < than showIconZoom, and show/remove icons from map
@@ -235,7 +227,14 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
     }
 
-    /** Set Handler to Manage the Info Window of a Marker (Icon) on the Map
+
+    public void setUserLocation(Location location) {
+        this.userLocation = location;
+    }
+
+
+    /**
+     * Set Handler to Manage the Info Window of a Marker (Icon) on the Map
      */
     public void addMarkerHandlerToMap() {
         map.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
@@ -256,13 +255,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
     public void applyMyTileProvider() {
         dataToShowSet = false;
         setDataToShow();
-
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
-
         while(!dataToShowSet) {}
-
         tileProvider = new MyTileProvider(this.getContext(), dataToShow, getSignalName(), mainActivityInterface);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
@@ -292,19 +288,23 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                 if (audioIcon.getType().equals("Music")) {
                     BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_music);
                     markerOptions.icon(icon);
-                    markerOptions.title("Musica");
+                    String markerTitle = getResources().getString(R.string.musicMarker);
+                    markerOptions.title(markerTitle);
                 } else if (audioIcon.getType().equals("Speech")) {
                     BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_speech);
                     markerOptions.icon(icon);
-                    markerOptions.title("Voci");
+                    String markerTitle = getResources().getString(R.string.speechMarker);
+                    markerOptions.title(markerTitle);
                 } else if (audioIcon.getType().equals("Animal")) {
                     BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_animal);
                     markerOptions.icon(icon);
-                    markerOptions.title("Animali");
+                    String markerTitle = getResources().getString(R.string.animalMarker);
+                    markerOptions.title(markerTitle);
                 } else if (audioIcon.getType().equals("Vehicle")) {
                     BitmapDescriptor icon = BitmapDescriptorFactory.fromResource(R.drawable.ic_vehicle);
                     markerOptions.icon(icon);
-                    markerOptions.title("Veicoli");
+                    String markerTitle = getResources().getString(R.string.vehicleMarker);
+                    markerOptions.title(markerTitle);
                 }
                 Marker marker = map.addMarker(markerOptions);
                 markerList.add(marker);
