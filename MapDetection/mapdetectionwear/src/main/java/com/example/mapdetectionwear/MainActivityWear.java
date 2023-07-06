@@ -13,9 +13,12 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.MutableLiveData;
 import androidx.wear.ambient.AmbientModeSupport;
 import androidx.wear.widget.SwipeDismissFrameLayout;
 
+import com.example.mapdetectionwear.model.MyDbProvider;
+import com.example.mapdetectionwear.model.WifiData;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
@@ -27,6 +30,15 @@ import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.gms.maps.model.TileOverlay;
+import com.google.android.gms.maps.model.TileOverlayOptions;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.ValueEventListener;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivityWear extends AppCompatActivity implements OnMapReadyCallback,
         AmbientModeSupport.AmbientCallbackProvider {
@@ -38,8 +50,15 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
     private LocationRequest locationRequest;
     private static Location actualLocation;
     private boolean firstLocationUpdate = false;
-
+    private boolean isGridDrawn = false;
+    private MyTileProvider tileProvider; // My Tile Provider
+    private TileOverlay tileOverlay; // Tile Overlay on the Map
     private static final int FINE_LOCATION_PERMISSION_CODE = 2; // Identify the request of LOCATION
+
+
+    private MyDbProvider myDbProvider;
+    private MutableLiveData<List<WifiData>> remoteWifiData = new MutableLiveData<>();
+    private List<WifiData> remoteWifiDataToShow;
 
 
     @Override
@@ -47,6 +66,31 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_main_wear);
+
+        /*FirebaseApp.initializeApp(this);
+
+        myDbProvider = new MyDbProvider(this.getApplication());
+        // observe Firebase Data
+        myDbProvider.getRemoteWifiData().addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                Log.d("WIFI DATA", "Observe Firebase Data");
+                List<WifiData> data = new ArrayList<>();
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    WifiData item = snapshot.getValue(WifiData.class);
+                    data.add(item);
+                }
+                Log.d("WIFI DATA", data.size() + "");
+                remoteWifiData.setValue(data);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                Log.e("WIFI VIEW MODEL", "ERROR " + databaseError);
+            }
+        });
+        */
+
 
         // Enable ambient support, so the map remains visible in simplified, low-color display
         // when the user is no longer actively using the app but the app is still visible on the
@@ -97,6 +141,10 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
             map.setMyLocationEnabled(true);
         }
 
+        if (map != null && !isGridDrawn) {
+            applyMyTileProvider();
+            this.isGridDrawn = true;
+        }
 
         //map.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(actualLocation.getLatitude(), actualLocation.getLongitude()), 7));
 
@@ -145,6 +193,19 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
         fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper()); // Location Updates in interval of 1 second
     }
 
+
+    /**
+     * Apply MyTileProvider to the map: draw the grid
+     */
+    public void applyMyTileProvider() {
+        if(tileOverlay != null) {
+            tileOverlay.remove();
+        }
+        List<WifiData> dataToShow = new ArrayList<>();
+        tileProvider = new MyTileProvider(this, dataToShow);
+        TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
+        tileOverlay = map.addTileOverlay(tileOverlayOptions);
+    }
 
 
     @Override
