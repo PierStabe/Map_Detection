@@ -8,7 +8,6 @@ import androidx.room.TypeConverters;
 
 import java.util.Date;
 
-
 /**
  * MODEL: ENTITY (of the Room Db)
  * class that represents the Room table: wifi_data

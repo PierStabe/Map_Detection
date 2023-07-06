@@ -48,7 +48,7 @@ public class MyDbProvider {
     private DatabaseReference remoteAudioIconData;
     private DatabaseReference remoteMeasurementDescriptionData;
 
-    public MyDbProvider (Application app) {
+    public MyDbProvider(Application app) {
         MyRoomDb myRoomDb = MyRoomDb.getDatabase(app);
         myWifiDao = myRoomDb.myWifiDao();
         myLteDao = myRoomDb.myLteDao();
@@ -76,15 +76,18 @@ public class MyDbProvider {
     public LiveData<List<WifiData>> getWifiData() {
         return wifiData;
     }
+
     public List<WifiData> getWifiDataStatic() {
         return myWifiDao.getWifiDataStatic();
     }
+
     public void insertWifiData(WifiData newWifiData) {
         // do it in a separate thread
         MyRoomDb.databaseWriteExecutor.execute(() -> {
             myWifiDao.insertWifiData(newWifiData);
         });
     }
+
     public void insertRemoteWifiData(WifiData newWifiData) {
         // save data in Firebase db
         // do it in a separate thread
@@ -102,9 +105,11 @@ public class MyDbProvider {
     public LiveData<List<LteData>> getLteData() {
         return lteData;
     }
+
     public List<LteData> getLteDataStatic() {
         return myLteDao.getLteDataStatic();
     }
+
     public void insertLteData(LteData newLteData) {
         // do it in a separate thread
         MyRoomDb.databaseWriteExecutor.execute(() -> {
@@ -129,15 +134,18 @@ public class MyDbProvider {
     public LiveData<List<NoiseData>> getNoiseData() {
         return noiseData;
     }
+
     public List<NoiseData> getNoiseDataStatic() {
         return myNoiseDao.getNoiseDataStatic();
     }
+
     public void insertNoiseData(NoiseData newNoiseData) {
         // do it in a separate thread
         MyRoomDb.databaseWriteExecutor.execute(() -> {
             myNoiseDao.insertNoiseData(newNoiseData);
         });
     }
+
     public void insertRemoteNoiseData(NoiseData newNoiseData) {
         // save data in Firebase db
         // do it in a separate thread
@@ -155,15 +163,18 @@ public class MyDbProvider {
     public LiveData<List<AudioIcon>> getAudioIconData() {
         return audioIconData;
     }
+
     public List<AudioIcon> getAudioIconDataStatic() {
         return myAudioIconDao.getAudioIconDataStatic();
     }
+
     public void insertAudioIconData(AudioIcon newAudioIconData) {
         // do it in a separate thread
         MyRoomDb.databaseWriteExecutor.execute(() -> {
             myAudioIconDao.insertAudioIconData(newAudioIconData);
         });
     }
+
     public void insertRemoteAudioIconData(AudioIcon newAudioIconData) {
         // save data in Firebase db
         // do it in a separate thread
@@ -178,16 +189,21 @@ public class MyDbProvider {
     }
 
 
-    public LiveData<List<MeasurementDescription>> getMeasurementDescriptionData() { return measurementDescriptionData; }
+    public LiveData<List<MeasurementDescription>> getMeasurementDescriptionData() {
+        return measurementDescriptionData;
+    }
+
     public List<MeasurementDescription> getMeasurementDescriptionDataStatic() {
         return myMeasurementDescriptionDao.getMeasurementDescriptionDataStatic();
     }
+
     public void insertMeasurementDescriptionData(MeasurementDescription newMeasurementDescription) {
         // do it in a separate thread
         MyRoomDb.databaseWriteExecutor.execute(() -> {
             myMeasurementDescriptionDao.insertMeasurementDescriptionData(newMeasurementDescription);
         });
     }
+
     public void insertRemoteDescriptionMeasurementData(MeasurementDescription newMeasurementDescription) {
         // save data in Firebase db
         // do it in a separate thread
@@ -197,7 +213,8 @@ public class MyDbProvider {
         });
     }
 
-    public DatabaseReference getRemoteDescriptionMeasurementData() { return remoteMeasurementDescriptionData; }
-
+    public DatabaseReference getRemoteDescriptionMeasurementData() {
+        return remoteMeasurementDescriptionData;
+    }
 
 }

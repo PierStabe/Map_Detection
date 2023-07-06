@@ -9,7 +9,6 @@ import com.example.mapdetection.model.entities.LteData;
 
 import java.util.List;
 
-
 /**
  * MODEL: DAO of the lte_data Entity (of the Room Db)
  * interface that define how to interact with the db
@@ -23,7 +22,6 @@ public interface MyLteDao {
 
     @Query("DELETE FROM lte_data")
     void deleteAllLteData();
-
 
     @Query("SELECT * FROM lte_data GROUP BY lat, lng")
     LiveData<List<LteData>> getLteData(); // observable query (call it only one time)

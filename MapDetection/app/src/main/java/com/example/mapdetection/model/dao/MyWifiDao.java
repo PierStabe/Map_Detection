@@ -9,7 +9,6 @@ import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.List;
 
-
 /**
  * MODEL: DAO of the wifi_data Entity (of the Room Db)
  * interface that define how to interact with the db
@@ -23,7 +22,6 @@ public interface MyWifiDao {
 
     @Query("DELETE FROM wifi_data")
     void deleteAllWifiData();
-
 
     @Query("SELECT * FROM wifi_data GROUP BY lat, lng")
     LiveData<List<WifiData>> getWifiData(); // observable query (call it only one time)

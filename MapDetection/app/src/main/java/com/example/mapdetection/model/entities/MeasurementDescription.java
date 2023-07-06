@@ -25,6 +25,10 @@ public class MeasurementDescription {
     private String description;
 
     @NonNull
+    @ColumnInfo(name = "type")
+    private String type;
+
+    @NonNull
     @ColumnInfo(name = "lat")
     private Double lat;
 
@@ -37,8 +41,9 @@ public class MeasurementDescription {
     @TypeConverters(DateTypeConverter.class)
     private Date dateTime;
 
-    public MeasurementDescription(@NonNull String description, @NonNull Double lat, @NonNull Double lng, @NonNull Date dateTime) {
+    public MeasurementDescription(@NonNull String description, @NonNull String type, @NonNull Double lat, @NonNull Double lng, @NonNull Date dateTime) {
         this.description = description;
+        this.type = type;
         this.lat = lat;
         this.lng = lng;
         this.dateTime = dateTime;
@@ -60,6 +65,15 @@ public class MeasurementDescription {
 
     public void setDescription(@NonNull String description) {
         this.description = description;
+    }
+
+    @NonNull
+    public String getType() {
+        return type;
+    }
+
+    public void setType(@NonNull String type) {
+        this.type = type;
     }
 
     @NonNull

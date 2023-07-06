@@ -4,11 +4,9 @@ import static android.app.Activity.RESULT_OK;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -59,7 +57,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         N_INTERVAL_KEY = MainActivity.getN_INTERVAL_KEY();
         BACKGROUND_MEASUREMENTS_KEY = MainActivity.getBACKGROUND_MEASUREMENTS_KEY();
 
-
         // set the Intent Result (if Preferences Does Not Change)
         SettingsFragment.super.getActivity().setResult(RESULT_OK, SettingsFragment.super.getActivity().getIntent());
 
@@ -67,7 +64,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         isMyLocationEnabled = checkLocationPermission();
         switchPreference = findPreference(LOCATION_KEY);
         switchPreference.setChecked(isMyLocationEnabled);
-
 
         // associate Listener to Language Preference
         getPreferenceManager().findPreference(LANGUAGE_KEY).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
@@ -201,7 +197,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 return true;
             }
         });
-
     }
 
 

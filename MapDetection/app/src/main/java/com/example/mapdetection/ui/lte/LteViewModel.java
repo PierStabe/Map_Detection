@@ -74,22 +74,28 @@ public class LteViewModel extends AndroidViewModel {
     public LiveData<List<LteData>> getLteData() {
         return lteData;
     }
+
     public LiveData<List<MeasurementDescription>> getMeasurementDescriptionData() { return measurementDescriptionData; }
+
     public LiveData<List<LteData>> getRemoteLteData() {
         return remoteLteData;
     }
+
     public LiveData<List<MeasurementDescription>> getRemoteMeasurementDescriptionData() { return remoteMeasurementDescription; }
 
 
     public void insertLteData(LteData newLteData) {
         myDbProvider.insertLteData(newLteData);
     }
+
     public void insertMeasurementDescriptionData(MeasurementDescription newMeasurementDescriptionData) {
         myDbProvider.insertMeasurementDescriptionData(newMeasurementDescriptionData);
     }
+
     public void insertRemoteLteData(LteData newLteData) {
         myDbProvider.insertRemoteLteData(newLteData);
     }
+
     public void insertRemoteMeasurementDescriptionData(MeasurementDescription newMeasurementDescriptionData) {
         myDbProvider.insertRemoteDescriptionMeasurementData(newMeasurementDescriptionData);
     }

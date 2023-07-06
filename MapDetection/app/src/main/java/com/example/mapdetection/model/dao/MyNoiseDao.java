@@ -6,10 +6,8 @@ import androidx.room.Insert;
 import androidx.room.Query;
 
 import com.example.mapdetection.model.entities.NoiseData;
-import com.example.mapdetection.model.entities.WifiData;
 
 import java.util.List;
-
 
 /**
  * MODEL: DAO of the noise_data Entity (of the Room Db)
@@ -24,7 +22,6 @@ public interface MyNoiseDao {
 
     @Query("DELETE FROM noise_data")
     void deleteAllNoiseData();
-
 
     @Query("SELECT * FROM noise_data GROUP BY lat, lng")
     LiveData<List<NoiseData>> getNoiseData(); // observable query (call it only one time)

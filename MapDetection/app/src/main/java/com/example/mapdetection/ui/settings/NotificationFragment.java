@@ -4,19 +4,14 @@ import android.Manifest;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.Configuration;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
@@ -102,8 +97,6 @@ public class NotificationFragment extends PreferenceFragmentCompat {
                 return true;
             }
         });
-
-
     }
 
 
@@ -111,9 +104,11 @@ public class NotificationFragment extends PreferenceFragmentCompat {
         return (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
 
+
     private boolean checkNotificationsPermission() {
         return (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED);
     }
+
 
     private void openSystemSettingsForLocationAndNotification() {
         Intent settingsIntent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
@@ -122,6 +117,7 @@ public class NotificationFragment extends PreferenceFragmentCompat {
         startActivityForResult(settingsIntent, MainActivity.getRECORD_AUDIO_PERMISSION_CODE());
         Toast.makeText(super.getContext(), getString(R.string.locationAndNotificationPermissionToast), Toast.LENGTH_SHORT).show();
     }
+
 
     /**
      * This method allows to request the permission to Send Notifications
@@ -152,6 +148,5 @@ public class NotificationFragment extends PreferenceFragmentCompat {
             ActivityCompat.requestPermissions(super.getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, MainActivity.getPOST_NOTIFICATIONS_PERMISSION_CODE());
         }
     }
-
 
 }

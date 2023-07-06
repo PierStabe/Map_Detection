@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.mapdetection.model.MyDbProvider;
+import com.example.mapdetection.model.entities.MeasurementDescription;
 import com.example.mapdetection.model.entities.WifiData;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -22,12 +23,15 @@ public class WifiViewModel extends AndroidViewModel {
     private MyDbProvider myDbProvider;
     private final LiveData<List<WifiData>> wifiData;
     private MutableLiveData<List<WifiData>> remoteWifiData = new MutableLiveData<>();
+    private final LiveData<List<MeasurementDescription>> measurementDescriptionData;
+    private MutableLiveData<List<MeasurementDescription>> remoteMeasurementDescription = new MutableLiveData<>();
 
 
     public WifiViewModel(Application application) {
         super(application);
         myDbProvider = new MyDbProvider(application);
         wifiData = myDbProvider.getWifiData();
+        measurementDescriptionData = myDbProvider.getMeasurementDescriptionData();
 
         /** observe Firebase Data **/
         myDbProvider.getRemoteWifiData().addValueEventListener(new ValueEventListener() {
@@ -48,22 +52,52 @@ public class WifiViewModel extends AndroidViewModel {
                 Log.e("WIFI VIEW MODEL", "ERROR " + databaseError);
             }
         });
+
+        myDbProvider.getRemoteDescriptionMeasurementData().addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                List<MeasurementDescription> data = new ArrayList<>();
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    MeasurementDescription item = snapshot.getValue(MeasurementDescription.class);
+                    data.add(item);
+                }
+                remoteMeasurementDescription.setValue(data);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                Log.e("NOISE VIEW MODEL", "ERROR " + databaseError);
+            }
+        });
     }
 
     public LiveData<List<WifiData>> getWifiData() {
         return wifiData;
     }
 
+    public LiveData<List<MeasurementDescription>> getMeasurementDescriptionData() { return measurementDescriptionData; }
+
     public LiveData<List<WifiData>> getRemoteWifiData() {
         return remoteWifiData;
     }
+
+    public LiveData<List<MeasurementDescription>> getRemoteMeasurementDescriptionData() { return remoteMeasurementDescription; }
+
 
     public void insertWifiData(WifiData newWifiData) {
         myDbProvider.insertWifiData(newWifiData);
     }
 
+    public void insertMeasurementDescriptionData(MeasurementDescription newMeasurementDescriptionData) {
+        myDbProvider.insertMeasurementDescriptionData(newMeasurementDescriptionData);
+    }
+
     public void insertRemoteWifiData(WifiData newWifiData) {
         myDbProvider.insertRemoteWifiData(newWifiData);
+    }
+
+    public void insertRemoteMeasurementDescriptionData(MeasurementDescription newMeasurementDescriptionData) {
+        myDbProvider.insertRemoteDescriptionMeasurementData(newMeasurementDescriptionData);
     }
 
 }
