@@ -199,11 +199,7 @@ public class MyTileProvider implements TileProvider {
 
 
         // draw the Tile
-        /*if(zoom > 11) {
-            coordTile = drawTileGrid(x, y, zoom, 4, Color.TRANSPARENT);
-        } else {
-            coordTile = drawTileGrid(x, y, zoom, 2, Color.TRANSPARENT);
-        }*/
+        
         coordTile = drawTileGrid(x, y, zoom);
 
 
