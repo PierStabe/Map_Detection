@@ -212,7 +212,7 @@ public class MyTileProvider implements TileProvider {
             }
         }
 
-        for(TileDataInfo tile : measurementDescriptionMap.keySet()){
+        for(TileDataInfo tile : measurementDescriptionMap.keySet()) {
             iconToShow.add(measurementDescriptionMap.get(tile));
         }
         return iconToShow;
