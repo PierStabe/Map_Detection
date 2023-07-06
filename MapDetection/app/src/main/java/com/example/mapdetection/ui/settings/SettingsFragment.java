@@ -281,7 +281,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         boolean isDarkTheme = currentNightMode == Configuration.UI_MODE_NIGHT_YES;
 
         // set the icons
-        int iconResIdChart = isDarkTheme ? R.drawable.ic_area_chart_white : R.drawable.ic_area_chart;
+        int iconResIdChart = isDarkTheme ? R.drawable.ic_measurement_num_white : R.drawable.ic_measurement_num;
         ListPreference measurementsNumPreference = findPreference("measurementsNum");
         measurementsNumPreference.setIcon(iconResIdChart);
 
