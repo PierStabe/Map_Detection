@@ -165,7 +165,6 @@ public class LteFragment extends Fragment implements TakeSignalStrength, OnMapRe
             }
         });
 
-        return root;
     }
 
 
