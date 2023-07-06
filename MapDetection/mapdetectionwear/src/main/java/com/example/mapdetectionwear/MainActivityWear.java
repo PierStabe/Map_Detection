@@ -1,26 +1,26 @@
 package com.example.mapdetectionwear;
 
-import android.app.Activity;
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.content.DialogInterface;
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.os.Bundle;
-import android.support.wearable.view.WatchViewStub;
+import android.os.Looper;
 import android.util.Log;
-import android.view.View;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.widget.Button;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.wear.ambient.AmbientModeSupport;
 import androidx.wear.widget.SwipeDismissFrameLayout;
-import androidx.wear.widget.WearableLinearLayoutManager;
-import androidx.wear.widget.WearableRecyclerView;
 
-import com.example.mapdetectionwear.databinding.ActivityMainWearBinding;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
@@ -28,31 +28,37 @@ import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class MainActivityWear extends AppCompatActivity implements OnMapReadyCallback,
         AmbientModeSupport.AmbientCallbackProvider {
 
-    private ActivityMainWearBinding binding;
+    private GoogleMap map;
+    private SupportMapFragment mapFragment;
+    private static FusedLocationProviderClient fusedLocationClient;
+    private LocationCallback locationCallback;
+    private LocationRequest locationRequest;
+    private static Location actualLocation;
+    private boolean firstLocationUpdate = false;
+
+    private static final int FINE_LOCATION_PERMISSION_CODE = 2; // Identify the request of LOCATION
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        binding = ActivityMainWearBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
-
+        setContentView(R.layout.activity_main_wear);
 
         // Enable ambient support, so the map remains visible in simplified, low-color display
         // when the user is no longer actively using the app but the app is still visible on the
         // watch face.
+        // [START maps_wear_os_ambient_mode_support]
         AmbientModeSupport.AmbientController controller = AmbientModeSupport.attach(this);
+        // [END maps_wear_os_ambient_mode_support]
         Log.d(MainActivityWear.class.getSimpleName(), "Is ambient enabled: " + controller.isAmbient());
 
         // Retrieve the containers for the root of the layout and the map. Margins will need to be
         // set on them to account for the system window insets.
-        /*final SwipeDismissFrameLayout mapFrameLayout = (SwipeDismissFrameLayout) findViewById(
+        final SwipeDismissFrameLayout mapFrameLayout = (SwipeDismissFrameLayout) findViewById(
                 R.id.map_container);
         mapFrameLayout.addCallback(new SwipeDismissFrameLayout.Callback() {
             @Override
@@ -60,28 +66,115 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
                 onBackPressed();
             }
         });
-        */
 
         // Obtain the MapFragment and set the async listener to be notified when the map is ready.
-        SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
+        mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.map);
         mapFragment.getMapAsync(this);
 
     }
 
 
-    @Override
-    public AmbientModeSupport.AmbientCallback getAmbientCallback() {
-        return null;
-    }
+    //private static final LatLng BOLOGNA = new LatLng(44.29, 11.20);
 
     @Override
     public void onMapReady(@NonNull GoogleMap googleMap) {
-        Log.d("MAP", "Map is ready");
+
+        // Move the camera to show the marker.
+        //googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(BOLOGNA, 7));
+        map = googleMap;
+        map.setMaxZoomPreference(17.0f);
+        map.setMinZoomPreference(1.0f);
+
+        // Check if location-permission is already granted, otherwise permission must be requested to user
+        Log.d("ONCREATE", "Check Localization Permission");
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            Log.d("ONCREATE", "Request Localization Permission !!");
+            requestAccessFineLocationPermission();
+        }
+        else {
+            startLocationUpdates();
+            map.setMyLocationEnabled(true);
+        }
+
+
+        //map.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(actualLocation.getLatitude(), actualLocation.getLongitude()), 7));
+
     }
+
+
+    /**
+     * This method allows to request the permission to use fine location of the device
+     */
+    private void requestAccessFineLocationPermission() {
+        ActivityCompat.requestPermissions(MainActivityWear.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_LOCATION_PERMISSION_CODE);
+    }
+
+
+
+    /**
+     * Allows to start Location updates
+     */
+    @SuppressLint("MissingPermission")
+    private void startLocationUpdates() {
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        locationRequest = new LocationRequest();
+        locationRequest.setInterval(1000);
+        locationRequest.setFastestInterval(500);
+        locationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
+
+        /* when location updates are received, update the actualLocation */
+        locationCallback = new LocationCallback() {
+            @Override
+            public void onLocationResult(LocationResult locationResult) {
+                if (locationResult != null) {
+                    for (Location location : locationResult.getLocations()) {
+                        if(actualLocation == null) {
+                            firstLocationUpdate = true;
+                        } else {
+                            firstLocationUpdate = false;
+                        }
+                        actualLocation = location;
+                        //notifyFragments();
+                        //Log.d("Location", "UPDATING LOCATION INFO: " + location.getLatitude() + " - " + location.getLongitude());
+                    }
+                }
+            }
+        };
+
+        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper()); // Location Updates in interval of 1 second
+    }
+
+
 
     @Override
     public void onPointerCaptureChanged(boolean hasCapture) {
         super.onPointerCaptureChanged(hasCapture);
+    }
+
+    @Override
+    public AmbientModeSupport.AmbientCallback getAmbientCallback() {
+        return new AmbientModeSupport.AmbientCallback() {
+            /**
+             * Starts ambient mode on the map.
+             * The API swaps to a non-interactive and low-color rendering of the map when the user is no
+             * longer actively using the app.
+             */
+            @Override
+            public void onEnterAmbient(Bundle ambientDetails) {
+                super.onEnterAmbient(ambientDetails);
+                mapFragment.onEnterAmbient(ambientDetails);
+            }
+
+            /**
+             * Exits ambient mode on the map.
+             * The API swaps to the normal rendering of the map when the user starts actively using the app.
+             */
+            @Override
+            public void onExitAmbient() {
+                super.onExitAmbient();
+                mapFragment.onExitAmbient();
+            }
+        };
     }
 }

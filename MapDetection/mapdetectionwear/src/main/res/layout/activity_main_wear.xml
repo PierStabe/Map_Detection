@@ -1,28 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.wear.widget.BoxInsetLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/mainActivity"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:map="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_container"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/white"
-    android:padding="@dimen/box_inset_layout_padding"
-    tools:context=".MainActivityWear"
-    tools:deviceIds="wear">
+    android:layout_height="match_parent">
 
-    <FrameLayout
+    <!-- [START maps_wear_os_swipedismissframelayout] -->
+    <androidx.wear.widget.SwipeDismissFrameLayout
+        android:id="@+id/map_container"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="@dimen/inner_frame_layout_padding"
-        app:layout_boxedEdges="all">
-
+        android:layout_height="match_parent">
         <fragment
             android:id="@+id/map"
             android:name="com.google.android.gms.maps.SupportMapFragment"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:cameraZoom="12" />
-
-
-    </FrameLayout>
-</androidx.wear.widget.BoxInsetLayout>
+            map:backgroundColor="@color/white" />
+    </androidx.wear.widget.SwipeDismissFrameLayout>
+    <!-- [END maps_wear_os_swipedismissframelayout] -->
+</FrameLayout>
