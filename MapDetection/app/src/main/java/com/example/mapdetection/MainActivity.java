@@ -49,9 +49,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.NavigationUI;
-import androidx.preference.ListPreference;
 import androidx.preference.PreferenceManager;
-import androidx.preference.PreferenceScreen;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
@@ -59,7 +57,7 @@ import androidx.work.WorkManager;
 
 import com.example.mapdetection.databinding.ActivityMainBinding;
 import com.example.mapdetection.model.entities.AudioIcon;
-import com.example.mapdetection.model.entities.DbData;
+import com.example.mapdetection.model.entities.MeasurementDescription;
 import com.example.mapdetection.model.entities.LteData;
 import com.example.mapdetection.model.entities.NoiseData;
 import com.example.mapdetection.model.entities.WifiData;
@@ -81,25 +79,14 @@ import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.BitmapDescriptor;
-import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.CameraPosition;
 import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-import org.tensorflow.lite.support.audio.TensorAudio;
-import org.tensorflow.lite.task.audio.classifier.AudioClassifier;
-import org.tensorflow.lite.task.audio.classifier.Classifications;
-import org.tensorflow.lite.task.core.BaseOptions;
-
-import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 
@@ -968,14 +955,20 @@ public class MainActivity extends AppCompatActivity implements
         }
         Toast.makeText(getApplicationContext(), getString(R.string.wifiMeasurement), Toast.LENGTH_SHORT).show();
     }
-
     @Override
-    public void onLteMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
+    public void onLteMeasurement(double signalStrength, double latitude, double longitude, Date dateTime, String description) {
         lteViewModel.insertLteData(new LteData(signalStrength, latitude, longitude, dateTime));
-        if(sharedPreferences.getBoolean(SHARING_KEY, false) && isInternetConnected()) {
+        if(!description.equals("")) {
+            // save the AudioIcon only if it was found a category
+            lteViewModel.insertMeasurementDescriptionData(new MeasurementDescription(description, latitude, longitude, dateTime));
+        }
+        if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
             // save data also in remote db
             Log.d("LTE DATA", "TO SAVE ALSO IN REMOTE DB");
             lteViewModel.insertRemoteLteData(new LteData(signalStrength, latitude, longitude, dateTime));
+            if(!description.equals("")) {
+                lteViewModel.insertRemoteMeasurementDescriptionData(new MeasurementDescription(description, latitude, longitude, dateTime));
+            }
         }
         Toast.makeText(getApplicationContext(), getString(R.string.lteMeasurement), Toast.LENGTH_SHORT).show();
     }
@@ -994,7 +987,6 @@ public class MainActivity extends AppCompatActivity implements
                 noiseViewModel.insertRemoteAudioIconData(new AudioIcon(noiseCategory, latitude, longitude, dateTime));
             }
         }
-
         Toast.makeText(getApplicationContext(), getString(R.string.noiseMeasurement), Toast.LENGTH_SHORT).show();
     }
 
