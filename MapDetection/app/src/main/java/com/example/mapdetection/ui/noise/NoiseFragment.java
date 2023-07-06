@@ -268,6 +268,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
      * Noise Categories: Speech, Music, Animal, Vehicle
      * */
     public void insertIcons() {
+        if(MainActivity.getSharedPreferences().getString(MainActivity.getSHOW_ICONS_KEY(), "true").equals("false")) {
+            removeIcons();
+            return;
+        }
         if(map.getCameraPosition().zoom > showIconZoom) {
             dataToShowSet = false;
             removeIcons();

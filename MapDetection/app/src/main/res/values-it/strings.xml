@@ -137,4 +137,6 @@
 
     <string name="noDescriptionMarker">Descrizione assente…</string>
 
+    <string name="showIcons">Mostra icone sulla mappa</string>
+
 </resources>

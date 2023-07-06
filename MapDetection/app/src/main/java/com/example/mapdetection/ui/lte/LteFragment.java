@@ -287,6 +287,10 @@ public class LteFragment extends Fragment implements
      * Insert Marker Icons on Map, to show the description users measurement
      */
     public void insertDescriptionMarkers() {
+        if(MainActivity.getSharedPreferences().getString(MainActivity.getSHOW_ICONS_KEY(), "true").equals("false")) {
+            removeDescriptionMarkers();
+            return;
+        }
         if(map.getCameraPosition().zoom > showIconZoom) {
             dataToShowSet = false;
             removeDescriptionMarkers();
