@@ -6,16 +6,22 @@ import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.location.Location;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.AbsoluteSizeSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -129,6 +135,7 @@ public class MainActivity extends AppCompatActivity implements
     private WifiViewModel wifiViewModel;
     private LteViewModel lteViewModel;
     private MeasurementListener measurementListener;
+    private static boolean showAlertConnection = true;
 
     /**
      * Access point for data and functionality management of the map.
@@ -817,6 +824,12 @@ public class MainActivity extends AppCompatActivity implements
         return (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED);
     }
 
+    /** check if the phone is connected to internet **/
+    public boolean isInternetConnected() {
+        ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo activeNetworkInfo = connectivityManager.getActiveNetworkInfo();
+        return activeNetworkInfo != null && activeNetworkInfo.isConnected();
+    }
 
     /**
      * This method is invoked when touching the "Location button"
@@ -935,7 +948,7 @@ public class MainActivity extends AppCompatActivity implements
     @Override
     public void onWifiMeasurement(double signalStrength, double latitude, double longitude, Date dateTime) {
         wifiViewModel.insertWifiData(new WifiData(signalStrength, latitude, longitude, dateTime));
-        if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
+        if(sharedPreferences.getBoolean(SHARING_KEY, false) && isInternetConnected()) {
             // save data also in remote db
             Log.d("WIFI DATA", "TO SAVE ALSO IN REMOTE DB");
             wifiViewModel.insertRemoteWifiData(new WifiData(signalStrength, latitude, longitude, dateTime));
@@ -966,7 +979,7 @@ public class MainActivity extends AppCompatActivity implements
             // save the AudioIcon only if it was found a category
             noiseViewModel.insertAudioIconData(new AudioIcon(noiseCategory, latitude, longitude, dateTime));
         }
-        if(sharedPreferences.getBoolean(SHARING_KEY, false)) {
+        if(sharedPreferences.getBoolean(SHARING_KEY, false) && isInternetConnected()) {
             // save data also in remote db
             Log.d("NOISE DATA", "TO SAVE ALSO IN REMOTE DB");
             noiseViewModel.insertRemoteNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
@@ -999,7 +1012,7 @@ public class MainActivity extends AppCompatActivity implements
         AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
         builder.setView(popupView);
 
-        builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
+        builder.setNegativeButton(getString(R.string.cancel_button_text), new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 // Close dialog
@@ -1111,7 +1124,8 @@ public class MainActivity extends AppCompatActivity implements
             remoteBtn.setChecked(true);
         }
 
-        builder.setNegativeButton(R.string.cancel_button_text, new DialogInterface.OnClickListener() {
+
+        builder.setNegativeButton(getString(R.string.cancel_button_text), new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 // update SharedPreferences
@@ -1125,6 +1139,8 @@ public class MainActivity extends AppCompatActivity implements
                     Log.d("CHOOSE DATA TO SHOW", "user selected REMOTE");
                 }
                 editor.apply();
+
+                showAlertConnection = true;
 
                 notifyFragmentsDataToShow();
                 // Close dialog
@@ -1147,6 +1163,12 @@ public class MainActivity extends AppCompatActivity implements
         alertDialog.show();
     }
 
+    public static boolean getShowAlertConnection() {
+        return showAlertConnection;
+    }
+    public static void setShowAlertConnection(boolean val) {
+        showAlertConnection = val;
+    }
 
     /**
      * If the user change the Preference about Data to Show on Map (Local data / Remote data),
@@ -1161,9 +1183,16 @@ public class MainActivity extends AppCompatActivity implements
         if (navHostFragment != null && navHostFragment.getChildFragmentManager() != null) {
             for (Fragment fragment : navHostFragment.getChildFragmentManager().getFragments()) {
                 if (fragment instanceof OnMapReadyListener) {
-                    if (fragment instanceof WifiFragment) { ((WifiFragment) fragment).applyMyTileProvider(); }
-                    else if (fragment instanceof NoiseFragment) { ((NoiseFragment) fragment).applyMyTileProvider(); }
-                    else { ((LteFragment) fragment).applyMyTileProvider(); }
+                    if (fragment instanceof WifiFragment) {
+                        ((WifiFragment) fragment).applyMyTileProvider();
+                    }
+                    else if (fragment instanceof NoiseFragment) {
+                        ((NoiseFragment) fragment).applyMyTileProvider();
+                        ((NoiseFragment) fragment).insertIcons();
+                    }
+                    else {
+                        ((LteFragment) fragment).applyMyTileProvider();
+                    }
                 }
             }
         }
