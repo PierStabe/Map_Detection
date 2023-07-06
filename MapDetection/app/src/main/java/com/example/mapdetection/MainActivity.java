@@ -25,6 +25,7 @@ import android.view.View;
 import android.view.Window;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -47,6 +48,7 @@ import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.NavigationUI;
 import androidx.preference.PreferenceManager;
+import androidx.preference.SwitchPreference;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
@@ -106,6 +108,7 @@ public class MainActivity extends AppCompatActivity implements
     private final static String BACK_FREQUENCY_KEY = "backgroundFrequency"; // Key of Frequency Background Measurements Preference
     private final static String SHARING_KEY = "sharingData"; // Key of Sharing Data Preference
     private final static String DATA_TO_SHOW_KEY = "dataToShow"; // Key of Data to Show Preference
+    private final static String SHOW_ICONS_KEY = "showIcons"; // Key of Show Icons Preference
 
     private TakeSignalStrength actualFragment;
     static SharedPreferences sharedPreferences;
@@ -146,6 +149,7 @@ public class MainActivity extends AppCompatActivity implements
     public static int getFOREGROUND_SERVICE_PERMISSION_CODE() {return FOREGROUND_SERVICE_PERMISSION_CODE;}
 
     public static String getDATA_TO_SHOW_KEY() {return DATA_TO_SHOW_KEY;}
+    public static String getSHOW_ICONS_KEY() {return SHOW_ICONS_KEY;}
 
     public static String getLANGUAGE_KEY() {
         return LANGUAGE_KEY;
@@ -997,6 +1001,11 @@ public class MainActivity extends AppCompatActivity implements
             editor.putString(DATA_TO_SHOW_KEY, "LOCAL");
             editor.apply();
         }
+        if (!sharedPreferences.contains(SHOW_ICONS_KEY)) {
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.putString(SHOW_ICONS_KEY, "true");
+            editor.apply();
+        }
     }
 
 
@@ -1106,14 +1115,16 @@ public class MainActivity extends AppCompatActivity implements
         AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
         builder.setView(popupView);
 
-        // get the sharedPreference val about Data to Show
+        // get the sharedPreference val about Data to Show and Show Icons Pref
         String selectedOpt = sharedPreferences.getString(DATA_TO_SHOW_KEY, "LOCAL");
+        String showIconsPref = sharedPreferences.getString(SHOW_ICONS_KEY, "true");
         Log.d("DATA_TO_SHOW_KEY", selectedOpt);
 
         RadioGroup radioGroup = popupView.findViewById(R.id.chooseDataGroup);
         System.out.println("1. " + radioGroup);
         RadioButton localBtn = popupView.findViewById(R.id.localDataBtn);
         RadioButton remoteBtn = popupView.findViewById(R.id.remoteDataBtn);
+        Switch showSwitch = popupView.findViewById(R.id.showIconsBtn);
 
         if(selectedOpt.equals("LOCAL")) {
             localBtn.setChecked(true);
@@ -1122,6 +1133,11 @@ public class MainActivity extends AppCompatActivity implements
         if(selectedOpt.equals("REMOTE")) {
             localBtn.setChecked(false);
             remoteBtn.setChecked(true);
+        }
+        if(showIconsPref.equals("true")) {
+            showSwitch.setChecked(true);
+        } else {
+            showSwitch.setChecked(false);
         }
 
         builder.setNegativeButton(getString(R.string.cancel_button_text), new DialogInterface.OnClickListener() {
@@ -1136,6 +1152,11 @@ public class MainActivity extends AppCompatActivity implements
                 if(remoteBtn.isChecked()) {
                     editor.putString(DATA_TO_SHOW_KEY, "REMOTE");
                     Log.d("CHOOSE DATA TO SHOW", "user selected REMOTE");
+                }
+                if(showSwitch.isChecked()) {
+                    editor.putString(SHOW_ICONS_KEY, "true");
+                } else {
+                    editor.putString(SHOW_ICONS_KEY, "false");
                 }
                 editor.apply();
 
@@ -1188,6 +1209,7 @@ public class MainActivity extends AppCompatActivity implements
                 if (fragment instanceof OnMapReadyListener) {
                     if (fragment instanceof WifiFragment) {
                         ((WifiFragment) fragment).applyMyTileProvider();
+                        ((WifiFragment) fragment).insertDescriptionMarkers();
                     }
                     else if (fragment instanceof NoiseFragment) {
                         ((NoiseFragment) fragment).applyMyTileProvider();
@@ -1195,6 +1217,7 @@ public class MainActivity extends AppCompatActivity implements
                     }
                     else {
                         ((LteFragment) fragment).applyMyTileProvider();
+                        ((LteFragment) fragment).insertDescriptionMarkers();
                     }
                 }
             }

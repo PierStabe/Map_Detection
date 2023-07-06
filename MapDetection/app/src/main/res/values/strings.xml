@@ -136,4 +136,6 @@
     <string name="animalMarker">Animal</string>
     <string name="vehicleMarker">Vehicle</string>
 
+    <string name="showIcons">Show icons on map</string>
+
 </resources>

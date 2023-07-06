@@ -135,4 +135,6 @@
     <string name="animalMarker">Animali</string>
     <string name="vehicleMarker">Veicoli</string>
 
+    <string name="showIcons">Mostra icone sulla mappa</string>
+
 </resources>
