@@ -973,13 +973,8 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     @Override
-    public void onNoiseMeasurement(double averageAmplitude, double latitude, double longitude, Date dateTime, String description, String noiseCategory) {
-        String measurementType = "NOISE";
+    public void onNoiseMeasurement(double averageAmplitude, double latitude, double longitude, Date dateTime, String noiseCategory) {
         noiseViewModel.insertNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
-        if(!description.equals("")) {
-            // save the measurement description only if user added it
-            noiseViewModel.insertMeasurementDescriptionData(new MeasurementDescription(description, measurementType, latitude, longitude, dateTime));
-        }
         if(!noiseCategory.equals("")) {
             // save the AudioIcon only if it was found a category
             noiseViewModel.insertAudioIconData(new AudioIcon(noiseCategory, latitude, longitude, dateTime));
@@ -988,9 +983,6 @@ public class MainActivity extends AppCompatActivity implements
             // save data also in remote db
             Log.d("NOISE DATA", "TO SAVE ALSO IN REMOTE DB");
             noiseViewModel.insertRemoteNoiseData(new NoiseData(averageAmplitude, latitude, longitude, dateTime));
-            if(!description.equals("")) {
-                noiseViewModel.insertRemoteMeasurementDescriptionData(new MeasurementDescription(description, measurementType, latitude, longitude, dateTime));
-            }
             if(!noiseCategory.equals("")) {
                 noiseViewModel.insertRemoteAudioIconData(new AudioIcon(noiseCategory, latitude, longitude, dateTime));
             }

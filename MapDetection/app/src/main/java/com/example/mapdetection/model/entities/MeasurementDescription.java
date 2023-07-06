@@ -6,6 +6,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
 
+import java.util.Comparator;
 import java.util.Date;
 
 /**
@@ -103,4 +104,14 @@ public class MeasurementDescription {
         this.dateTime = dateTime;
     }
 
+    // Comparator used to sort MeasurementDescription by DateTime, in descending order
+    public static Comparator<MeasurementDescription> comparator = new Comparator<MeasurementDescription>() {
+        @Override
+        public int compare(MeasurementDescription obj1, MeasurementDescription obj2) {
+            Date date1 = obj1.getDateTime();
+            Date date2 = obj2.getDateTime();
+
+            return date2.compareTo(date1);
+        }
+    };
 }
