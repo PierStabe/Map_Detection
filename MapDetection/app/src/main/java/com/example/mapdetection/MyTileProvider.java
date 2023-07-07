@@ -46,7 +46,7 @@ public class MyTileProvider implements TileProvider {
     private final int zoomMin = 5;
     private boolean dataInRange = false;
     private int actualZoom = 12; // zoom when app is opened
-    private static int gridSize = 4;
+    private static int gridSize = 6;
     String X_MEASUREMENTS_KEY = MainActivity.getX_MEASUREMENTS_KEY();
 
 
