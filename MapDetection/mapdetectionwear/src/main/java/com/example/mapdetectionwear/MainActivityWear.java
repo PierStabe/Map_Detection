@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.content.DialogInterface;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.Looper;
 import android.util.Log;
@@ -40,7 +41,7 @@ import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MainActivityWear extends AppCompatActivity implements OnMapReadyCallback,
+public class MainActivityWear extends AppCompatActivity implements MainActivityInterface, OnMapReadyCallback,
         AmbientModeSupport.AmbientCallbackProvider {
 
     private GoogleMap map;
@@ -67,7 +68,7 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
 
         setContentView(R.layout.activity_main_wear);
 
-        /*FirebaseApp.initializeApp(this);
+        FirebaseApp.initializeApp(this);
 
         myDbProvider = new MyDbProvider(this.getApplication());
         // observe Firebase Data
@@ -82,6 +83,10 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
                 }
                 Log.d("WIFI DATA", data.size() + "");
                 remoteWifiData.setValue(data);
+
+                if(tileProvider != null) {
+                    applyMyTileProvider();
+                }
             }
 
             @Override
@@ -89,7 +94,6 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
                 Log.e("WIFI VIEW MODEL", "ERROR " + databaseError);
             }
         });
-        */
 
 
         // Enable ambient support, so the map remains visible in simplified, low-color display
@@ -119,13 +123,10 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
     }
 
 
-    //private static final LatLng BOLOGNA = new LatLng(44.29, 11.20);
-
     @Override
     public void onMapReady(@NonNull GoogleMap googleMap) {
 
-        // Move the camera to show the marker.
-        //googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(BOLOGNA, 7));
+        // Move the camera to show the marker
         map = googleMap;
         map.setMaxZoomPreference(17.0f);
         map.setMinZoomPreference(1.0f);
@@ -145,8 +146,6 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
             applyMyTileProvider();
             this.isGridDrawn = true;
         }
-
-        //map.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(actualLocation.getLatitude(), actualLocation.getLongitude()), 7));
 
     }
 
@@ -198,11 +197,12 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
      * Apply MyTileProvider to the map: draw the grid
      */
     public void applyMyTileProvider() {
+        Log.d("MAP", "APPLY MY TILE PROVIDER");
         if(tileOverlay != null) {
             tileOverlay.remove();
         }
-        List<WifiData> dataToShow = new ArrayList<>();
-        tileProvider = new MyTileProvider(this, dataToShow);
+        List<WifiData> dataToShow = remoteWifiData.getValue();
+        tileProvider = new MyTileProvider(this, dataToShow, this);
         TileOverlayOptions tileOverlayOptions = new TileOverlayOptions().tileProvider(tileProvider);
         tileOverlay = map.addTileOverlay(tileOverlayOptions);
     }
@@ -238,4 +238,43 @@ public class MainActivityWear extends AppCompatActivity implements OnMapReadyCal
             }
         };
     }
+
+
+    /**
+     * This method get a value of a measurement of a specific signal and
+     * split this values in range and match with a color,
+     * return the color
+     * **/
+    public int splitDataInRange(int data, String signalName) {
+
+        int category = -1;
+        int color = 0;
+
+        Log.d("DATA", data + "");
+
+        // convert data from dB to rangeVal
+        switch (signalName) {
+            case "Wifi": {
+                category = WifiManager.calculateSignalLevel(data, 5); // levels: 0-4
+                category += 1; // levels: 1-5
+                break;
+            }
+        }
+
+        // match the rangeVal with color
+        if (category == -1) {
+            Log.e("CATEGORY", "Error while splitting signal data in range");
+        } else {
+            //Log.d("DATE TIME", String.valueOf(data.getDateTime()));
+            Log.d("CATEGORY", String.valueOf(category));
+            // match levels with colors
+            String colorName = signalName + "_" + category;
+            // id of the color
+            int resourceId = getResources().getIdentifier(colorName, "color", getApplicationContext().getPackageName());
+            // get the color by the id
+            color = getResources().getColor(resourceId);
+        }
+        return color;
+    }
+
 }

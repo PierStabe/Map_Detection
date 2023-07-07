@@ -936,7 +936,7 @@ public class MainActivity extends AppCompatActivity implements
 
 
     /**
-     * The following three methods are for saving the data of a new measurement to the db
+     * The following three methods are for saving the data of a new measurement into the db
      */
     @Override
     public void onWifiMeasurement(double signalStrength, double latitude, double longitude, Date dateTime, String description) {
