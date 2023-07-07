@@ -38,7 +38,7 @@ public class MyTileProvider implements TileProvider {
     // Size of square world map in meters, using WebMerc projection.
     private static final double MAP_SIZE = 20037508.34789244 * 2;
     private static final double ORIGIN_SHIFT = Math.PI * 6378137d;
-    private final int zoomMin = 5;
+    private final int zoomMin = 3;
     private boolean dataInRange = false;
     private int actualZoom = 12; // zoom when app is opened
     private static int gridSize = 8;

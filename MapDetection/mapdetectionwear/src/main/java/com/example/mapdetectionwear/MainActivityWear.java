@@ -125,9 +125,9 @@ public class MainActivityWear extends AppCompatActivity implements MainActivityI
 
     @Override
     public void onMapReady(@NonNull GoogleMap googleMap) {
-
         // Move the camera to show the marker
         map = googleMap;
+        map.getUiSettings().setMyLocationButtonEnabled(true);
         map.setMaxZoomPreference(17.0f);
         map.setMinZoomPreference(1.0f);
 
