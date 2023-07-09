@@ -106,7 +106,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
 
         markerList = new ArrayList<>();
 
-        final TextView textView = binding.textNotifications;
 
         // observe LiveData: noiseData
         noiseViewModel.getNoiseData().observe(this, new Observer<List<NoiseData>>() {
@@ -117,7 +116,6 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                 // when a new Measurement is done, update the Tile Provider Overlay
                 if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
                     Log.d("LOCAL NOISE DATA", "observed, get " + myNoiseData.size() + " data");
-                    textView.setText(String.valueOf(noiseData.size()) + " local data");
                     if(tileProvider != null) {
                         applyMyTileProvider();
                     }
@@ -191,10 +189,10 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
         if (map != null && !isGridDrawn) {
             applyMyTileProvider();
             insertIcons();
-            addZoomHandlerToMap();
-            addMarkerHandlerToMap();
             this.isGridDrawn = true;
         }
+        addZoomHandlerToMap();
+        addMarkerHandlerToMap();
 
     }
 

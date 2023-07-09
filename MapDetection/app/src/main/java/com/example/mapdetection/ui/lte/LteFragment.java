@@ -99,9 +99,6 @@ public class LteFragment extends Fragment implements
 
         markerDescriptionList = new ArrayList<>();
 
-        final TextView textView = binding.textDashboard;
-        //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
-
         // observe LiveData: lteData
         lteViewModel.getLteData().observe(this, new Observer<List<LteData>>() {
             @Override
@@ -111,7 +108,6 @@ public class LteFragment extends Fragment implements
                 // when a new Measurement is done, update the Tile Provider Overlay
                 if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
                     Log.d("LOCAL LTE DATA", "observed, get " + myLteData.size() + " data");
-                    textView.setText(String.valueOf(myLteData.size()) + " local data");
                     if(tileProvider != null) {
                         applyMyTileProvider();
                     }
@@ -185,10 +181,10 @@ public class LteFragment extends Fragment implements
         if (map != null && !isGridDrawn) {
             applyMyTileProvider();
             insertDescriptionMarkers();
-            addZoomHandlerToMap();
-            addMarkerHandlerToMap();
             this.isGridDrawn = true;
         }
+        addZoomHandlerToMap();
+        addMarkerHandlerToMap();
     }
 
 

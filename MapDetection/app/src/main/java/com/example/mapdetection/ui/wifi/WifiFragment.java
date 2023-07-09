@@ -100,9 +100,6 @@ public class WifiFragment extends Fragment implements
 
         markerDescriptionList = new ArrayList<>();
 
-        final TextView textView = binding.textHome;
-        //wifiViewModel.getWifiData().observe(getViewLifecycleOwner(), textView::setText);
-
         // observe LiveData: wifiData
         wifiViewModel.getWifiData().observe(this, new Observer<List<WifiData>>() {
             @Override
@@ -112,7 +109,6 @@ public class WifiFragment extends Fragment implements
                 // when a new Measurement is done, update the Tile Provider Overlay
                 if(MainActivity.getSharedPreferences().getString(MainActivity.getDATA_TO_SHOW_KEY(), "LOCAL").equals("LOCAL")) {
                     Log.d("LOCAL WIFI DATA", "observed, get " + myWifiData.size() + " data");
-                    textView.setText(String.valueOf(myWifiData.size()) + " local data");
                     if(tileProvider != null) {
                         applyMyTileProvider();
                     }
@@ -188,10 +184,10 @@ public class WifiFragment extends Fragment implements
         if (map != null && !isGridDrawn) {
             applyMyTileProvider();
             insertDescriptionMarkers();
-            addZoomHandlerToMap();
-            addMarkerHandlerToMap();
             this.isGridDrawn = true;
         }
+        addZoomHandlerToMap();
+        addMarkerHandlerToMap();
     }
 
 
