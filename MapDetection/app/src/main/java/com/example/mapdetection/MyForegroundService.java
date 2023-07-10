@@ -148,7 +148,7 @@ public class MyForegroundService extends Service {
                     try {
                         myDbProvider.insertNoiseData(new NoiseData(averageAmplitude, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
                         if(shareDataEnabled) {
-
+                            myDbProvider.insertRemoteNoiseData(new NoiseData(averageAmplitude, currentLocation.getLatitude(), currentLocation.getLongitude(), currentDate));
                         }
                         Log.d("SERVICE", "Noise Measurement saved");
                     } catch (Exception e) {
