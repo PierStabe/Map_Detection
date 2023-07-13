@@ -529,7 +529,9 @@ public class NoiseFragment extends Fragment implements TakeSignalStrength, OnMap
                 .build();
         try {
             // Create the classifier and required supporting objects
+            // classifier obj, it classify data given a model
             MyAudioClassifier.classifier = AudioClassifier.createFromFileAndOptions(getContext(), MyAudioClassifier.currentModel, options);
+            // obj that contains input data to classify
             MyAudioClassifier.tensorAudio = MyAudioClassifier.classifier.createInputTensorAudio();
             MyAudioClassifier.recorder = MyAudioClassifier.classifier.createAudioRecord();
             MyAudioClassifier.startAudioClassification();

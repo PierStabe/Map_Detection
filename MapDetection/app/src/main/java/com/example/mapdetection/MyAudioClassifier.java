@@ -14,10 +14,10 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 public class MyAudioClassifier {
-    public static AudioClassifier classifier;
-    public static String currentModel =  "yamnet.tflite";
-    public static TensorAudio tensorAudio;
-    public static AudioRecord recorder;
+    public static AudioClassifier classifier; // audio classifier, it use a model
+    public static String currentModel =  "yamnet.tflite"; // model used by the classifier
+    public static TensorAudio tensorAudio; // input data to classify
+    public static AudioRecord recorder; // audio registration
     static ScheduledThreadPoolExecutor executor;
     static float overlap = 0.5f;
     static List<Classifications> classificationsList;
@@ -58,11 +58,11 @@ public class MyAudioClassifier {
 
 
     private static void classifyAudio() {
-        tensorAudio.load(recorder);
+        tensorAudio.load(recorder); // transform the audio registered into data to classify
         long inferenceTime = SystemClock.uptimeMillis();
-        List<Classifications> output = classifier.classify(tensorAudio);
+        List<Classifications> output = classifier.classify(tensorAudio); // classify data
         Log.d("RESULT", String.valueOf(output));
-        classificationsList.add(output.get(0));
+        classificationsList.add(output.get(0)); // add data classified to list
     }
 
 
