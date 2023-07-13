@@ -84,7 +84,7 @@ public class CheckAreaMeasurementsWorker extends Worker {
             }
 
 
-            /** check the area of the user, using zoom=16 **/
+            /** check the area of the user, using zoom=14 **/
             message += " ";
 
             // find the last WifiData of the area of currentLocation
